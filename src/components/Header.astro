@@ -1,0 +1,84 @@
+---
+import ThemeToggle from './islands/ThemeToggle';
+import Chip from './ui/Chip.astro';
+import { LANGS, getAlternatePath, localizePath, useTranslations, type Lang } from '../i18n/utils';
+import { OWNER_NAME } from '../lib/profile';
+
+interface Props {
+  lang: Lang;
+  /** Transparent over the hero until scrolled past 80% of the viewport; otherwise always solid. */
+  overlay?: boolean;
+}
+
+const { lang, overlay = false } = Astro.props;
+const t = useTranslations(lang);
+
+// Section ids are Vietnamese in both languages so anchors stay stable across /vi and /en.
+const navItems = [
+  { id: 'gioi-thieu', key: 'nav.about' },
+  { id: 'kinh-nghiem', key: 'nav.experience' },
+  { id: 'san-pham', key: 'nav.products' },
+  { id: 'dich-vu', key: 'nav.services' },
+  { id: 'tiktok', key: 'nav.tiktok' },
+  { id: 'lien-he', key: 'nav.contact' },
+] as const;
+---
+
+<header
+  id="site-header"
+  data-overlay={overlay ? '' : undefined}
+  data-solid={overlay ? undefined : ''}
+  class="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-4 border-b border-transparent px-6 py-4 data-solid:border-line data-solid:bg-bg"
+>
+  <a
+    href={localizePath('/', lang)}
+    class="inline-flex font-display text-[18px] leading-none font-extrabold tracking-[-0.02em] no-underline"
+    aria-label={`${OWNER_NAME} - ${t('nav.home')}`}
+  >
+    {OWNER_NAME}
+    <span class="text-accent-text">.</span>
+  </a>
+  <nav
+    aria-label={t('nav.label')}
+    class="flex gap-6 font-body text-sm leading-none font-medium max-[860px]:hidden"
+  >
+    {navItems.map(({ id, key }) => (
+      <a
+        href={localizePath(`/#${id}`, lang)}
+        class="relative no-underline after:absolute after:right-full after:-bottom-[5px] after:left-0 after:h-0.5 after:bg-accent after:transition-[right] after:duration-350 after:ease-out hover:after:right-0 focus-visible:after:right-0"
+      >
+        {t(key)}
+      </a>
+    ))}
+  </nav>
+  <div class="flex gap-2" role="group" aria-label={t('lang.switchLabel')}>
+    {LANGS.map((code) => (
+      <Chip
+        href={getAlternatePath(Astro.url.pathname, code)}
+        hreflang={code}
+        title={t(`lang.${code}`)}
+        current={code === lang}
+      >
+        {code.toUpperCase()}
+      </Chip>
+    ))}
+    <ThemeToggle
+      client:load
+      labels={{
+        toggle: t('theme.toggleLabel'),
+        toDark: t('theme.toDark'),
+        toLight: t('theme.toLight'),
+      }}
+    />
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  if (header?.hasAttribute('data-overlay')) {
+    const update = () =>
+      header.toggleAttribute('data-solid', window.scrollY > window.innerHeight * 0.8);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { CHIP_ACTIVE, CHIP_BASE } from './chipClasses';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'aria-pressed' | 'aria-current'> {
+  /** Toggle state for the `<button>` form (renders `aria-pressed`). */
+  pressed?: boolean;
+  /** Marks the active link in a language switch (renders `aria-current="page"`). */
+  current?: boolean;
+}
+
+const { href, pressed, current, class: className, ...rest } = Astro.props;
+const classes = [CHIP_BASE, CHIP_ACTIVE, className];
+---
+
+{href !== undefined ? (
+  <a href={href} aria-current={current ? 'page' : undefined} class:list={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button
+    type="button"
+    aria-pressed={pressed === undefined ? undefined : pressed ? 'true' : 'false'}
+    class:list={classes}
+  >
+    <slot />
+  </button>
+)}

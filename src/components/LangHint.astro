@@ -1,0 +1,58 @@
+---
+import { getAlternatePath, useTranslations, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const enPath = getAlternatePath(Astro.url.pathname, 'en');
+---
+
+{lang === 'vi' && (
+  <div
+    id="lang-hint"
+    role="region"
+    aria-label={t('langHint.label')}
+    lang="en"
+    hidden
+    class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t-[1.5px] border-ink bg-surface px-6 py-3 font-mono text-sm leading-normal text-ink"
+  >
+    <a href={enPath} hreflang="en" class="font-bold underline underline-offset-4">
+      {t('langHint.link')}
+    </a>
+    <button
+      type="button"
+      id="lang-hint-dismiss"
+      class="cursor-pointer border-[1.5px] border-ink bg-bg px-[10px] py-[9px] text-xs leading-none font-bold"
+    >
+      {t('langHint.dismiss')}
+    </button>
+  </div>
+)}
+
+<script>
+  const hint = document.getElementById('lang-hint');
+  if (hint) {
+    const KEY = 'langHintDismissed';
+    const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+    const prefersVietnamese = languages.some((l) => l?.toLowerCase().startsWith('vi'));
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(KEY) === '1';
+    } catch {
+      // Storage blocked: just show the hint each visit.
+    }
+    hint.hidden = prefersVietnamese || dismissed;
+
+    document.getElementById('lang-hint-dismiss')?.addEventListener('click', () => {
+      hint.hidden = true;
+      try {
+        localStorage.setItem(KEY, '1');
+      } catch {
+        // Ignore: dismissal then only lasts for this page view.
+      }
+    });
+  }
+</script>

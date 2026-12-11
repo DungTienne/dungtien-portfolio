@@ -1,0 +1,103 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import LangHint from '../components/LangHint.astro';
+import { getAlternatePath, useTranslations, type Lang } from '../i18n/utils';
+import { getSiteUrl } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  /** Path or absolute URL of the share image; omitted from the head when not set. */
+  ogImage?: string;
+  noindex?: boolean;
+  /** Header sits transparent over a full-screen hero (home page). */
+  overlay?: boolean;
+}
+
+const { title, description, lang, ogImage, noindex = false, overlay = false } = Astro.props;
+const t = useTranslations(lang);
+
+const siteUrl = getSiteUrl();
+const pathname = Astro.url.pathname;
+const canonical = `${siteUrl}${pathname}`;
+const viUrl = `${siteUrl}${getAlternatePath(pathname, 'vi')}`;
+const enUrl = `${siteUrl}${getAlternatePath(pathname, 'en')}`;
+const ogImageUrl = ogImage ? new URL(ogImage, `${siteUrl}/`).href : undefined;
+const ogLocale = lang === 'vi' ? 'vi_VN' : 'en_US';
+const ogLocaleAlternate = lang === 'vi' ? 'en_US' : 'vi_VN';
+
+// Latin + Vietnamese files of one regular weight each; everything else loads on demand.
+const preloadSubsets = ['latin', 'vietnamese'] as const;
+const displayPreload = preloadSubsets.map((subset) => ({ subset, weight: 800 }));
+const bodyPreload = preloadSubsets.map((subset) => ({ subset, weight: 400 }));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="vi" href={viUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={viUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t('site.title')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#EFE7D8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151417" media="(prefers-color-scheme: dark)" />
+
+    <Font cssVariable="--font-bricolage" preload={displayPreload} />
+    <Font cssVariable="--font-be-vietnam" preload={bodyPreload} />
+    <Font cssVariable="--font-jetbrains" />
+    <Font cssVariable="--font-shantell" />
+
+    <!-- Runs before first paint so the saved/system theme never flashes. -->
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {
+          /* storage blocked: fall back to the light default */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:font-mono focus:text-sm focus:font-bold focus:text-bg"
+    >
+      {t('a11y.skipToContent')}
+    </a>
+    <Header lang={lang} overlay={overlay} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <LangHint lang={lang} />
+  </body>
+</html>

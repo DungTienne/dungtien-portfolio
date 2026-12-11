@@ -83,6 +83,7 @@ Nguồn: `mockups/styles.css` (CSS variables, light + `.dark`). Code thật (`sr
 ## 4. Component dùng lại
 | Component | Mô tả | Xuất hiện ở |
 |---|---|---|
+| `LangHint` | Dải cuối màn hình trên trang vi khi trình duyệt không có tiếng Việt: "This page is also available in English →" + nút Dismiss (nhớ lựa chọn) | mọi trang vi |
 | `Btn` (đặc / ghost) | Mono font, góc vuông, hover nhấc lên + bóng cứng + nền cam | khắp nơi |
 | `Chip` (aria-pressed) | Nút nhỏ toggle: VI/EN, theme, chọn thuật toán | header, TikTok |
 | `Eyebrow` | Nhãn mono "0X · Tên section" màu accent-text | đầu section |

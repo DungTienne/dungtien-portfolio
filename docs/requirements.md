@@ -19,7 +19,7 @@
 ## 3. Chức năng
 | Mã | Chức năng | Ưu tiên | Ghi chú |
 |---|---|---|---|
-| F01 | Hero: tên, chức danh, câu giới thiệu, CTA ("Thuê tôi", "Xem sản phẩm") | MVP | |
+| F01 | Hero: tên, chức danh, câu giới thiệu, CTA ("Thuê tôi", "Xem sản phẩm") | MVP | Logo header = tên đầy đủ + dấu chấm cam (người dùng xác nhận 2026-12-12) |
 | F02 | Kinh nghiệm & kỹ năng | MVP | Nêu tên công ty, mô tả dự án chung chung. **Không nhấn mạnh riêng .NET** (xem quy tắc dưới) |
 | F03 | Dự án / sản phẩm: danh sách + trang chi tiết từng sản phẩm | MVP | Mỗi sản phẩm có thể có nhiều link: dùng thử (web), tải về (desktop/mobile), GitHub |
 | F04 | Khu vực TikTok "Intern mới học giải thuật": giới thiệu kênh, số follower, chủ đề, video nổi bật (embed) | MVP | Số follower cập nhật tay trong file JSON (đề xuất) |
@@ -27,7 +27,7 @@
 | F06 | Tải CV (PDF) | MVP | Đã xác nhận |
 | F07 | Blog kiến thức DSA/Leetcode/SQL (Markdown) | Sau MVP | Kiến trúc cần sẵn chỗ cho blog |
 | F08 | Thống kê Leetcode | Sau MVP | (đề xuất) |
-| F09 | Song ngữ Việt / Anh | MVP | Mặc định tiếng Việt (đề xuất) |
+| F09 | Song ngữ Việt / Anh | MVP | Mặc định tiếng Việt. Không tự chuyển trang theo trình duyệt; trình duyệt không có `vi` thì hiện dải gợi ý nhỏ sang bản EN, đóng được và nhớ lựa chọn (người dùng xác nhận 2026-12-12) |
 | F10 | Dark / light mode | MVP | Đã xác nhận |
 | F11 | Dịch vụ freelance: web/app, tool, backend/API, database/SQL + quy trình làm việc + CTA | MVP | Không công khai giá, ghi "liên hệ báo giá" (đã xác nhận) |
 

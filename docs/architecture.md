@@ -29,7 +29,7 @@ flowchart LR
 | i18n | Astro i18n routing tích hợp: `vi` (mặc định, không prefix) + `en` (`/en/...`) | đi kèm Astro | ADR-004 |
 | SEO | `@astrojs/sitemap`, thẻ `hreflang`, canonical, Open Graph | 3.7.8 | |
 | Ảnh | `astro:assets` (`<Image />`, tối ưu lúc build) | đi kèm Astro | |
-| Font | Tự host qua Fontsource, có subset `vietnamese` | chọn font ở giai đoạn 4 | |
+| Font | Astro Fonts API (`fonts` trong config) với `fontProviders.fontsource()`: tự tải + tự host lúc build, sinh fallback, preload. Bricolage Grotesque, Be Vietnam Pro, JetBrains Mono, Shantell Sans; subset latin, latin-ext, vietnamese | đi kèm Astro 7 | |
 | Form liên hệ | Endpoint Astro `/api/contact` trên Worker → Resend (SDK `resend`); chống spam bằng Cloudflare Turnstile + honeypot | resend 6.x (6.43.2) | ADR-005 |
 | Hosting | Cloudflare Workers – Static Assets, deploy tự động qua Workers Builds (Git) | wrangler 4.173.1 | ADR-003 |
 | Chất lượng | ESLint 10 (flat, `typescript-eslint` 8, `eslint-plugin-astro` 3, `eslint-plugin-jsx-a11y` 6 qua `overrides` vì plugin chưa khai báo hỗ trợ ESLint 10), Prettier 3 (+ plugin astro, tailwind), Vitest 5 | | |
@@ -105,6 +105,11 @@ Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ tr
 - `compatibility_date` không được muộn hơn workerd đi kèm wrangler (hiện `2026-12-01`); để ngày tương lai build sẽ lỗi `ERR_FUTURE_COMPATIBILITY_DATE`.
 - Khi thêm `/api/contact` (phần 10) có thể cần `compatibility_flags: ["nodejs_compat"]` cho SDK Resend — kiểm tra lúc làm.
 - Vitest: `astro.config.mjs` bỏ adapter khi `process.env.VITEST` (adapter khởi động workerd làm Vitest lỗi).
+
+## 6c. Quy ước giao tiếp phía client
+- Đổi theme: `ThemeToggle` (island) phát `window` event `themechange` với `detail.theme: 'light' | 'dark'`; cảnh 3D (phần 07/08) nghe sự kiện này để đổi ánh sáng/màu. Theme lưu ở `localStorage.theme`; script inline trong `BaseLayout` gắn `.dark` trước khi vẽ.
+- i18n: `src/i18n/ui.ts` (từ điển, `en` có kiểu `Record<UiKey, string>` nên thiếu key là lỗi TS) + `src/i18n/utils.ts` (`getLangFromUrl`, `useTranslations` có thay `{tham_số}`, `localizePath`, `getAlternatePath`). Tạo sớm ở phần 02; phần 04 chỉ thêm key/nội dung.
+- Gợi ý ngôn ngữ: `localStorage.langHintDismissed = '1'` khi người xem đóng dải gợi ý.
 
 ## 7. Biến môi trường
 | Biến | Dùng cho | Ghi chú |

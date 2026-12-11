@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
+  variant?: 'solid' | 'ghost';
+  type?: 'button' | 'submit' | 'reset';
+}
+
+const { variant = 'solid', href, type = 'button', class: className, ...rest } = Astro.props;
+
+const classes = [
+  'inline-flex cursor-pointer items-center gap-2 border-[1.5px] border-ink px-[18px] py-[14px] font-mono text-sm leading-none font-bold no-underline',
+  'transition-[transform,box-shadow,background-color,color] duration-150 ease-out',
+  'hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-accent hover:text-on-accent hover:shadow-hard',
+  'active:translate-none active:shadow-none',
+  variant === 'ghost' ? 'bg-transparent text-ink' : 'bg-ink text-bg',
+  className,
+];
+---
+
+{href !== undefined ? (
+  <a href={href} class:list={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class:list={classes} {...rest}>
+    <slot />
+  </button>
+)}

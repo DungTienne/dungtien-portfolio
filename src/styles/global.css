@@ -1,1 +1,126 @@
 @import 'tailwindcss';
+
+/* Values mirror mockups/styles.css (single source of truth: docs/ui-design.md section 2). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Fonts: astro.config.mjs (Fonts API) emits --font-bricolage etc. via <Font />; map them here. */
+@theme static {
+  --font-display: var(--font-bricolage), 'Be Vietnam Pro', sans-serif;
+  --font-body: var(--font-be-vietnam), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-hand: var(--font-shantell), 'Be Vietnam Pro', cursive;
+}
+
+@theme static {
+  /* Light palette. Dark overrides live in `.dark` below, so markup rarely needs `dark:`. */
+  --color-bg: #efe7d8;
+  --color-surface: #f8f3ea;
+  --color-ink: #1d1b16;
+  --color-muted: #625b4c;
+  --color-line: #1d1b1626;
+  --color-accent: #e2552f;
+  --color-accent-text: #b23c17;
+  --color-on-accent: #1d1b16;
+  --color-olive: #5e6838;
+  --color-blue: #2f5d8a;
+  --color-mustard: #d9a93b;
+  --color-room-floor: #b4875a;
+  --color-room-wall: #eadfc9;
+
+  /* Square corners everywhere (the mockup never rounds). */
+  --radius: 0px;
+  --radius-sm: 2px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-full: 9999px;
+
+  --shadow-hard: 4px 4px 0 var(--color-ink);
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 17px;
+  --text-lg: 20px;
+  --text-xl: clamp(24px, 2.4vw, 30px);
+  --text-2xl: clamp(32px, 4.4vw, 56px);
+  --text-3xl: clamp(42px, 7vw, 96px);
+  --text-2xl--line-height: 1.02;
+  --text-3xl--line-height: 1.02;
+  --leading-tight: 1.02;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 350ms;
+  --duration-slow: 700ms;
+
+  --container-site: 1160px;
+}
+
+.dark {
+  --color-bg: #151417;
+  --color-surface: #1f1d22;
+  --color-ink: #eee7d9;
+  --color-muted: #a39b8b;
+  --color-line: #eee7d926;
+  --color-accent: #f06a43;
+  --color-accent-text: #f58460;
+  --color-on-accent: #151417;
+  --color-olive: #a3b06b;
+  --color-blue: #7fa6cf;
+  --color-mustard: #e3b54a;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 400;
+    line-height: 1.6; /* Vietnamese diacritics need breathing room */
+    transition:
+      background var(--duration-base),
+      color var(--duration-base);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
