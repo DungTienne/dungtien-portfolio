@@ -1,0 +1,10 @@
+# Cloudflare Workers Static Assets headers. The @astrojs/cloudflare adapter appends the immutable
+# Cache-Control rule for /_astro/* to this file at build time.
+# The script-hashes token in script-src is replaced at build with the hashes of every inline
+# script (cspScriptHashes in astro.config.mjs).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' __SCRIPT_HASHES__ https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com; frame-src https://www.tiktok.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

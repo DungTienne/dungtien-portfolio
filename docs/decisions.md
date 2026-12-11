@@ -76,3 +76,15 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 - **Quyết định:** Three.js 0.187.x thuần, viết thành module TS trong `src/scripts/three/` (`room.ts`, `maze.ts`), gắn bằng `<script>` của Astro (không qua React). Chỉ nạp trên trang chủ, sau khi trang hiển thị (dynamic import).
 - **Lý do:** Cảnh dựng hoàn toàn bằng code (đã chứng minh ở prototype), cần điều khiển từng instance; nhẹ hơn R3F.
 - **Hệ quả:** Trang chủ thêm ~150 KB gzip JS (lazy). Bắt buộc: render chỉ khi canvas trong màn hình, pixel ratio ≤ 1.5 trên mobile, `prefers-reduced-motion` → cảnh đứng yên, có nội dung 2D đầy đủ bên dưới. Không cần đổi các quyết định trước.
+
+
+## ADR-007: Ảnh OG sinh lúc build, prerender bằng Node, CSP theo hash
+- **Ngày:** 2026-12-12
+- **Trạng thái:** Đã chấp nhận (Claude tự quyết theo ủy quyền, phần 11)
+- **Bối cảnh:** Cần ảnh chia sẻ PNG 1200×630 cho mọi trang và header bảo mật (CSP) không phá Three.js, Turnstile, player TikTok. Adapter `@astrojs/cloudflare` 14 mặc định prerender trong workerd, nơi không có `sharp` hay `fs`.
+- **Các phương án (ảnh OG):**
+  1. `sharp` + SVG tay: không thêm thư viện / librsvg không nạp được font từ file, chữ tiếng Việt rơi về font hệ thống (đã thử, hỏng).
+  2. `satori` (chữ thành path, không cần font lúc raster) + `sharp` (đã có qua Astro): thêm 1 thư viện thuần JS + font `.woff` từ `@fontsource`.
+  3. `satori` + `@resvg/resvg-js`: thêm binary native không cần thiết.
+- **Quyết định:** Phương án 2. Mỗi subset Fontsource (latin, vietnamese, latin-ext) đăng ký thành một family riêng và card dùng danh sách `font-family` (fallback theo glyph của Satori chỉ chạy đúng giữa các tên khác nhau). Route prerender `src/pages/og/[...slug].png.ts` cần Node nên đặt `cloudflare({ prerenderEnvironment: 'node' })`; HTML tạo ra không đổi (đã so sánh), `/api/contact` vẫn chạy trong workerd. CSP đặt trong `public/_headers`; script nội tuyến (Astro island, theme chống nháy) được cho phép bằng hash `sha256` do integration `cspScriptHashes` tính từ HTML cuối cùng và điền vào chỗ giữ chỗ, nên không cần `'unsafe-inline'` cho script (`style-src` vẫn có vì Astro/Tailwind dùng style nội tuyến). Zod đặt `jitless` vì CSP cấm `eval`.
+- **Hệ quả:** Thêm dependency `satori`, `sharp` (cùng range với Astro), devDependency `@fontsource/bricolage-grotesque`, `@fontsource/be-vietnam-pro`. Dòng CSP dài ~1,3 KB (giới hạn Cloudflare 2000 ký tự/dòng): nếu thêm nhiều loại script nội tuyến cần xem lại. Bật Rocket Loader/Auto Minify JS của Cloudflare sẽ làm hash sai (mặc định tắt). Chữ trong ảnh OG lấy từ `profile.json` (tên, vai trò) và `ui.ts`, nên đổi nội dung thật là ảnh tự cập nhật.

@@ -1,6 +1,10 @@
 /** Shared by the ContactForm island (field validation) and `/api/contact` (full request body). */
 import { z } from 'astro/zod';
 
+// Zod probes `new Function()` to JIT-compile object schemas; the CSP blocks eval (and logs a
+// violation for the probe), and four small fields gain nothing from JIT anyway.
+z.config({ jitless: true });
+
 export const CONTACT_NEEDS = ['hire', 'software', 'other'] as const;
 export type ContactNeed = (typeof CONTACT_NEEDS)[number];
 

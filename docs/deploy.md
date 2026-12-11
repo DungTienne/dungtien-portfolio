@@ -29,7 +29,7 @@
 - [ ] Cloudflare → **Add a domain** → nhập `dungtienne.id.vn` → gói Free.
 - [ ] Vào trang quản lý tên miền ở nhà đăng ký `.id.vn`, đổi **nameserver** sang 2 nameserver Cloudflare cung cấp. Chờ trạng thái **Active** (vài phút đến vài giờ).
 - [ ] Worker `portfolio` → **Settings → Domains & Routes → Add → Custom domain** → `dungtienne.id.vn` (thêm cả `www.dungtienne.id.vn` nếu muốn).
-- [ ] **Analytics → Web Analytics**: bật cho `dungtienne.id.vn` (không cần sửa code khi dùng qua proxy Cloudflare).
+- [ ] **Analytics → Web Analytics**: bật cho `dungtienne.id.vn` (không cần sửa code khi dùng qua proxy Cloudflare). CSP trong `public/_headers` đã cho phép `static.cloudflareinsights.com` (script) và `cloudflareinsights.com` (gửi dữ liệu). Giữ **Rocket Loader** và **Auto Minify JavaScript** ở trạng thái tắt: chúng sửa script nội tuyến và làm hash CSP sai (ADR-007).
 
 ## Bước 4 · Dịch vụ cho form liên hệ (cần trước phần 10)
 - [ ] **Turnstile**: Cloudflare → Turnstile → Add widget, domain `dungtienne.id.vn` (+ `localhost` để test), chế độ Managed → lấy **Site key** và **Secret key**.

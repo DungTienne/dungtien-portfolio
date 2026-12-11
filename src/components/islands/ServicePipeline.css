@@ -168,7 +168,7 @@
   --wf-bg: #16151a;
   --wf-fg: #e8e2d4;
   --wf-log: #cfc8ba;
-  --wf-dim: #6b6574;
+  --wf-dim: #8d8697; /* 5.2:1 on --wf-bg; the old #6b6574 was 3.2:1 */
   --wf-label: #8d8697;
   --wf-muted: #a59fae;
   --wf-line: #ffffff1a;

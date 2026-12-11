@@ -99,6 +99,9 @@ Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ tr
 - `npm run build` → trang tĩnh trong `dist/client/` + `dist/client/wrangler.json` (config hợp nhất do adapter sinh) + `.wrangler/deploy/config.json` trỏ tới nó; `wrangler deploy` tự theo.
 - `compatibility_date` không được muộn hơn workerd đi kèm wrangler (hiện `2026-12-01`); để ngày tương lai build sẽ lỗi `ERR_FUTURE_COMPATIBILITY_DATE`.
 - `/api/contact` (phần 10): SDK Resend 6 chạy trên workerd **không cần** `nodejs_compat` (đã kiểm tra bằng `wrangler dev`), nên `wrangler.jsonc` không có cờ này. Env/secrets đọc bằng `import { env } from 'cloudflare:workers'` (adapter 14 đã gỡ `Astro.locals.runtime.env`). `PUBLIC_TURNSTILE_SITE_KEY` được nhúng lúc build, nên phải có trong build variables của Cloudflare.
+- Prerender: adapter đặt `prerenderEnvironment: 'node'` (ADR-007) để route `/og/*.png` dùng được `sharp` và đọc font; `/api/contact` vẫn là Worker (workerd).
+- Ảnh OG: `src/lib/ogImage.ts` (cây phần tử thuần, có test) + `src/lib/ogRender.ts` (`satori` → SVG → `sharp` → PNG, chỉ Node) + route `src/pages/og/[...slug].png.ts`. `BaseLayout` mặc định dùng ảnh trang chủ theo ngôn ngữ; `HomePage`/`ProjectPage` truyền ảnh riêng và `ogImageAlt`.
+- `public/_headers` (nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, CSP): adapter chỉ thêm rule `/_astro/*` vào file này. Integration `cspScriptHashes` (astro.config.mjs, logic ở `src/lib/csp.ts`) điền hash script nội tuyến vào `script-src`. `robots.txt` sinh bởi `src/pages/robots.txt.ts` từ `getSiteUrl()`.
 - Vitest: `astro.config.mjs` bỏ adapter khi `process.env.VITEST` (adapter khởi động workerd làm Vitest lỗi).
 
 ## 6c. Quy ước giao tiếp phía client

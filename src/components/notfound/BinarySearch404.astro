@@ -192,8 +192,12 @@ const labels = {
     font-size: 10px;
   }
 
+  /* Ruled-out cells are marked by a dashed outline, not by fading: faded text fails contrast. */
   .cell.out {
-    opacity: 0.28;
+    border-style: dashed;
+    border-color: var(--color-line);
+    background: transparent;
+    color: var(--color-muted);
   }
 
   .cell.mid {

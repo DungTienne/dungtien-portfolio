@@ -17,6 +17,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
 import { getProfile, getProject, getProjects } from '../../lib/content';
 import { buildBreadcrumbJsonLd, buildSoftwareApplicationJsonLd } from '../../lib/seo';
+import { ogImageAlt, ogImagePath } from '../../lib/ogImage';
 import { getSiteUrl } from '../../lib/site';
 import { projectPath } from '../../lib/siteRoutes';
 
@@ -78,6 +79,8 @@ const facts = [
   title={t('project.pageTitle', { name: title, summary })}
   description={hook}
   lang={lang}
+  ogImage={ogImagePath(lang, slug)}
+  ogImageAlt={ogImageAlt({ title, subtitle: summary })}
   jsonLd={jsonLd}
 >
   {/* `--c` is this product's colour; it paints big areas only (box faces, mini boxes, numerals). */}

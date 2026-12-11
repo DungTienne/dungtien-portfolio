@@ -9,6 +9,8 @@ import ProductsSection from '../home/ProductsSection.astro';
 import ServicesSection from '../home/ServicesSection.astro';
 import TikTokSection from '../home/TikTokSection.astro';
 import { useTranslations, type Lang } from '../../i18n/utils';
+import { getProfile } from '../../lib/content';
+import { ogImageAlt, ogImagePath } from '../../lib/ogImage';
 
 interface Props {
   lang: Lang;
@@ -16,9 +18,17 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const { name } = await getProfile();
 ---
 
-<BaseLayout title={t('site.title')} description={t('site.description')} lang={lang} overlay>
+<BaseLayout
+  title={t('site.title')}
+  description={t('site.description')}
+  lang={lang}
+  ogImage={ogImagePath(lang)}
+  ogImageAlt={ogImageAlt({ title: name, subtitle: t('site.description') })}
+  overlay
+>
   <section aria-labelledby="hero-title" class="relative h-svh min-h-[560px] overflow-hidden">
     <HeroRoom lang={lang} />
     <HeroCopy lang={lang} />

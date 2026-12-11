@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import LangHint from '../components/LangHint.astro';
 import { getAlternatePath, useTranslations, type Lang } from '../i18n/utils';
+import { OG_HEIGHT, OG_WIDTH, ogImagePath } from '../lib/ogImage';
 import { serializeJsonLd, type JsonLd } from '../lib/seo';
 import { getSiteUrl } from '../lib/site';
 
@@ -12,8 +13,10 @@ interface Props {
   title: string;
   description: string;
   lang: Lang;
-  /** Path or absolute URL of the share image; omitted from the head when not set. */
+  /** Path or absolute URL of a 1200x630 share image; defaults to the home card of `lang`. */
   ogImage?: string;
+  /** Alt text of the share image; defaults to the page title. */
+  ogImageAlt?: string;
   noindex?: boolean;
   /** Header sits transparent over a full-screen hero (home page). */
   overlay?: boolean;
@@ -25,7 +28,8 @@ const {
   title,
   description,
   lang,
-  ogImage,
+  ogImage = ogImagePath(lang),
+  ogImageAlt = title,
   noindex = false,
   overlay = false,
   jsonLd = [],
@@ -37,7 +41,7 @@ const pathname = Astro.url.pathname;
 const canonical = `${siteUrl}${pathname}`;
 const viUrl = `${siteUrl}${getAlternatePath(pathname, 'vi')}`;
 const enUrl = `${siteUrl}${getAlternatePath(pathname, 'en')}`;
-const ogImageUrl = ogImage ? new URL(ogImage, `${siteUrl}/`).href : undefined;
+const ogImageUrl = new URL(ogImage, `${siteUrl}/`).href;
 const ogLocale = lang === 'vi' ? 'vi_VN' : 'en_US';
 const ogLocaleAlternate = lang === 'vi' ? 'en_US' : 'vi_VN';
 
@@ -68,13 +72,19 @@ const bodyPreload = preloadSubsets.map((subset) => ({ subset, weight: 400 }));
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:locale:alternate" content={ogLocaleAlternate} />
-    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#EFE7D8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151417" media="(prefers-color-scheme: dark)" />
 
