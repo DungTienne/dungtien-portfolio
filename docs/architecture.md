@@ -84,16 +84,11 @@ Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ tr
 
 Đổi ngôn ngữ: nút VI/EN chuyển sang URL tương ứng của cùng trang. Dark/light (F10): mặc định theo hệ điều hành, lưu lựa chọn vào `localStorage`, script inline trong `<head>` để không nháy màu.
 
-## 5. Mô hình nội dung
-- **projects** (collection Markdown, mỗi ngôn ngữ 1 file): `title`, `summary`, `cover` (ảnh), `tech: string[]`, `links: { type: 'demo' | 'download' | 'github', url, label? }[]`, `paid: boolean` (mặc định false), `featured: boolean`, `order: number`, `disclaimer?: string`. Phần thân Markdown là nội dung chi tiết.
-- **data/*.json**: trường văn bản dạng `{ "vi": "...", "en": "..." }`.
-  - `profile.json`: tên đầy đủ, chức danh, giới thiệu, ảnh, link CV vi/en.
-  - `experience.json`: công ty, vị trí, thời gian, mô tả chung chung (không NDA), công nghệ.
-  - `skills.json`: nhóm (backend/frontend/database/devops-tools) → danh sách kỹ năng. **Không có mức độ %, không làm nổi bật .NET** (quy tắc trong requirements).
-  - `services.json`: tên, mô tả, icon.
-  - `videos.json`: tiêu đề, chủ đề, id video TikTok, ảnh cover (lưu trong repo).
-  - `socials.json`: TikTok, GitHub, LinkedIn, Facebook, Zalo, email.
-- Schema Zod bắt lỗi nội dung thiếu/sai ngay lúc build.
+## 5. Mô hình nội dung (thực tế, phần 04)
+Định nghĩa ở `src/content.config.ts` (Zod `astro/zod`, loader `glob`/`file` từ `astro/loaders`). Văn bản song ngữ dùng `l10n = { vi, en }` (cả hai bắt buộc).
+- **projects** – `src/content/projects/<slug>/{vi,en}.md`, id `<slug>/<lang>`. Trường: `title, hook, summary, color (#hex), category (desktop|web), version?, size?, os?, license?, price?, paid, featured, order, tech[], links[{type: demo|download|github, url, label?}], features[{title, desc}], specs[{label, value}], releases[{version, date, notes}], screenshots[{src: image(), alt, caption}], demo? ('doc-redactor'), disclaimer?`; thân Markdown = mô tả chi tiết. `assertProjectPairs` bắt buộc đủ vi/en và các trường không phụ thuộc ngôn ngữ (category, color, version, size, paid, featured, order, demo, tech, links) khớp nhau.
+- **JSON** trong `src/content/data/` (mỗi file là mảng mục có `id`; thứ tự trong file = thứ tự hiển thị): `profile.json` (id `main`), `experience.json` (commit git graph), `skills.json`, `debugger.json` → collection `debuggerSteps`, `services.json` (`services` + `scales` → 2 collection), `videos.json`, `socials.json`.
+- **Truy cập** chỉ qua `src/lib/content.ts`: `getProjects/getFeaturedProjects/getProject/getProjectSlugs`, `getProfile`, `getExperience`, `getSkills`, `getDebuggerSteps`, `getServices`, `getServiceScales`, `getVideos`, `getSocials`, `pickL10n`. Logic thuần (có test) ở `src/lib/contentUtils.ts`.
 
 ## 6. Luồng chính
 - **Cập nhật nội dung:** sửa file → `git push` → Cloudflare build & deploy (~1 phút). Mỗi branch khác `main` có URL preview.

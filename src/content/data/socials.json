@@ -1,0 +1,25 @@
+[
+  {
+    "id": "tiktok",
+    "type": "tiktok",
+    "label": "TikTok",
+    "url": "https://www.tiktok.com/@intern-moi-hoc-giai-thuat",
+    "handle": "@intern-moi-hoc-giai-thuat"
+  },
+  { "id": "github", "type": "github", "label": "GitHub", "url": "#", "handle": "github.com/…" },
+  {
+    "id": "linkedin",
+    "type": "linkedin",
+    "label": "LinkedIn",
+    "url": "#",
+    "handle": "linkedin.com/in/…"
+  },
+  { "id": "zalo", "type": "zalo", "label": "Zalo", "url": "#", "handle": "09xx xxx xxx" },
+  {
+    "id": "email",
+    "type": "email",
+    "label": "Email",
+    "url": "mailto:hello@dungtienne.id.vn",
+    "handle": "hello@dungtienne.id.vn"
+  }
+]

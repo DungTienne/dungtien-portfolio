@@ -1,0 +1,22 @@
+[
+  {
+    "id": "backend",
+    "label": { "vi": "Backend", "en": "Backend" },
+    "items": ["C# / .NET", "Node.js", "Python", "TypeScript", "REST API"]
+  },
+  {
+    "id": "frontend",
+    "label": { "vi": "Frontend", "en": "Frontend" },
+    "items": ["React", "Astro", "Three.js", "Tailwind"]
+  },
+  {
+    "id": "database",
+    "label": { "vi": "Database / SQL", "en": "Database / SQL" },
+    "items": ["SQL Server", "PostgreSQL", "MySQL"]
+  },
+  {
+    "id": "devops",
+    "label": { "vi": "DevOps / Công cụ", "en": "DevOps / Tools" },
+    "items": ["Docker", "CI/CD", "Cloudflare"]
+  }
+]

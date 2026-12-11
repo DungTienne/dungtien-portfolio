@@ -1,0 +1,17 @@
+[
+  {
+    "id": "main",
+    "name": "Họ Tên",
+    "role": { "vi": "Software Engineer", "en": "Software Engineer" },
+    "intro": {
+      "vi": "Ban ngày mình làm backend, API và database. Buổi tối mình giải thích thuật toán trong 60 giây trên TikTok. Cuối tuần mình làm phần mềm nhỏ mà có ích.",
+      "en": "By day I build backend, APIs and databases. In the evening I explain algorithms in 60 seconds on TikTok. On weekends I build small software that is actually useful."
+    },
+    "company": "[Tên công ty]",
+    "location": { "vi": "[Thành phố]", "en": "[City]" },
+    "cvUrl": { "vi": "#", "en": "#" },
+    "followers": 1000,
+    "tiktokHandle": "@intern-moi-hoc-giai-thuat",
+    "email": "hello@dungtienne.id.vn"
+  }
+]

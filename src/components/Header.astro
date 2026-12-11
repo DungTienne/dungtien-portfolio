@@ -2,7 +2,7 @@
 import ThemeToggle from './islands/ThemeToggle';
 import Chip from './ui/Chip.astro';
 import { LANGS, getAlternatePath, localizePath, useTranslations, type Lang } from '../i18n/utils';
-import { OWNER_NAME } from '../lib/profile';
+import { getProfile } from '../lib/content';
 
 interface Props {
   lang: Lang;
@@ -12,6 +12,7 @@ interface Props {
 
 const { lang, overlay = false } = Astro.props;
 const t = useTranslations(lang);
+const { name } = await getProfile();
 
 // Section ids are Vietnamese in both languages so anchors stay stable across /vi and /en.
 const navItems = [
@@ -33,9 +34,9 @@ const navItems = [
   <a
     href={localizePath('/', lang)}
     class="inline-flex font-display text-[18px] leading-none font-extrabold tracking-[-0.02em] no-underline"
-    aria-label={`${OWNER_NAME} - ${t('nav.home')}`}
+    aria-label={`${name} - ${t('nav.home')}`}
   >
-    {OWNER_NAME}
+    {name}
     <span class="text-accent-text">.</span>
   </a>
   <nav

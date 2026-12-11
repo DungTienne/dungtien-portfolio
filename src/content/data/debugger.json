@@ -1,0 +1,132 @@
+[
+  {
+    "id": "init",
+    "code": [
+      { "text": "const", "kind": "keyword" },
+      { "text": " me = " },
+      { "text": "new", "kind": "keyword" },
+      { "text": " " },
+      { "text": "Engineer", "kind": "type" },
+      { "text": "({ name: " },
+      { "text": "\"Họ Tên\"", "kind": "string" },
+      { "text": " });" }
+    ],
+    "vars": [{ "name": "me", "value": "Engineer { name: \"Họ Tên\" }" }],
+    "caption": {
+      "vi": "Cuộn xuống để chạy từng dòng code. Mỗi dòng là một điều về mình.",
+      "en": "Scroll down to run the code line by line. Each line is one thing about me."
+    }
+  },
+  {
+    "id": "role",
+    "code": [
+      { "text": "me.role = " },
+      { "text": "\"Software Engineer\"", "kind": "string" },
+      { "text": ";" }
+    ],
+    "breakpoint": true,
+    "vars": [
+      { "name": "me.role", "value": "\"Software Engineer\"" },
+      { "name": "me.company", "value": "\"[Tên công ty]\"" }
+    ],
+    "caption": {
+      "vi": "Mình là Software Engineer tại [Tên công ty].",
+      "en": "I'm a Software Engineer at [Tên công ty]."
+    },
+    "highlight": { "vi": "Software Engineer", "en": "Software Engineer" }
+  },
+  {
+    "id": "day-job",
+    "code": [
+      { "text": "me.dayJob(() => build([" },
+      { "text": "\"backend\"", "kind": "string" },
+      { "text": ", " },
+      { "text": "\"api\"", "kind": "string" },
+      { "text": ", " },
+      { "text": "\"db\"", "kind": "string" },
+      { "text": "]));" }
+    ],
+    "vars": [{ "name": "dayJob", "value": "ƒ build(3) → systems[]" }],
+    "caption": {
+      "vi": "Ban ngày mình làm backend, API và database cho các hệ thống lớn.",
+      "en": "By day I build backend, APIs and databases for large systems."
+    },
+    "highlight": { "vi": "backend, API và database", "en": "backend, APIs and databases" }
+  },
+  {
+    "id": "night-job",
+    "code": [
+      { "text": "me.nightJob(() => tiktok.explain(" },
+      { "text": "\"DSA\"", "kind": "string" },
+      { "text": ", " },
+      { "text": "\"SQL\"", "kind": "string" },
+      { "text": "));" }
+    ],
+    "vars": [
+      { "name": "nightJob", "value": "ƒ explain(\"DSA\",\"SQL\")" },
+      { "name": "followers", "value": "1000+" }
+    ],
+    "caption": {
+      "vi": "Buổi tối mình giải thích thuật toán trong 60 giây trên TikTok.",
+      "en": "In the evening I explain algorithms in 60 seconds on TikTok."
+    },
+    "highlight": { "vi": "giải thích thuật toán", "en": "explain algorithms" }
+  },
+  {
+    "id": "side-projects",
+    "code": [
+      { "text": "me.sideProjects.push(" },
+      { "text": "\"DocRedactor\"", "kind": "string" },
+      { "text": ", " },
+      { "text": "\"DubFlow\"", "kind": "string" },
+      { "text": ", " },
+      { "text": "\"Bức Tường\"", "kind": "string" },
+      { "text": ");" }
+    ],
+    "breakpoint": true,
+    "vars": [
+      {
+        "name": "sideProjects",
+        "value": "Array(3) [\"DocRedactor\", \"DubFlow\", \"Bức Tường\"]"
+      }
+    ],
+    "caption": {
+      "vi": "Cuối tuần mình làm phần mềm nhỏ mà có ích.",
+      "en": "On weekends I build small software that is actually useful."
+    },
+    "highlight": {
+      "vi": "phần mềm nhỏ mà có ích",
+      "en": "small software that is actually useful"
+    }
+  },
+  {
+    "id": "toolbox",
+    "code": [{ "text": "me.toolbox = pickRightTool(problem);" }],
+    "vars": [{ "name": "toolbox", "value": "Map(4) { backend, frontend, db, devops }" }],
+    "showSkills": true,
+    "caption": {
+      "vi": "Mình không chỉ dùng một công nghệ: chọn đúng công cụ cho từng bài toán.",
+      "en": "I don't stick to one technology: I pick the right tool for each problem."
+    },
+    "highlight": {
+      "vi": "đúng công cụ cho từng bài toán",
+      "en": "the right tool for each problem"
+    }
+  },
+  {
+    "id": "collaborate",
+    "code": [
+      { "text": "await", "kind": "keyword" },
+      { "text": " me.collaborate(" },
+      { "text": "you", "kind": "type" },
+      { "text": ");" }
+    ],
+    "breakpoint": true,
+    "vars": [{ "name": "collaborate", "value": "Promise { <pending> }" }],
+    "caption": {
+      "vi": "Dòng cuối cùng đang chờ bạn.",
+      "en": "The last line is waiting for you."
+    },
+    "highlight": { "vi": "bạn", "en": "you" }
+  }
+]

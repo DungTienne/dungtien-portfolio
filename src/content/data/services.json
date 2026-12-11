@@ -1,0 +1,99 @@
+{
+  "services": [
+    {
+      "id": "web",
+      "icon": "</>",
+      "name": { "vi": "Web & App", "en": "Web & App" },
+      "desc": {
+        "vi": "Website, landing page, web app quản lý",
+        "en": "Websites, landing pages, management web apps"
+      },
+      "stack": "Astro / React + API",
+      "artifacts": {
+        "vi": "Website chạy thật, mã nguồn, tài liệu",
+        "en": "A live website, source code, documentation"
+      },
+      "example": { "vi": "Landing page Bức Tường", "en": "Bức Tường landing page" }
+    },
+    {
+      "id": "tool",
+      "icon": "⚙",
+      "name": { "vi": "Tool tự động hoá", "en": "Automation tools" },
+      "desc": {
+        "vi": "Phần mềm desktop, script xử lý file, nhập liệu",
+        "en": "Desktop software, scripts for file processing and data entry"
+      },
+      "stack": ".NET / Python",
+      "artifacts": {
+        "vi": "Bản cài đặt, mã nguồn, hướng dẫn dùng",
+        "en": "Installer, source code, user guide"
+      },
+      "example": { "vi": "DocRedactor, DubFlow", "en": "DocRedactor, DubFlow" }
+    },
+    {
+      "id": "api",
+      "icon": "{ }",
+      "name": { "vi": "Backend / API", "en": "Backend / API" },
+      "desc": {
+        "vi": "API rõ ràng, có tài liệu, tích hợp hệ thống sẵn có",
+        "en": "Clear, documented APIs that integrate with your existing systems"
+      },
+      "stack": ".NET / Node.js",
+      "artifacts": {
+        "vi": "API + tài liệu OpenAPI, mã nguồn, hướng dẫn deploy",
+        "en": "API + OpenAPI docs, source code, deployment guide"
+      },
+      "example": { "vi": "Hệ thống nội bộ tại công ty", "en": "Internal systems at my company" }
+    },
+    {
+      "id": "db",
+      "icon": "▦",
+      "name": { "vi": "Database & SQL", "en": "Database & SQL" },
+      "desc": {
+        "vi": "Thiết kế CSDL, tối ưu truy vấn chậm, chuyển dữ liệu",
+        "en": "Database design, slow query tuning, data migration"
+      },
+      "stack": "SQL Server / PostgreSQL / MySQL",
+      "artifacts": {
+        "vi": "Sơ đồ dữ liệu, script, báo cáo trước/sau tối ưu",
+        "en": "Data diagram, scripts, before/after optimisation report"
+      },
+      "example": { "vi": "Tối ưu báo cáo tại công ty", "en": "Report optimisation at my company" }
+    }
+  ],
+  "scales": [
+    {
+      "id": "s",
+      "label": { "vi": "Nhỏ", "en": "Small" },
+      "hint": {
+        "vi": "Ví dụ: một landing page, một tool đơn chức năng, vài truy vấn cần tối ưu.",
+        "en": "For example: a landing page, a single-purpose tool, a few queries to optimise."
+      },
+      "duration": { "vi": "1–2 tuần", "en": "1–2 weeks" },
+      "demos": 1,
+      "build": { "vi": "~1 tuần", "en": "~1 week" }
+    },
+    {
+      "id": "m",
+      "label": { "vi": "Vừa", "en": "Medium" },
+      "hint": {
+        "vi": "Ví dụ: web app vài màn hình, tool có giao diện, API cho một ứng dụng.",
+        "en": "For example: a web app with a few screens, a tool with a UI, an API for one application."
+      },
+      "duration": { "vi": "3–6 tuần", "en": "3–6 weeks" },
+      "demos": 3,
+      "build": { "vi": "2–4 tuần", "en": "2–4 weeks" }
+    },
+    {
+      "id": "l",
+      "label": { "vi": "Lớn", "en": "Large" },
+      "hint": {
+        "vi": "Ví dụ: hệ thống nhiều module, nhiều vai trò người dùng, tích hợp bên thứ ba.",
+        "en": "For example: a multi-module system, several user roles, third-party integrations."
+      },
+      "duration": { "vi": "2–3 tháng", "en": "2–3 months" },
+      "demos": 8,
+      "build": { "vi": "6–10 tuần", "en": "6–10 weeks" }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 import { getSiteUrl } from '../lib/site';
-import { OWNER_NAME } from '../lib/profile';
+import { getProfile } from '../lib/content';
 import { useTranslations, type Lang } from '../i18n/utils';
 
 interface Props {
@@ -10,11 +10,12 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const host = new URL(getSiteUrl()).host;
+const { name } = await getProfile();
 ---
 
 <footer class="border-t border-line py-8 font-mono text-sm leading-normal text-muted">
   <div class="mx-auto flex max-w-site flex-wrap justify-between gap-4 px-6">
-    <span>{t('footer.copyright', { year: new Date().getFullYear(), name: OWNER_NAME, host })}</span>
+    <span>{t('footer.copyright', { year: new Date().getFullYear(), name, host })}</span>
     <span>{t('footer.builtWith')}</span>
   </div>
 </footer>
