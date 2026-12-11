@@ -108,6 +108,8 @@ const chips = [
 </div>
 
 <script>
+  import { saveDataOn, whenIdle, whenVisible } from '../../scripts/lazy';
+
   const root = document.querySelector<HTMLElement>('[data-room-root]');
   const stage = root?.querySelector<HTMLElement>('[data-room-stage]');
   const chips = root?.querySelector<HTMLElement>('[data-room-chips]');
@@ -145,34 +147,5 @@ const chips = [
         hint.hidden = true;
       }
     }
-  }
-
-  function saveDataOn(): boolean {
-    const connection: unknown = Reflect.get(navigator, 'connection');
-    return (
-      typeof connection === 'object' &&
-      connection !== null &&
-      Reflect.get(connection, 'saveData') === true
-    );
-  }
-
-  function whenVisible(el: Element): Promise<void> {
-    return new Promise((resolve) => {
-      const observer = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          resolve();
-        }
-      });
-      observer.observe(el);
-    });
-  }
-
-  function whenIdle(): Promise<void> {
-    return new Promise((resolve) => {
-      if ('requestIdleCallback' in window)
-        window.requestIdleCallback(() => resolve(), { timeout: 2000 });
-      else setTimeout(resolve, 200);
-    });
   }
 </script>

@@ -1,0 +1,45 @@
+---
+import { CHIP_ACTIVE, CHIP_BASE } from '../ui/chipClasses';
+import { useTranslations, type Lang } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const algorithms = [
+  { key: 'bfs', label: t('maze.algo.bfs') },
+  { key: 'dfs', label: t('maze.algo.dfs') },
+  { key: 'astar', label: t('maze.algo.astar') },
+] as const;
+---
+
+{/*
+  Driven by src/scripts/three/maze.ts (loaded by MazeStage). Hidden until the scene has mounted,
+  and again if WebGL is missing, so nobody gets controls for a maze that is not there.
+*/}
+<div hidden data-maze-controls class="-mt-2">
+  <p class="sr-only">{t('maze.description')}</p>
+  <div role="group" aria-label={t('maze.algosLabel')} class="flex flex-wrap gap-2">
+    {algorithms.map(({ key, label }) => (
+      <button
+        type="button"
+        data-maze-algo={key}
+        aria-pressed={key === 'astar' ? 'true' : 'false'}
+        class:list={[CHIP_BASE, CHIP_ACTIVE]}
+      >
+        {label}
+      </button>
+    ))}
+    <button type="button" data-maze-regen class={CHIP_BASE}>
+      {t('maze.regenerate')}
+    </button>
+  </div>
+  <div class="mt-3 min-h-[3em] font-mono text-sm leading-normal text-muted">
+    {/* Progress is visual only; the result below is the one thing a screen reader announces. */}
+    <p aria-hidden="true" data-maze-busy hidden></p>
+    <p role="status" aria-live="polite" data-maze-stat class="[&_b]:font-bold [&_b]:text-ink"></p>
+  </div>
+</div>

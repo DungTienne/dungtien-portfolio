@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatFollowers, formatViews } from './format';
+import { formatCount, formatFollowers, formatViews } from './format';
 
 describe('formatFollowers', () => {
   it('floors to the nearest thousand and appends "+"', () => {
@@ -44,5 +44,14 @@ describe('formatViews', () => {
   it('switches to "M" from a million', () => {
     expect(formatViews(1_000_000, 'en')).toBe('1M');
     expect(formatViews(1_250_000, 'vi')).toBe('1,2M');
+  });
+});
+
+describe('formatCount', () => {
+  it('groups digits per language and clamps negatives to zero', () => {
+    expect(formatCount(1234, 'vi')).toBe('1.234');
+    expect(formatCount(1234, 'en')).toBe('1,234');
+    expect(formatCount(41.9, 'en')).toBe('41');
+    expect(formatCount(-3, 'en')).toBe('0');
   });
 });

@@ -1,0 +1,84 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+import type { MazeLabels } from '../../lib/mazeLabels';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const labels: MazeLabels = {
+  algos: { bfs: t('maze.algo.bfs'), dfs: t('maze.algo.dfs'), astar: t('maze.algo.astar') },
+  generating: t('maze.generating'),
+  searching: t('maze.searching', { algo: '{algo}' }),
+  stat: t('maze.stat', { algo: '{algo}', visited: '{visited}', steps: '{steps}' }),
+  noPath: t('maze.noPath'),
+};
+---
+
+{/*
+  The 3D maze (src/scripts/three/maze.ts) is loaded lazily by the script below, like the hero room.
+  Beside the text on desktop (the section keeps the right ~56% free), above it on mobile. If WebGL
+  or the import fails, the stage, the controls ([data-maze-controls]) and the lead's maze sentence
+  ([data-maze-hint]) are hidden and the section is just the TikTok content.
+*/}
+<div
+  id="maze-stage"
+  data-maze-stage
+  data-lang={lang}
+  data-labels={JSON.stringify(labels)}
+  aria-hidden="true"
+  class="pointer-events-auto relative z-0 h-[360px] w-full max-[860px]:mb-6 min-[861px]:absolute min-[861px]:top-12 min-[861px]:left-[44%] min-[861px]:h-[min(760px,92vh)] min-[861px]:w-[56%]"
+></div>
+
+{/* Without JS the (mobile, in-flow) stage would stay an empty box. */}
+<noscript>
+  <style is:inline>
+    [data-maze-stage] {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<script>
+  import { saveDataOn, whenIdle, whenVisible } from '../../scripts/lazy';
+  import type { Lang } from '../../i18n/utils';
+
+  const stage = document.querySelector<HTMLElement>('[data-maze-stage]');
+  const controls = document.querySelector<HTMLElement>('[data-maze-controls]');
+  if (stage && controls) void boot(stage, controls);
+
+  async function boot(stageEl: HTMLElement, controlsEl: HTMLElement) {
+    try {
+      // `saveData` visitors on a phone skip the 3D scene, as in the hero.
+      if (saveDataOn() && matchMedia('(max-width: 860px)').matches) {
+        throw new Error('save-data');
+      }
+      // Load the scene only once the section is about to show and the browser idles.
+      await whenVisible(stageEl, '200px');
+      await whenIdle();
+      const maze = await import('../../scripts/three/maze');
+      const labels = maze.parseMazeLabels(stageEl.dataset.labels);
+      if (!labels) throw new Error('invalid maze labels');
+      const lang: Lang = stageEl.dataset.lang === 'en' ? 'en' : 'vi';
+      const dispose = maze.mountMaze(stageEl, { lang, labels, controls: controlsEl });
+      controlsEl.hidden = false;
+      addEventListener(
+        'pagehide',
+        (event) => {
+          // A page kept in the back/forward cache keeps its scene.
+          if (!event.persisted) dispose();
+        },
+        { once: true },
+      );
+    } catch {
+      stageEl.hidden = true;
+      controlsEl.hidden = true;
+      for (const hint of document.querySelectorAll<HTMLElement>('[data-maze-hint]')) {
+        hint.hidden = true;
+      }
+    }
+  }
+</script>

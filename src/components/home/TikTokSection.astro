@@ -1,7 +1,10 @@
 ---
 import Button from '../ui/Button.astro';
 import SectionHead from '../ui/SectionHead.astro';
+import MazeControls from './MazeControls.astro';
+import MazeStage from './MazeStage.astro';
 import PhoneCard from './PhoneCard.astro';
+import TikTokPlayer from './TikTokPlayer.astro';
 import { useTranslations, type Lang } from '../../i18n/utils';
 import { getProfile, getSocials, getVideos, pickL10n } from '../../lib/content';
 import { formatFollowers } from '../../lib/format';
@@ -24,21 +27,20 @@ const channelExternal = channel ? isExternalUrl(channel.url) : false;
   aria-labelledby="tiktok-title"
   class="relative overflow-hidden border-t border-line py-32"
 >
-  {/* Part 08 mounts the 3D maze here; until then it only keeps the mockup's space free. */}
-  <div
-    id="maze-stage"
-    aria-hidden="true"
-    class="absolute top-12 left-[44%] z-0 h-[min(760px,92vh)] w-[56%] max-[860px]:hidden"
-  ></div>
+  <MazeStage lang={lang} />
 
-  <div class="relative z-[1] mx-auto max-w-site px-6">
-    <div class="grid max-w-[560px] gap-8">
+  {/* The container spans the section, so only its content takes pointer events: the maze behind must stay clickable. */}
+  <div class="pointer-events-none relative z-[1] mx-auto max-w-site px-6">
+    <div class="pointer-events-auto grid max-w-[560px] gap-8">
       <SectionHead
         eyebrow={t('tiktok.eyebrow')}
         title={t('tiktok.title')}
         titleId="tiktok-title"
         lead={t('tiktok.lead')}
-      />
+      >
+        <span data-maze-hint> {t('tiktok.mazeHint')}</span>
+      </SectionHead>
+      <MazeControls lang={lang} />
       <p class="font-display text-[clamp(56px,9vw,120px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
         {formatFollowers(profile.followers, lang)}
         <small class="mt-2 block font-mono text-xs leading-none font-bold tracking-[0.1em] text-muted">
@@ -49,7 +51,7 @@ const channelExternal = channel ? isExternalUrl(channel.url) : false;
 
     <ul
       aria-label={t('tiktok.videosLabel')}
-      class="mt-16 grid list-none grid-cols-[repeat(3,minmax(0,190px))] gap-6 p-0 max-[860px]:mt-12 max-[860px]:snap-x max-[860px]:snap-mandatory max-[860px]:grid-cols-[repeat(3,70%)] max-[860px]:overflow-x-auto"
+      class="pointer-events-auto mt-16 grid list-none grid-cols-[repeat(3,minmax(0,190px))] gap-6 p-0 max-[860px]:mt-12 max-[860px]:snap-x max-[860px]:snap-mandatory max-[860px]:grid-cols-[repeat(3,70%)] max-[860px]:overflow-x-auto"
     >
       {videos.map((video, index) => (
         <li class="snap-start nth-2:-translate-y-9 max-[860px]:nth-2:translate-y-0">
@@ -66,7 +68,7 @@ const channelExternal = channel ? isExternalUrl(channel.url) : false;
     </ul>
 
     {channel && (
-      <p class="mt-8">
+      <p class="pointer-events-auto mt-8">
         <Button
           href={channel.url}
           variant="ghost"
@@ -79,4 +81,6 @@ const channelExternal = channel ? isExternalUrl(channel.url) : false;
       </p>
     )}
   </div>
+
+  <TikTokPlayer lang={lang} />
 </section>

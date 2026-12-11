@@ -376,7 +376,8 @@ const laneLabels = [
     }
 
     .commit-btn {
-      grid-template-columns: 1fr;
+      /* minmax(0, …) lets long commit messages wrap instead of widening the page. */
+      grid-template-columns: minmax(0, 1fr);
       padding-left: calc(3 * var(--lane-w) + 18px);
     }
 
@@ -390,6 +391,7 @@ const laneLabels = [
 
     .msg {
       font-size: 15px;
+      overflow-wrap: anywhere;
     }
   }
 </style>

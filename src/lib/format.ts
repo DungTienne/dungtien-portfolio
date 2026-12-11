@@ -32,3 +32,8 @@ export function formatViews(count: number, lang: Lang): string {
   }
   return `${oneDecimal.format(Math.floor(safe / 100_000) / 10)}M`;
 }
+
+/** Plain count with the language's grouping ("1.234" vi, "1,234" en). */
+export function formatCount(count: number, lang: Lang): string {
+  return numberFormat(lang).format(Math.max(0, Math.trunc(count)));
+}

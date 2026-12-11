@@ -21,7 +21,6 @@ import {
   PointLight,
   Raycaster,
   Scene,
-  Texture,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -29,6 +28,7 @@ import {
 } from 'three';
 import { collectTextureText, type RoomCard, type RoomData } from '../../lib/roomData';
 import { cssValue } from './css';
+import { disposeScene } from './dispose';
 import {
   textureFontSpecs,
   TYPING_CYCLE,
@@ -98,23 +98,6 @@ export async function preloadRoomFonts(data: RoomData): Promise<void> {
   const timeout = new Promise<void>((resolve) => setTimeout(resolve, 3000));
   await Promise.race([loading, timeout]);
   await document.fonts.ready;
-}
-
-function disposeScene(scene: Scene): void {
-  scene.traverse((object) => {
-    if (!(object instanceof Mesh)) return;
-    object.geometry.dispose();
-    const materials: Material[] = Array.isArray(object.material)
-      ? object.material
-      : [object.material];
-    for (const material of materials) {
-      for (const value of Object.values(material)) {
-        if (value instanceof Texture) value.dispose();
-      }
-      material.dispose();
-    }
-    if (object instanceof InstancedMesh) object.dispose();
-  });
 }
 
 /**

@@ -18,5 +18,11 @@ const { eyebrow, title, titleId, lead, class: className } = Astro.props;
   <h2 id={titleId} class="mt-3 font-display text-2xl font-extrabold tracking-[-0.03em]">
     {title}
   </h2>
-  {lead && <p class="mt-4 max-w-[52ch] text-lg text-muted">{lead}</p>}
+  {lead && (
+    <p class="mt-4 max-w-[52ch] text-lg text-muted">
+      {lead}
+      {/* Optional extra sentence(s) that the page can hide on its own, e.g. when a scene fails. */}
+      <slot />
+    </p>
+  )}
 </div>

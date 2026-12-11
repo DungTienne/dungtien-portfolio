@@ -1,0 +1,154 @@
+---
+import { CHIP_BASE } from '../ui/chipClasses';
+import { useTranslations, type Lang } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{/*
+  One dialog for the whole page. The iframe is created when a video opens and removed when the
+  dialog closes, so TikTok's player (script, cookies) loads only for someone who presses play.
+  Cards that have a video id (PhoneCard) are links to TikTok; the script below intercepts them.
+*/}
+<dialog
+  data-tiktok-dialog
+  data-label={t('player.dialogLabel', { title: '{title}' })}
+  data-iframe-title={t('player.iframeTitle', { title: '{title}' })}
+  class="tp"
+>
+  <div class="tp-bar">
+    <a
+      data-tiktok-open
+      href="https://www.tiktok.com/"
+      target="_blank"
+      rel="noopener"
+      class={CHIP_BASE}
+    >
+      {t('player.openOnTikTok')}
+      <span class="sr-only"> {t('a11y.newTab')}</span>
+    </a>
+    <button type="button" data-tiktok-close class={CHIP_BASE}>
+      {t('player.close')}
+    </button>
+  </div>
+  <div data-tiktok-slot class="tp-frame"></div>
+</dialog>
+
+<script>
+  import { getTikTokPlayerUrl } from '../../lib/tiktok';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-tiktok-dialog]');
+  const cards = [...document.querySelectorAll<HTMLAnchorElement>('a[data-tiktok-id]')];
+  const slot = dialog?.querySelector<HTMLElement>('[data-tiktok-slot]');
+  const openLink = dialog?.querySelector<HTMLAnchorElement>('[data-tiktok-open]');
+  const closeButton = dialog?.querySelector<HTMLButtonElement>('[data-tiktok-close]');
+
+  if (dialog && slot && openLink && closeButton && cards.length > 0) {
+    let opener: HTMLAnchorElement | null = null;
+
+    const fill = (template: string | undefined, title: string) =>
+      (template ?? '{title}').replace('{title}', title);
+
+    const open = (card: HTMLAnchorElement) => {
+      const id = card.dataset.tiktokId;
+      if (!id) return;
+      const title = card.dataset.tiktokTitle ?? '';
+      const frame = document.createElement('iframe');
+      frame.src = getTikTokPlayerUrl(id);
+      frame.title = fill(dialog.dataset.iframeTitle, title);
+      frame.allow = 'autoplay; fullscreen; encrypted-media';
+      frame.allowFullscreen = true;
+      slot.replaceChildren(frame);
+      dialog.setAttribute('aria-label', fill(dialog.dataset.label, title));
+      openLink.href = card.href;
+      opener = card;
+      dialog.showModal();
+      closeButton.focus();
+    };
+
+    for (const card of cards) {
+      // The note about a new tab no longer applies: the video opens on this page.
+      card.querySelector<HTMLElement>('[data-tiktok-newtab]')?.setAttribute('hidden', '');
+      card.setAttribute('aria-haspopup', 'dialog');
+      card.addEventListener('click', (event) => {
+        // Let "open in new tab/window" gestures reach TikTok as a normal link.
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        event.preventDefault();
+        open(card);
+      });
+    }
+
+    closeButton.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog itself; its content fills the whole box.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    // Fires for the button, Esc and the backdrop alike.
+    dialog.addEventListener('close', () => {
+      slot.replaceChildren();
+      opener?.focus();
+      opener = null;
+    });
+  }
+</script>
+
+<style>
+  .tp {
+    /* 9:16 video plus the bar, as large as the viewport allows (the bar and margins are ~96px). */
+    width: min(360px, calc((100svh - 96px) * 9 / 16), calc(100vw - 32px));
+    /* Tailwind's reset zeroes the margins that centre a modal dialog. */
+    margin: auto;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 0;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-hard);
+    color: var(--color-ink);
+  }
+
+  .tp::backdrop {
+    background: rgb(0 0 0 / 0.65);
+  }
+
+  .tp-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  .tp-frame {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    background: #0d0d0d;
+  }
+
+  .tp-frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* No page scroll behind the dialog. */
+  :global(body:has(dialog[data-tiktok-dialog][open])) {
+    overflow: hidden;
+  }
+</style>

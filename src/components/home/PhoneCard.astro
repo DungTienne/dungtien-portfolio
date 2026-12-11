@@ -2,6 +2,7 @@
 import { useTranslations, type Lang } from '../../i18n/utils';
 import { formatViews } from '../../lib/format';
 import { isExternalUrl } from '../../lib/links';
+import { getTikTokVideoId } from '../../lib/tiktok';
 
 interface Props {
   topic: string;
@@ -18,24 +19,33 @@ const t = useTranslations(lang);
 
 // Placeholder URLs ("#") stay in the same tab; only real TikTok links open a new one.
 const external = isExternalUrl(url);
+// A real video URL can also play in the page (TikTokPlayer); other URLs stay plain links.
+const videoId = getTikTokVideoId(url);
 const cover = (index % 3) + 1;
 ---
 
 {/*
-  Static facade: a link to the video on TikTok. Part 08 turns it into an in-page player, so no
-  TikTok script loads yet. The name is "topic title views" plus, for external links, "opens in new tab".
+  Static facade: a link to the video on TikTok, so it works without JS. With a video id,
+  TikTokPlayer intercepts the click and plays it in a dialog (no TikTok script until then) and
+  hides the "opens in new tab" note. The name is "topic title views" plus that note.
 */}
 <a
   href={url}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener' : undefined}
+  data-tiktok-id={videoId ?? undefined}
+  data-tiktok-title={videoId ? title : undefined}
   class:list={['ph', `v${cover}`]}
 >
   <span class="play" aria-hidden="true"></span>
   <span class="topic">{topic}</span>
   <span class="ttl">{title}</span>
   <span class="views">{t('tiktok.views', { views: formatViews(views, lang) })}</span>
-  {external && <span class="sr-only">— {t('tiktok.opensNewTab')}</span>}
+  {external && (
+    <span class="sr-only" data-tiktok-newtab>
+      — {t('tiktok.opensNewTab')}
+    </span>
+  )}
 </a>
 
 <style>
