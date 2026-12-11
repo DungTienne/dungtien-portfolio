@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 định hướng thiết kế – Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=JetBrains+Mono:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,800&family=Be+Vietnam+Pro:wght@400;600&family=Unbounded:wght@500;900&family=Geist+Mono:wght@400;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Be Vietnam Pro', sans-serif; background: #ddd; color: #111; line-height: 1.55; }
+  .intro { padding: 32px 24px; max-width: 1100px; margin: 0 auto; }
+  .intro h1 { font-size: 22px; }
+  .intro p { font-size: 15px; max-width: 70ch; margin-top: 6px; }
+  .dir { min-height: 92vh; padding: 28px 24px 48px; position: relative; overflow: hidden; }
+  .tag { display: inline-block; font: 700 12px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border: 1.5px solid currentColor; }
+  .meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 28px; font-size: 13px; align-items: center; }
+  .sw { display: inline-flex; align-items: center; gap: 6px; }
+  .sw i { width: 22px; height: 22px; display: inline-block; border: 1px solid rgba(0,0,0,.25); }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .notes { margin-top: 26px; max-width: 70ch; font-size: 14px; }
+  .notes li { margin: 4px 0 4px 18px; }
+
+  /* ---------- A: Thuật toán sống ---------- */
+  .a { background: #F2EFE8; color: #16150F;
+       background-image: linear-gradient(#16150F0d 1px, transparent 1px), linear-gradient(90deg, #16150F0d 1px, transparent 1px);
+       background-size: 28px 28px; }
+  .a .mono { font-family: 'JetBrains Mono', monospace; }
+  .a h2 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(44px, 9vw, 120px); line-height: .95; letter-spacing: -.03em; margin-top: 40px; }
+  .a h2 .hl { color: #FF4F1A; }
+  .a .bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-top: 28px; }
+  .a .bars span { width: 34px; background: #16150F; display: flex; align-items: flex-start; justify-content: center; color: #F2EFE8; font: 700 13px 'JetBrains Mono', monospace; padding-top: 4px; transition: height .35s cubic-bezier(.7,0,.2,1), background .2s; }
+  .a .bars span.cmp { background: #FF4F1A; }
+  .a .anno { margin-top: 10px; font-size: 13px; }
+  .a .cta { display: inline-block; margin-top: 26px; background: #16150F; color: #F2EFE8; padding: 14px 22px; font: 700 15px 'JetBrains Mono', monospace; text-decoration: none; }
+  .a .cta:hover { background: #FF4F1A; color: #16150F; }
+
+  /* ---------- B: Tạp chí ---------- */
+  .b { background: #EFE6D8; color: #1B1A17; }
+  .b .issue { display: flex; justify-content: space-between; font: 600 13px 'Be Vietnam Pro'; border-bottom: 2px solid #1B1A17; padding-bottom: 8px; margin-top: 24px; }
+  .b h2 { font-family: 'Fraunces', serif; font-style: italic; font-weight: 800; font-size: clamp(48px, 10vw, 136px); line-height: .92; letter-spacing: -.02em; margin-top: 24px; }
+  .b h2 .line { display: block; overflow: hidden; }
+  .b h2 .line span { display: inline-block; animation: rise 1s cubic-bezier(.2,.8,.1,1) both; }
+  .b h2 .line:nth-child(2) span { animation-delay: .15s; color: #1F4D3A; }
+  .b h2 .line:nth-child(3) span { animation-delay: .3s; }
+  @keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+  .b .lede { font-size: 18px; max-width: 46ch; margin-top: 18px; }
+  .b .marquee { margin-top: 30px; border-block: 2px solid #1B1A17; overflow: hidden; white-space: nowrap; font: italic 400 28px 'Fraunces', serif; padding: 10px 0; }
+  .b .marquee div { display: inline-block; animation: mq 22s linear infinite; }
+  .b .marquee b { color: #1F4D3A; font-style: normal; margin: 0 18px; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+  .b .stamp { position: absolute; right: 6%; top: 120px; width: 130px; height: 130px; border-radius: 50%; background: #E2B33C; display: grid; place-items: center; text-align: center; font: 600 12px 'Be Vietnam Pro'; animation: spin 14s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- C: Sân chơi ---------- */
+  .c { background: #0E0E0C; color: #F3F1EA; }
+  .c h2 { font-family: 'Unbounded', sans-serif; font-weight: 900; font-size: clamp(40px, 8.5vw, 112px); line-height: 1; margin-top: 40px; text-transform: uppercase; }
+  .c h2 em { font-style: normal; background: #E4FF3A; color: #0E0E0C; padding: 0 .15em; }
+  .c .term { margin-top: 26px; font: 400 15px 'Geist Mono', monospace; background: #F3F1EA; color: #0E0E0C; padding: 16px 18px; max-width: 560px; border: 3px solid #E4FF3A; box-shadow: 8px 8px 0 #E4FF3A; }
+  .c .term .cur { display: inline-block; width: 9px; height: 1.1em; background: #0E0E0C; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .c .sticker { position: absolute; font: 500 14px 'Unbounded'; padding: 10px 14px; cursor: grab; user-select: none; touch-action: none; }
+  .c .s1 { background: #E4FF3A; color: #0E0E0C; right: 8%; top: 90px; transform: rotate(6deg); }
+  .c .s2 { background: #FF6B9A; color: #0E0E0C; right: 18%; top: 210px; transform: rotate(-8deg); }
+  .c .s3 { border: 2px solid #F3F1EA; right: 6%; top: 300px; transform: rotate(3deg); }
+  .c .sw i { border-color: rgba(255,255,255,.3); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>3 định hướng thiết kế: bản xem nhanh</h1>
+  <p>Mỗi khối là phần hero thu nhỏ, có animation mẫu. Màu, font và kiểu chuyển động đều thật. Nội dung là ví dụ. Không có gradient màu, không có card viền trái. Lưới ô vuông ở A chỉ là đường kẻ mảnh 1px.</p>
+</div>
+
+<!-- A -->
+<section class="dir a">
+  <div class="wrap">
+    <span class="tag">Hướng A · Thuật toán sống</span>
+    <h2>Mình viết code,<br>rồi <span class="hl">giải thích</span><br>nó cho bạn.</h2>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <p class="anno mono">// bubble sort đang chạy, O(n²) nhưng nhìn vui · cuộn xuống để chạy thuật toán tiếp theo</p>
+    <a class="cta" href="#">thuê_mình() →</a>
+    <div class="meta">
+      <span class="sw"><i style="background:#F2EFE8"></i>Giấy #F2EFE8</span>
+      <span class="sw"><i style="background:#16150F"></i>Mực #16150F</span>
+      <span class="sw"><i style="background:#FF4F1A"></i>Cam tín hiệu #FF4F1A</span>
+      <span>Font: <b>Bricolage Grotesque</b> + <b class="mono">JetBrains Mono</b></span>
+    </div>
+    <ul class="notes">
+      <li><b>Ý tưởng:</b> lấy đúng chất liệu của kênh TikTok. Mỗi section có một mini-visualizer: hero sắp xếp chữ bằng bubble sort, Kỹ năng hiện ra như BFS lan qua đồ thị, Kinh nghiệm là timeline dạng linked list, Sản phẩm vào khung như stack push. Chú thích kiểu code comment chạy dọc trang.</li>
+      <li><b>Chuyển động:</b> mỗi section một kiểu, không lặp fade-up. Dark mode giữ nguyên chất "giấy và mực", đổi thành nền than với chữ kem.</li>
+      <li><b>Hợp với:</b> người xem từ TikTok nhận ra ngay "đúng anh này". Khách hàng thấy bạn hiểu sâu thuật toán.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- B -->
+<section class="dir b">
+  <div class="wrap">
+    <span class="tag">Hướng B · Tạp chí</span>
+    <div class="issue"><span>SỐ 01 · 2026</span><span>Kỹ sư · Creator · Builder</span></div>
+    <h2><span class="line"><span>Phần mềm</span></span><span class="line"><span>làm ra để</span></span><span class="line"><span>được dùng.</span></span></h2>
+    <p class="lede">Kỹ sư phần mềm ban ngày. Buổi tối dạy giải thuật trên TikTok và làm những công cụ nhỏ mà hữu ích.</p>
+    <div class="marquee" aria-hidden="true"><div>Web &amp; App <b>✺</b> Tool tự động <b>✺</b> Backend / API <b>✺</b> Database &amp; SQL <b>✺</b> Web &amp; App <b>✺</b> Tool tự động <b>✺</b> Backend / API <b>✺</b> Database &amp; SQL <b>✺</b></div></div>
+    <div class="stamp" aria-hidden="true">NHẬN<br>FREELANCE<br>✺ 2026 ✺</div>
+    <div class="meta">
+      <span class="sw"><i style="background:#EFE6D8"></i>Kem #EFE6D8</span>
+      <span class="sw"><i style="background:#1B1A17"></i>Mực #1B1A17</span>
+      <span class="sw"><i style="background:#1F4D3A"></i>Xanh rêu #1F4D3A</span>
+      <span class="sw"><i style="background:#E2B33C"></i>Mù tạt #E2B33C</span>
+      <span>Font: <b style="font-family:Fraunces;font-style:italic">Fraunces</b> + <b>Be Vietnam Pro</b></span>
+    </div>
+    <ul class="notes">
+      <li><b>Ý tưởng:</b> portfolio như một số tạp chí. Mỗi sản phẩm là một "bài phóng sự" có ảnh lớn. Dịch vụ là dải chữ chạy ngang. TikTok là trang "chuyên mục".</li>
+      <li><b>Chuyển động:</b> chữ trồi lên từ sau mặt nạ, marquee, con dấu xoay, ảnh parallax nhẹ. Sang trọng, nhiều "chất người".</li>
+      <li><b>Hợp với:</b> khách hàng doanh nghiệp, người thích cảm giác tinh tế. Chất "dev" và "DSA" thì kém nổi hơn.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- C -->
+<section class="dir c">
+  <div class="wrap">
+    <span class="tag">Hướng C · Sân chơi</span>
+    <h2>Code <em>vui</em><br>thì sản phẩm<br>mới <em>chạy</em>.</h2>
+    <div class="term" aria-hidden="true">$ whoami<br>&gt; software engineer · tiktoker · freelancer<br>$ ls san-pham/<br>&gt; doc-redactor  douyin-dubber  buc-tuong<br>$ <span class="cur"></span></div>
+    <div class="sticker s1">kéo mình đi →</div>
+    <div class="sticker s2">1k+ follower</div>
+    <div class="sticker s3">open source ✦</div>
+    <div class="meta">
+      <span class="sw"><i style="background:#0E0E0C"></i>Than #0E0E0C</span>
+      <span class="sw"><i style="background:#F3F1EA"></i>Kem #F3F1EA</span>
+      <span class="sw"><i style="background:#E4FF3A"></i>Chanh #E4FF3A</span>
+      <span class="sw"><i style="background:#FF6B9A"></i>Hồng #FF6B9A</span>
+      <span>Font: <b style="font-family:Unbounded">Unbounded</b> + <b style="font-family:'Geist Mono'">Geist Mono</b></span>
+    </div>
+    <ul class="notes">
+      <li><b>Ý tưởng:</b> neo-brutalism vui nhộn. Sticker kéo thả được, terminal gõ chữ, viền dày và bóng đổ cứng, màu chói.</li>
+      <li><b>Chuyển động:</b> kéo thả, gõ chữ, nảy (spring). Rất trẻ và rất "creator".</li>
+      <li><b>Rủi ro:</b> terminal và neo-brutalism đã khá phổ biến trong năm 2024-2025. Khách doanh nghiệp có thể thấy kém nghiêm túc.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  // A: bubble sort visualizer
+  const vals = [7, 3, 9, 1, 6, 4, 8, 2, 5];
+  const box = document.getElementById('bars');
+  const draw = (hi = []) => {
+    box.innerHTML = vals.map((v, i) => `<span class="${hi.includes(i) ? 'cmp' : ''}" style="height:${v * 12 + 10}px">${v}</span>`).join('');
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  async function sort() {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    while (true) {
+      for (let i = 0; i < vals.length; i++)
+        for (let j = 0; j < vals.length - i - 1; j++) {
+          draw([j, j + 1]); await sleep(180);
+          if (vals[j] > vals[j + 1]) { [vals[j], vals[j + 1]] = [vals[j + 1], vals[j]]; draw([j, j + 1]); await sleep(180); }
+        }
+      draw(); await sleep(1800);
+      vals.sort(() => Math.random() - 0.5);
+    }
+  }
+  if (reduce) { vals.sort((a, b) => a - b); draw(); } else sort();
+
+  // C: draggable stickers
+  document.querySelectorAll('.sticker').forEach((el) => {
+    el.addEventListener('pointerdown', (e) => {
+      el.setPointerCapture(e.pointerId);
+      const r = el.getBoundingClientRect(), p = el.offsetParent.getBoundingClientRect();
+      const dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const move = (ev) => { el.style.left = ev.clientX - p.left - dx + 'px'; el.style.top = ev.clientY - p.top - dy + 'px'; el.style.right = 'auto'; };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', () => el.removeEventListener('pointermove', move), { once: true });
+    });
+  });
+</script>
+</body>
+</html>

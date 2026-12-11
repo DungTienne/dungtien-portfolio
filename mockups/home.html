@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M1 · Trang chủ – Portfolio</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  // chạy trước khi vẽ để không nháy màu
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+</script>
+<style>
+  /* ---------- header ---------- */
+  .hdr { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); }
+  .hdr.solid { background: var(--color-bg); border-bottom: 1px solid var(--color-line); }
+  .logo { font: 800 18px/1 var(--font-display); text-decoration: none; letter-spacing: -.02em; }
+  .logo span { color: var(--color-accent-text); }
+  .nav { display: flex; gap: var(--space-6); font: 500 var(--text-sm)/1 var(--font-body); }
+  .nav a { text-decoration: none; position: relative; }
+  .nav a::after { content: ''; position: absolute; left: 0; right: 100%; bottom: -5px; height: 2px; background: var(--color-accent); transition: right var(--dur) var(--ease-out); }
+  .nav a:hover::after { right: 0; }
+  .tools { display: flex; gap: var(--space-2); }
+  .chip { font: 700 var(--text-xs)/1 var(--font-mono); padding: 9px 10px; border: var(--border); background: var(--color-bg); color: var(--color-ink); cursor: pointer; text-decoration: none; }
+  .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-bg); }
+  @media (max-width: 860px) { .nav { display: none; } }
+
+  /* ---------- hero 3D ---------- */
+  .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  .hero-copy { position: absolute; left: var(--space-6); top: 18vh; z-index: 2; max-width: 520px; pointer-events: none; }
+  .hero-copy h1 { font: 800 var(--text-3xl)/.95 var(--font-display); letter-spacing: -.04em; margin-top: var(--space-3); }
+  .hero-copy h1 em { font-style: normal; color: var(--color-accent); }
+  .hero-copy p { color: var(--color-muted); margin-top: var(--space-4); max-width: 38ch; }
+  .hero-cta { pointer-events: auto; display: flex; gap: var(--space-2); margin-top: var(--space-6); flex-wrap: wrap; }
+  .hint { position: absolute; left: var(--space-6); bottom: var(--space-6); z-index: 2; font: 400 var(--text-xs)/1.5 var(--font-mono); color: var(--color-muted); }
+  .scroll { position: absolute; right: var(--space-6); bottom: var(--space-6); z-index: 2; font: 700 var(--text-xs)/1 var(--font-mono); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .scroll i { display: inline-block; width: 1.5px; height: 36px; background: var(--color-ink); transform-origin: top; animation: drip 1.8s var(--ease-in-out) infinite; }
+  @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  .tip { position: fixed; z-index: 30; pointer-events: none; font: 700 var(--text-xs)/1 var(--font-mono); background: var(--color-ink); color: var(--color-bg); padding: 7px 9px; opacity: 0; transform: translate(14px, 14px); transition: opacity var(--dur-fast); }
+  .card { position: absolute; right: var(--space-6); top: 50%; z-index: 3; width: min(400px, calc(100% - 48px)); background: var(--color-surface); border: var(--border); box-shadow: var(--shadow-hard); padding: var(--space-6); opacity: 0; pointer-events: none; transform: translateY(-46%); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+  .card.show { opacity: 1; pointer-events: auto; transform: translateY(-50%); }
+  .card h2 { font: 800 var(--text-xl)/1.15 var(--font-display); margin-top: var(--space-2); letter-spacing: -.02em; }
+  .card p { margin-top: var(--space-3); color: var(--color-muted); }
+  .card .row { display: flex; gap: var(--space-2); margin-top: var(--space-6); flex-wrap: wrap; }
+  @media (max-width: 860px) {
+    .hero-copy { top: 84px; right: var(--space-6); } .hero-copy p { display: none; }
+    .card { top: auto; bottom: var(--space-4); transform: translateY(8px); } .card.show { transform: none; }
+    .hint { display: none; }
+  }
+
+  section.block { padding: var(--space-32) 0; border-top: 1px solid var(--color-line); }
+  .sec-head { display: grid; grid-template-columns: 1fr; gap: var(--space-2); margin-bottom: var(--space-12); }
+  .comment { font: 400 var(--text-sm)/1.5 var(--font-mono); color: var(--color-muted); }
+
+
+  /* ---------- about: debugger (sticky scrollytelling) ---------- */
+  .dbg-wrap { height: 420vh; border-top: 1px solid var(--color-line); position: relative; }
+  .dbg-sticky { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding-top: 64px; }
+  .dbg { display: grid; grid-template-columns: .9fr 1.1fr; gap: var(--space-12); align-items: center; width: 100%; }
+  .captions { position: relative; min-height: 220px; margin-top: var(--space-8); }
+  .cap { position: absolute; inset: 0 auto auto 0; font: 600 var(--text-xl)/1.35 var(--font-display); letter-spacing: -.01em; max-width: 26ch; opacity: 0; transform: translateY(18px); filter: blur(4px); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), filter var(--dur); pointer-events: none; }
+  .cap.on { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .cap mark { background: none; color: inherit; box-shadow: inset 0 -.38em 0 color-mix(in srgb, var(--color-accent) 45%, transparent); }
+  .ide { background: #16151A; color: #E8E2D4; border: var(--border); box-shadow: var(--shadow-hard); font: 400 14px/1.7 var(--font-mono); overflow: hidden; }
+  .ide-bar { display: flex; align-items: center; gap: var(--space-4); padding: 8px 12px; background: #211F25; border-bottom: 1px solid #ffffff14; }
+  .ide-bar .dots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: #E2552F; } .ide-bar .dots i:nth-child(2) { background: #D9A93B; } .ide-bar .dots i:nth-child(3) { background: #6F7A45; }
+  .ide-bar .tab { font-size: 12px; padding: 4px 10px; background: #16151A; border-top: 2px solid #F06A43; }
+  .dbg-ctrl { margin-left: auto; display: flex; gap: 6px; }
+  .ide-btn { font: 700 11px/1 var(--font-mono); color: #E8E2D4; background: transparent; border: 1px solid #ffffff33; padding: 6px 8px; cursor: pointer; } .ide-btn:hover { background: #F06A43; color: #16151A; border-color: #F06A43; }
+  .code { list-style: none; padding: 12px 0; counter-reset: ln; }
+  .code li { counter-increment: ln; position: relative; padding: 1px 16px 1px 64px; white-space: pre-wrap; transition: background var(--dur-fast); }
+  .code li::before { content: counter(ln); position: absolute; left: 0; width: 34px; text-align: right; color: #6b6574; }
+  .code li::after { content: ''; position: absolute; left: 42px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #E2552F; opacity: 0; }
+  .code li.bp::after { opacity: 1; }
+  .code li.run { background: #F06A4326; box-shadow: inset 3px 0 0 #F06A43; }
+  .code li.run::before { content: '▶'; color: #F06A43; }
+  .code li.done { opacity: .55; }
+  .code .k { color: #F58460; } .code .s { color: #D9C27A; } .code .t { color: #9FC0E0; }
+  .panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid #ffffff14; min-height: 190px; }
+  .pane { padding: 10px 14px; } .pane + .pane { border-left: 1px solid #ffffff14; }
+  .pane-h { font-size: 11px; letter-spacing: .1em; color: #8d8697; margin-bottom: 6px; }
+  .vars { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; max-height: 168px; overflow: hidden; align-content: end; }
+  .vars dt { color: #9FC0E0; } .vars dd { margin: 0; color: #D9C27A; overflow-wrap: anywhere; }
+  .vars .new { animation: flash 1s var(--ease-out); }
+  @keyframes flash { from { background: #F06A4366; } to { background: transparent; } }
+  .ide .keys { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ide .key { font: 600 11.5px/1 var(--font-body); padding: 7px 8px 8px; background: #2a2830; color: #E8E2D4; border: 1px solid #E8E2D4; box-shadow: 0 3px 0 #E8E2D4; opacity: 0; transform: translateY(-10px); transition: transform 90ms, box-shadow 90ms, opacity var(--dur); }
+  .ide .key.in { opacity: 1; transform: none; }
+  .ide .key.pressed { transform: translateY(3px); box-shadow: 0 0 0 #E8E2D4; background: #F06A43; color: #16151A; }
+  @media (max-width: 860px) {
+    .dbg { grid-template-columns: 1fr; gap: var(--space-4); }
+    .dbg-title { display: none; } .captions { min-height: 120px; margin-top: var(--space-2); } .cap { font-size: 20px; }
+    .ide { font-size: 11.5px; } .code li { padding-left: 44px; } .code li::after { left: 30px; } .code li::before { width: 24px; }
+    .panes { grid-template-columns: 1fr; min-height: 0; } .pane:first-child { display: none; } .pane + .pane { border-left: 0; }
+    .dbg-sticky { padding-top: 72px; align-items: flex-start; } .dbg-left .eyebrow { display: none; }
+  }
+
+  /* ---------- experience: git graph ---------- */
+  .git { position: relative; display: grid; gap: 6px; --lane-w: 56px; padding-top: 34px; }
+  .git-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+  .git-svg path { fill: none; stroke-width: 3; stroke-linecap: round; }
+  .lanes-h { position: absolute; top: 0; left: 0; height: 24px; }
+  .lanes-h span { position: absolute; left: calc(var(--lane) * var(--lane-w)); transform: translateX(-4px); font: 700 11px/1 var(--font-mono); color: var(--color-muted); white-space: nowrap; }
+  .commit { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-6); align-items: baseline; padding: 14px 16px 14px calc(3 * var(--lane-w) + 24px); position: relative; border: 1.5px solid transparent; transition: background var(--dur-fast), border-color var(--dur-fast); }
+  .commit:hover, .commit[aria-expanded="true"] { background: var(--color-surface); border-color: var(--color-ink); }
+  .commit:focus-visible { outline: 2.5px solid var(--color-accent); outline-offset: 2px; }
+  .commit .dot { position: absolute; left: calc(var(--lane) * var(--lane-w) + 14px - 9px); top: 17px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-bg); border: 3.5px solid var(--lc); transform: scale(0); transition: transform var(--dur) cubic-bezier(.3, 1.6, .5, 1); z-index: 2; }
+  .commit.lit .dot { transform: scale(1); }
+  .commit[style*="--lane:0"] { --lc: var(--color-ink); } .commit[style*="--lane:1"] { --lc: var(--color-accent); } .commit[style*="--lane:2"] { --lc: var(--color-blue); }
+  .commit.merge .dot { background: var(--lc); }
+  .commit .msg { font: 600 var(--text-base)/1.45 var(--font-body); }
+  .commit .msg code { font: 700 var(--text-sm)/1 var(--font-mono); color: var(--color-accent-text); margin-right: 6px; }
+  .commit .ref { font: 700 var(--text-xs)/1 var(--font-mono); border: 1.5px solid var(--color-ink); padding: 3px 6px; margin-right: 6px; white-space: nowrap; }
+  .commit .ref.tag { border-style: dashed; }
+  .commit .when { font: 400 var(--text-sm)/1 var(--font-mono); color: var(--color-muted); white-space: nowrap; }
+  .commit .diff { grid-column: 1 / -1; display: none; font: 400 var(--text-sm)/1.7 var(--font-mono); background: var(--color-bg); border-left: 3px solid var(--lc); padding: 8px 12px; margin-top: 8px; }
+  .commit[aria-expanded="true"] .diff { display: block; }
+  .commit .diff b { color: var(--color-olive); } .commit .diff i { font-style: normal; color: var(--color-accent-text); }
+  @media (max-width: 860px) { .git { --lane-w: 30px; } .commit { grid-template-columns: 1fr; padding-left: calc(3 * var(--lane-w) + 18px); } .lanes-h { display: none; } .commit .msg { font-size: 15px; } }
+
+  /* ---------- products: software boxes ---------- */
+  .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-12); perspective: 1200px; }
+  .sbox { text-decoration: none; color: inherit; display: block; }
+  .sbox .cover { aspect-ratio: 3 / 4; position: relative; transform-style: preserve-3d; transform: rotateY(var(--ry, -28deg)) rotateX(var(--rx, 0deg)); transition: transform var(--dur-slow) var(--ease-out); }
+  .sbox .front, .sbox .side { position: absolute; inset: 0; border: var(--border); }
+  .sbox .front { background: var(--c); color: #F6F0E3; padding: var(--space-6); display: flex; flex-direction: column; }
+  .sbox .front .stripe { height: 8px; background: #F6F0E3; width: 40%; }
+  .sbox .front h3 { font: 800 clamp(28px, 3vw, 40px)/1 var(--font-display); letter-spacing: -.03em; margin-top: auto; }
+  .sbox .front .sub { font: 600 var(--text-sm)/1.4 var(--font-body); margin-top: var(--space-2); opacity: .9; }
+  .sbox .front .ver { font: 700 var(--text-xs)/1 var(--font-mono); margin-top: var(--space-6); display: flex; justify-content: space-between; }
+  .sbox .side { width: 40px; left: -40px; transform-origin: right; transform: rotateY(-90deg); background: color-mix(in srgb, var(--c) 70%, #000); }
+  .sbox .info { margin-top: var(--space-6); }
+  .sbox .info .hook { font: 600 var(--text-lg)/1.35 var(--font-display); }
+  .sbox .info .tags { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-3); font: 400 var(--text-xs)/1 var(--font-mono); color: var(--color-muted); }
+  .sbox .info .tags b { color: var(--color-accent-text); font-weight: 700; }
+  .sbox .more { font: 700 var(--text-sm)/1 var(--font-mono); margin-top: var(--space-4); display: inline-block; border-bottom: 2px solid var(--color-accent); padding-bottom: 3px; }
+  .shelf-board { height: 14px; background: var(--color-ink); margin-top: calc(-1 * var(--space-6)); position: relative; z-index: -1; }
+  @media (max-width: 860px) { .shelf { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; } }
+
+  /* ---------- services: whiteboard ---------- */
+  .board { background: #FBF8F1; color: #1D1B16; border: 10px solid var(--color-ink); padding: var(--space-12); position: relative; }
+  .dark .board { background: #E9E4D8; }
+  .board h2 { font: 700 var(--text-2xl)/1.1 var(--font-hand); }
+  .svc { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-12); margin-top: var(--space-8); }
+  .svc h3 { font: 700 var(--text-xl)/1.2 var(--font-hand); }
+  .svc h3 span { color: #B23C17; }
+  .svc p { margin-top: var(--space-2); color: #4a4436; }
+  .write { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s var(--ease-in-out); }
+  .in .write { clip-path: inset(0 0 0 0); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-top: var(--space-12); border-top: 2px dashed #1D1B1655; padding-top: var(--space-8); }
+  .steps li { list-style: none; font: 500 var(--text-sm)/1.45 var(--font-body); color: #4a4436; }
+  .steps b { display: block; font: 700 var(--text-lg)/1.2 var(--font-hand); color: #1D1B16; }
+  .board .cta { margin-top: var(--space-8); display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
+  .board .btn { background: #1D1B16; color: #FBF8F1; border-color: #1D1B16; }
+  .board .btn:hover { background: #E2552F; color: #1D1B16; box-shadow: 4px 4px 0 #1D1B16; }
+  .board .note { font: 500 var(--text-base)/1.4 var(--font-hand); color: #4a4436; }
+  .marker { position: absolute; right: -30px; bottom: 40px; width: 120px; height: 18px; background: #E2552F; border: 2px solid #1D1B16; transform: rotate(-12deg); }
+  @media (max-width: 860px) { .board { padding: var(--space-6); } .svc, .steps { grid-template-columns: 1fr; } .marker { display: none; } }
+
+  /* ---------- tiktok + sorting city ---------- */
+  .tt { position: relative; overflow: hidden; }
+  .tt canvas { position: absolute; top: 0; bottom: 0; left: 44%; width: 56%; height: 100%; display: block; z-index: 0; }
+  @media (max-width: 860px) { .tt canvas { left: 0; width: 100%; top: auto; height: 46%; bottom: 0; opacity: .55; } }
+  .tt .container { position: relative; z-index: 1; }
+  .tt-top { display: grid; gap: var(--space-8); max-width: 560px; }
+  .count { font: 800 clamp(56px, 9vw, 120px)/.9 var(--font-display); letter-spacing: -.04em; }
+  .count small { display: block; font: 700 var(--text-xs)/1 var(--font-mono); letter-spacing: .1em; color: var(--color-muted); margin-top: var(--space-2); }
+  .algos { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-6); }
+  .phones { display: grid; grid-template-columns: repeat(3, minmax(0, 190px)); gap: var(--space-6); margin-top: var(--space-16); }
+  .ph { aspect-ratio: 9 / 16; border: 6px solid var(--color-ink); background: #0d0d0d; color: #fff; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-4); cursor: pointer; transition: transform var(--dur) var(--ease-out); text-align: left; font: inherit; }
+  .ph:nth-child(2) { transform: translateY(-36px); }
+  .ph:hover { transform: translateY(-8px) rotate(-1.5deg); }
+  .ph:nth-child(2):hover { transform: translateY(-44px) rotate(1.5deg); }
+  .ph .topic { font: 700 var(--text-xs)/1 var(--font-mono); color: #F58460; letter-spacing: .08em; }
+  .ph .ttl { font: 800 22px/1.15 var(--font-display); margin-top: var(--space-2); }
+  .ph .views { font: 400 var(--text-xs)/1 var(--font-mono); opacity: .7; margin-top: var(--space-3); }
+  .ph .play { position: absolute; top: 42%; left: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #E2552F; display: grid; place-items: center; }
+  .ph .play::after { content: ''; border-left: 16px solid #1D1B16; border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+  .ph.v1 { background: #2b1d18; } .ph.v2 { background: #1f2b3a; } .ph.v3 { background: #262a18; }
+  @media (max-width: 860px) { .phones { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; margin-top: var(--space-12); } .ph { scroll-snap-align: start; } .ph:nth-child(2) { transform: none; } }
+
+  /* ---------- contact ---------- */
+  .contact { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-16); }
+  .socials { margin-top: var(--space-8); display: grid; gap: var(--space-3); font: 500 var(--text-base)/1.2 var(--font-body); }
+  .socials a { display: flex; justify-content: space-between; text-decoration: none; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); }
+  .socials a span { font: 400 var(--text-sm)/1.2 var(--font-mono); color: var(--color-muted); }
+  .socials a:hover span { color: var(--color-accent-text); }
+  .copy-mail { font: 700 var(--text-sm)/1 var(--font-mono); background: none; border: 0; border-bottom: 2px solid var(--color-accent); padding: 0 0 3px; color: var(--color-ink); cursor: pointer; margin-top: var(--space-6); }
+  form.f { background: var(--color-surface); border: var(--border); box-shadow: var(--shadow-hard); padding: var(--space-8); display: grid; gap: var(--space-6); position: relative; overflow: hidden; }
+  .f label { display: grid; gap: var(--space-2); font: 600 var(--text-sm)/1 var(--font-body); }
+  .f input, .f textarea { font: 400 var(--text-base)/1.5 var(--font-body); color: var(--color-ink); background: var(--color-bg); border: var(--border); padding: 12px 14px; border-radius: var(--radius); }
+  .f textarea { min-height: 130px; resize: vertical; }
+  .f .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .seg { display: flex; flex-wrap: wrap; gap: 0; border: var(--border); width: fit-content; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg label { display: block; padding: 11px 14px; font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+  .seg label + input + label, .seg input + label ~ label { border-left: var(--border); }
+  .seg input:checked + label { background: var(--color-ink); color: var(--color-bg); }
+  .seg input:focus-visible + label { outline: 2.5px solid var(--color-accent); outline-offset: -4px; }
+  .err { font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-accent-text); }
+  .f input[aria-invalid="true"] { border-color: var(--color-accent-text); box-shadow: inset 0 0 0 1px var(--color-accent-text); }
+  .turnstile { display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--color-line); padding: 12px 14px; font: 400 var(--text-sm)/1 var(--font-body); color: var(--color-muted); width: fit-content; }
+  .turnstile i { width: 20px; height: 20px; border: 2px solid #3a9a4a; display: grid; place-items: center; color: #3a9a4a; font-style: normal; font-weight: 700; }
+  .f .foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+  .status { font: 500 var(--text-sm)/1.4 var(--font-body); }
+  .status.ok { color: var(--color-olive); } .status.bad { color: var(--color-accent-text); }
+  .demo-states { font: 400 var(--text-xs)/1 var(--font-mono); color: var(--color-muted); display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-3); flex-wrap: wrap; }
+  .plane { position: absolute; width: 56px; right: 30px; bottom: 30px; pointer-events: none; opacity: 0; }
+  .fly .plane { animation: fly 1.4s var(--ease-in-out) forwards; }
+  @keyframes fly { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 60% { opacity: 1; transform: translate(-180px, -160px) rotate(-25deg); } 100% { opacity: 0; transform: translate(260px, -420px) rotate(20deg); } }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } .f .two { grid-template-columns: 1fr; } form.f { padding: var(--space-6); } }
+
+  footer { border-top: 1px solid var(--color-line); padding: var(--space-8) 0; font: 400 var(--text-sm)/1.5 var(--font-mono); color: var(--color-muted); }
+  footer .container { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Bỏ qua phần 3D, tới nội dung</a>
+<header class="hdr" id="hdr">
+  <a class="logo" href="#">Họ Tên<span>.</span></a>
+  <nav class="nav" aria-label="Điều hướng chính">
+    <a href="#gioi-thieu">Giới thiệu</a><a href="#kinh-nghiem">Kinh nghiệm</a><a href="#san-pham">Sản phẩm</a><a href="#dich-vu">Dịch vụ</a><a href="#tiktok">TikTok</a><a href="#lien-he">Liên hệ</a>
+  </nav>
+  <div class="tools">
+    <a class="chip" href="#" aria-pressed="true" title="Tiếng Việt">VI</a><a class="chip" href="#" aria-pressed="false" title="English">EN</a>
+    <button class="chip" id="theme" aria-label="Đổi giao diện sáng/tối">☾ tắt đèn</button>
+  </div>
+</header>
+
+<!-- ============ HERO 3D ============ -->
+<section class="hero" aria-label="Góc làm việc 3D">
+  <canvas id="room" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <p class="eyebrow">// software engineer · tiktok creator · freelancer</p>
+    <h1>Chào, đây là <em>góc làm việc</em> của mình.</h1>
+    <p>Bấm vào bất cứ thứ gì trong phòng. Màn hình là kinh nghiệm, điện thoại là kênh TikTok, hộp trên kệ là sản phẩm, bảng trắng là dịch vụ, máy bay giấy để liên hệ.</p>
+    <div class="hero-cta"><a class="btn" href="#lien-he">Thuê mình →</a><a class="btn btn--ghost" href="#san-pham">Xem sản phẩm</a></div>
+  </div>
+  <div class="card" id="card" role="dialog" aria-live="polite">
+    <p class="eyebrow" id="ck"></p><h2 id="ct"></h2><p id="cb"></p>
+    <div class="row"><a class="btn" id="cl" href="#">Đọc thêm ↓</a><button class="btn btn--ghost" id="back">← Quay lại phòng</button></div>
+  </div>
+  <p class="hint">kéo để xoay · bấm vào đồ vật để xem · nút "tắt đèn" = chế độ tối</p>
+  <a class="scroll" href="#main">Cuộn để đọc bản đầy đủ <i></i></a>
+</section>
+<div class="tip" id="tip"></div>
+
+<main id="main">
+<!-- ============ ABOUT: DEBUGGER ============ -->
+<section class="dbg-wrap" id="gioi-thieu" aria-label="Giới thiệu">
+  <div class="dbg-sticky">
+    <div class="container dbg">
+      <div class="dbg-left">
+        <p class="eyebrow">01 · Giới thiệu</p>
+        <h2 class="h-section dbg-title">Debug mình từng dòng một.</h2>
+        <div class="captions" aria-live="polite">
+          <p class="cap on" data-step="0">Cuộn xuống để chạy từng dòng code. Mỗi dòng là một điều về mình.</p>
+          <p class="cap" data-step="1">Mình là <mark>Software Engineer</mark> tại [Tên công ty].</p>
+          <p class="cap" data-step="2">Ban ngày mình làm <mark>backend, API và database</mark> cho các hệ thống lớn.</p>
+          <p class="cap" data-step="3">Buổi tối mình <mark>giải thích thuật toán</mark> trong 60 giây trên TikTok.</p>
+          <p class="cap" data-step="4">Cuối tuần mình làm <mark>phần mềm nhỏ mà có ích</mark>.</p>
+          <p class="cap" data-step="5">Mình không chỉ dùng một công nghệ: chọn <mark>đúng công cụ cho từng bài toán</mark>.</p>
+          <p class="cap" data-step="6">Dòng cuối cùng đang chờ <mark>bạn</mark>. <a class="btn" href="#lien-he" style="margin-top:16px">resolve() →</a></p>
+        </div>
+      </div>
+      <div class="ide" role="img" aria-label="Trình soạn thảo code mô phỏng đang debug file me.ts">
+        <div class="ide-bar"><span class="dots"><i></i><i></i><i></i></span><span class="tab">me.ts</span><span class="dbg-ctrl"><button class="ide-btn" id="stepBack" aria-label="Lùi một bước">↶</button><button class="ide-btn" id="stepNext" aria-label="Chạy dòng tiếp theo">step over ⤼</button></span></div>
+        <ol class="code" id="code">
+          <li data-line="0"><span class="k">const</span> me = <span class="k">new</span> <span class="t">Engineer</span>({ name: <span class="s">"Họ Tên"</span> });</li>
+          <li data-line="1">me.role = <span class="s">"Software Engineer"</span>;</li>
+          <li data-line="2">me.dayJob(() =&gt; build([<span class="s">"backend"</span>, <span class="s">"api"</span>, <span class="s">"db"</span>]));</li>
+          <li data-line="3">me.nightJob(() =&gt; tiktok.explain(<span class="s">"DSA"</span>, <span class="s">"SQL"</span>));</li>
+          <li data-line="4">me.sideProjects.push(<span class="s">"DocRedactor"</span>, <span class="s">"DubFlow"</span>, <span class="s">"Bức Tường"</span>);</li>
+          <li data-line="5">me.toolbox = pickRightTool(problem);</li>
+          <li data-line="6"><span class="k">await</span> me.collaborate(<span class="t">you</span>);</li>
+        </ol>
+        <div class="panes">
+          <div class="pane"><p class="pane-h">VARIABLES</p><dl class="vars" id="vars"></dl></div>
+          <div class="pane"><p class="pane-h">TOOLBOX</p><div class="keys" id="skills"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE: GIT GRAPH ============ -->
+<section class="block" id="kinh-nghiem">
+  <div class="container">
+    <div class="sec-head"><p class="eyebrow">02 · Kinh nghiệm</p><h2 class="h-section">git log --graph --all</h2><p class="lead">Sự nghiệp của mình, theo đúng cách một dev ghi lại lịch sử. Bấm vào commit để xem diff.</p></div>
+    <div class="git" id="git">
+      <svg class="git-svg" id="gitSvg" aria-hidden="true"></svg>
+      <div class="lanes-h" aria-hidden="true"><span style="--lane:0">main</span><span style="--lane:1">tiktok</span><span style="--lane:2">side-projects</span></div>
+      <button class="commit" style="--lane:0" data-lane="0"><span class="dot"></span><span class="msg"><code>e91c2a4</code> <span class="ref">HEAD → main</span> feat: Software Engineer @ [Tên công ty]</span><span class="when">2023 – nay</span>
+        <span class="diff"><b>+</b> thiết kế API cho hệ thống quy mô lớn<br><b>+</b> tối ưu truy vấn, giảm thời gian báo cáo<br><b>+</b> review code, hướng dẫn thực tập sinh<br><i>−</i> ngủ đủ 8 tiếng</span></button>
+      <button class="commit merge" style="--lane:0" data-lane="0" data-from="2"><span class="dot"></span><span class="msg"><code>7b3f0d1</code> merge: side-projects → main</span><span class="when">2026</span>
+        <span class="diff"><b>+</b> 3 sản phẩm phát hành bản cài đặt / bản web<br><b>+</b> kinh nghiệm làm sản phẩm từ ý tưởng đến tay người dùng</span></button>
+      <button class="commit" style="--lane:2" data-lane="2"><span class="dot"></span><span class="msg"><code>c40a9e7</code> feat: DocRedactor v1.0</span><span class="when">2026</span><span class="diff"><b>+</b> xử lý Word / Excel / PDF hoàn toàn offline</span></button>
+      <button class="commit" style="--lane:2" data-lane="2"><span class="dot"></span><span class="msg"><code>58d1b22</code> feat: DubFlow v1.0</span><span class="when">2025</span><span class="diff"><b>+</b> dịch + lồng tiếng tự động cho video Douyin</span></button>
+      <button class="commit" style="--lane:1" data-lane="1"><span class="dot"></span><span class="msg"><code>1e0f6aa</code> <span class="ref tag">tag: 1k-followers</span> chore: cán mốc 1.000 người theo dõi</span><span class="when">2026</span><span class="diff"><b>+</b> 1.000+ người học giải thuật cùng mình</span></button>
+      <button class="commit" style="--lane:2" data-lane="2" data-from="0"><span class="dot"></span><span class="msg"><code>9aa4e31</code> feat: landing page Bức Tường</span><span class="when">2025</span><span class="diff"><b>+</b> storytelling bằng cuộn trang và âm thanh</span></button>
+      <button class="commit" style="--lane:1" data-lane="1" data-from="0"><span class="dot"></span><span class="msg"><code>f2c87b0</code> feat(tiktok): mở kênh "Intern mới học giải thuật"</span><span class="when">2025</span><span class="diff"><b>+</b> video DSA / Leetcode / SQL dưới 60 giây</span></button>
+      <button class="commit" style="--lane:0" data-lane="0"><span class="dot"></span><span class="msg"><code>3d9e5c8</code> feat: Thực tập sinh @ [Tên công ty]</span><span class="when">2022 – 2023</span><span class="diff"><b>+</b> tính năng web nội bộ, viết test<br><b>+</b> quy trình làm phần mềm chuyên nghiệp</span></button>
+      <button class="commit root" style="--lane:0" data-lane="0"><span class="dot"></span><span class="msg"><code>0000001</code> init: Cử nhân CNTT @ [Tên trường]</span><span class="when">2018 – 2022</span><span class="diff"><b>+</b> mê giải thuật từ các kỳ thi lập trình</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCTS ============ -->
+<section class="block" id="san-pham">
+  <div class="container">
+    <div class="sec-head"><p class="eyebrow">03 · Sản phẩm</p><h2 class="h-section">Ba phần mềm, đóng hộp sẵn.</h2><p class="lead">Mỗi hộp là một sản phẩm mình tự làm từ đầu đến cuối. Rê chuột để xoay hộp, bấm để xem chi tiết và tải về.</p></div>
+    <div class="shelf">
+      <a class="sbox" href="project.html" style="--c:#2F5D8A">
+        <div class="cover"><div class="side"></div><div class="front"><div class="stripe"></div><h3>DocRedactor</h3><p class="sub">Xóa dữ liệu nhạy cảm trong Word, Excel, PDF</p><p class="ver"><span>v1.0</span><span>Windows</span></p></div></div>
+        <div class="info"><p class="hook">Che số CMND, số điện thoại, email trong hàng trăm file chỉ với một lần bấm.</p><p class="tags"><b>● Bản cài đặt</b><span>.NET · WPF</span><span>Xử lý offline</span></p><span class="more">Xem chi tiết →</span></div>
+      </a>
+      <a class="sbox" href="project.html" style="--c:#C2401C">
+        <div class="cover"><div class="side"></div><div class="front"><div class="stripe"></div><h3>DubFlow</h3><p class="sub">Dịch và lồng tiếng video Douyin</p><p class="ver"><span>v1.0</span><span>Windows</span></p></div></div>
+        <div class="info"><p class="hook">Dán link Douyin vào, nhận lại video có phụ đề và giọng đọc tiếng Việt.</p><p class="tags"><b>● Bản cài đặt</b><span>Python · FFmpeg · AI TTS</span></p><span class="more">Xem chi tiết →</span></div>
+      </a>
+      <a class="sbox" href="project.html" style="--c:#5E6838">
+        <div class="cover"><div class="side"></div><div class="front"><div class="stripe"></div><h3>Bức Tường</h3><p class="sub">Landing page kể chuyện về một ban nhạc</p><p class="ver"><span>web</span><span>dự án cá nhân</span></p></div></div>
+        <div class="info"><p class="hook">Hành trình của một ban nhạc rock Việt, kể bằng cuộn trang và âm thanh.</p><p class="tags"><b>● Xem trực tuyến</b><span>Astro · GSAP</span></p><span class="more">Xem chi tiết →</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="block" id="dich-vu">
+  <div class="container">
+    <div class="sec-head"><p class="eyebrow">04 · Dịch vụ</p><h2 class="h-section">Bạn có bài toán, mình có bảng trắng.</h2></div>
+    <div class="board" id="board">
+      <h2 class="write">Mình nhận làm:</h2>
+      <div class="svc">
+        <div class="write" style="transition-delay:.2s"><h3><span>→</span> Web &amp; App</h3><p>Website giới thiệu, landing page, web app quản lý nội bộ, chạy mượt trên cả điện thoại.</p></div>
+        <div class="write" style="transition-delay:.4s"><h3><span>→</span> Tool tự động hoá</h3><p>Phần mềm desktop hoặc script giúp bỏ bớt việc lặp lại: xử lý file, nhập liệu, báo cáo.</p></div>
+        <div class="write" style="transition-delay:.6s"><h3><span>→</span> Backend / API</h3><p>Thiết kế API rõ ràng, có tài liệu, dễ mở rộng, tích hợp với hệ thống bạn đang dùng.</p></div>
+        <div class="write" style="transition-delay:.8s"><h3><span>→</span> Database &amp; SQL</h3><p>Thiết kế cơ sở dữ liệu, tối ưu truy vấn chậm, chuyển đổi dữ liệu.</p></div>
+      </div>
+      <ol class="steps">
+        <li><b>1. Trò chuyện</b>Bạn kể bài toán, mình hỏi lại cho rõ.</li>
+        <li><b>2. Báo giá</b>Phạm vi, thời gian và chi phí ghi rõ trên giấy.</li>
+        <li><b>3. Làm và demo</b>Mỗi tuần có bản chạy thử để bạn góp ý.</li>
+        <li><b>4. Bàn giao</b>Mã nguồn, tài liệu và hỗ trợ sau bàn giao.</li>
+      </ol>
+      <div class="cta"><a class="btn" href="#lien-he">Kể mình nghe bài toán của bạn →</a><span class="note">không công khai bảng giá, báo giá theo từng việc</span></div>
+      <span class="marker" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIKTOK + SORTING CITY ============ -->
+<section class="block tt" id="tiktok">
+  <canvas id="city" aria-hidden="true"></canvas>
+  <div class="container">
+    <div class="tt-top">
+      <div><p class="eyebrow">05 · TikTok</p><h2 class="h-section">Intern mới học giải thuật.</h2><p class="lead">Mỗi video giải thích một thuật toán hoặc một câu SQL trong khoảng 60 giây. Phía sau là thành phố đang chạy thuật toán sắp xếp thật: chọn một thuật toán để xem.</p>
+        <div class="algos" id="algos"><button class="chip" aria-pressed="true" data-algo="bubble">bubble</button><button class="chip" aria-pressed="false" data-algo="insertion">insertion</button><button class="chip" aria-pressed="false" data-algo="selection">selection</button><button class="chip" aria-pressed="false" data-algo="quick">quick</button><span class="comment" id="stat" style="align-self:center;margin-left:8px"></span></div>
+      </div>
+      <div class="count">1.000+<small>người theo dõi · @intern-moi-hoc-giai-thuat</small></div>
+    </div>
+    <div class="phones">
+      <button class="ph v1" aria-label="Phát video: Two Sum trong 60 giây"><span class="play"></span><span class="topic">LEETCODE #1</span><span class="ttl">Two Sum trong 60 giây</span><span class="views">▶ 12,4k lượt xem</span></button>
+      <button class="ph v2" aria-label="Phát video: SQL JOIN dễ hiểu nhất"><span class="play"></span><span class="topic">SQL</span><span class="ttl">SQL JOIN dễ hiểu nhất</span><span class="views">▶ 8,1k lượt xem</span></button>
+      <button class="ph v3" aria-label="Phát video: BFS hay DFS"><span class="play"></span><span class="topic">GRAPH</span><span class="ttl">BFS hay DFS? Chọn cái nào</span><span class="views">▶ 5,7k lượt xem</span></button>
+    </div>
+    <p style="margin-top:32px"><a class="btn btn--ghost" href="#">Xem kênh trên TikTok ↗</a></p>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="block" id="lien-he">
+  <div class="container contact">
+    <div>
+      <p class="eyebrow">06 · Liên hệ</p>
+      <h2 class="h-section">Gửi mình một chiếc máy bay giấy.</h2>
+      <p class="lead">Mình thường trả lời trong vòng 24 giờ, kể cả cuối tuần.</p>
+      <button class="copy-mail" id="copy">hello@dungtienne.id.vn · sao chép</button>
+      <div class="socials">
+        <a href="#">TikTok <span>@intern-moi-hoc-giai-thuat ↗</span></a>
+        <a href="#">GitHub <span>github.com/… ↗</span></a>
+        <a href="#">LinkedIn <span>linkedin.com/in/… ↗</span></a>
+        <a href="#">Zalo <span>09xx xxx xxx ↗</span></a>
+        <a href="cv.pdf">Tải CV <span>PDF · 120 KB ↓</span></a>
+      </div>
+    </div>
+    <div>
+      <form class="f" id="form" novalidate>
+        <div class="two">
+          <label>Tên của bạn<input name="name" autocomplete="name" placeholder="Nguyễn Văn A"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" placeholder="ban@congty.vn" id="email"><span class="err" id="email-err" hidden>Email chưa đúng định dạng.</span></label>
+        </div>
+        <fieldset style="border:0;padding:0;display:grid;gap:8px"><legend style="font:600 14px/1 var(--font-body);margin-bottom:8px">Bạn cần gì?</legend>
+          <div class="seg"><input type="radio" name="need" id="n1" value="hire" checked><label for="n1">Thuê làm dự án</label><input type="radio" name="need" id="n2" value="software"><label for="n2">Hỏi về phần mềm</label><input type="radio" name="need" id="n3" value="other"><label for="n3">Khác</label></div>
+        </fieldset>
+        <label>Lời nhắn<textarea name="message" placeholder="Mô tả ngắn bài toán, thời gian mong muốn, ngân sách dự kiến (nếu có)…"></textarea></label>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
+        <div class="turnstile"><i>✓</i>Xác minh bạn là người thật (Cloudflare Turnstile)</div>
+        <div class="foot"><button class="btn" id="send" type="submit">Gửi đi ✈</button><span class="status" id="status" role="status"></span></div>
+        <svg class="plane" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 6 44 58 32 38Z" fill="var(--color-surface)" stroke="var(--color-ink)" stroke-width="3" stroke-linejoin="round"/><path d="M32 38 60 6" stroke="var(--color-ink)" stroke-width="3"/></svg>
+      </form>
+      <div class="demo-states">xem trạng thái mẫu: <button class="chip" data-s="idle">bình thường</button><button class="chip" data-s="invalid">lỗi nhập</button><button class="chip" data-s="sending">đang gửi</button><button class="chip" data-s="ok">thành công</button><button class="chip" data-s="bad">lỗi gửi</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="container"><span>© 2026 Họ Tên · dungtienne.id.vn</span><span>// làm bằng Astro + Three.js, host trên Cloudflare</span></div></footer>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+await document.fonts.ready;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 860px)').matches;
+const isDark = () => document.documentElement.classList.contains('dark');
+const listeners = [];
+
+/* ================= theme ================= */
+const themeBtn = document.getElementById('theme');
+const syncThemeBtn = () => (themeBtn.textContent = isDark() ? '☀ bật đèn' : '☾ tắt đèn');
+themeBtn.onclick = () => {
+  const go = () => { document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', isDark() ? 'dark' : 'light'); syncThemeBtn(); listeners.forEach((f) => f()); };
+  document.startViewTransition && !reduce ? document.startViewTransition(go) : go();
+};
+syncThemeBtn();
+const hdr = document.getElementById('hdr');
+addEventListener('scroll', () => hdr.classList.toggle('solid', scrollY > innerHeight * .8), { passive: true });
+
+/* ================= helpers ================= */
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const M = (color, rough = .8) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+function add(geo, mat, x, y, z, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.draw = () => { draw(g, w, h); t.needsUpdate = true; }; t.draw(); return t; }
+function wrap(g, text, x, y, mw, lh) { let line = ''; text.split(' ').forEach((w) => { if (g.measureText(line + w).width > mw) { g.fillText(line, x, y); line = ''; y += lh; } line += w + ' '; }); g.fillText(line, x, y); }
+function visible(el, cb) { new IntersectionObserver(([e]) => cb(e.isIntersecting), { rootMargin: '100px' }).observe(el); }
+
+/* ================= HERO: room ================= */
+(function room() {
+  const canvas = document.getElementById('room');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 200);
+  let baseZoom = mobile ? .6 : .92;
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); const a = w / h, v = 9; Object.assign(camera, { left: -v * a, right: v * a, top: v, bottom: -v }); camera.updateProjectionMatrix(); };
+  addEventListener('resize', resize); resize();
+
+  const hemi = new THREE.HemisphereLight(0xfff4e0, 0x6b5a48, 1.5); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff0dc, 2.2); sun.position.set(8, 16, 10); sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); scene.add(sun);
+  const lamp = new THREE.PointLight(0xffb36b, 0, 9, 1.6); lamp.position.set(3.0, 4.2, -4.7); scene.add(lamp);
+  const P = { wall: '#EADFC9', wall2: '#D9C9AC', floor: '#B4875A', desk: '#3B2F25', ink: '#1D1B16', acc: '#E2552F', olive: '#5E6838', cream: '#F6F0E3', blue: '#2F5D8A', mustard: '#D9A93B' };
+  const room = new THREE.Group(); scene.add(room);
+  add(B(12, .5, 12), M(P.floor), 0, -.25, 0, room); add(B(12, 8, .4), M(P.wall), 0, 4, -6.2, room); add(B(.4, 8, 12), M(P.wall2), -6.2, 4, 0, room);
+  add(B(5, .05, 3.5), M(P.olive, 1), 1.2, .03, 1.5, room);
+  add(B(6, .3, 2.6), M(P.desk, .6), .8, 2.6, -3.9, room);
+  [[-2, -5], [3.6, -5], [-2, -2.8], [3.6, -2.8]].forEach(([x, z]) => add(B(.2, 2.5, .2), M(P.ink), x, 1.25, z, room));
+  add(B(1.6, .25, 1.6), M(P.acc), .6, 1.6, -1.6, room); add(B(1.6, 1.8, .25), M(P.acc), .6, 2.6, -.85, room); add(B(.2, 1.5, .2), M(P.ink), .6, .75, -1.6, room);
+
+  const clickables = [];
+  const clickable = (obj, info) => { obj.userData = { ...info, baseY: obj.position.y }; obj.traverse((o) => { if (o.isMesh) o.userData.root = obj; }); clickables.push(obj); };
+
+  const code = ['public async Task<Result> Handle(', '  CreateOrder cmd, CancellationToken ct)', '{', '  var order = Order.Create(cmd.Items);', '  await _repo.AddAsync(order, ct);', '  return Result.Ok(order.Id);', '}', '', 'const seen = new Map();', 'for (const [i, x] of nums.entries()) {', '  if (seen.has(t - x)) return [seen.get(t - x), i];', '  seen.set(x, i);', '}', 'SELECT u.name, COUNT(o.id) AS orders', 'FROM users u LEFT JOIN orders o', '  ON o.user_id = u.id GROUP BY u.name;'];
+  let typed = reduce ? 9999 : 0;
+  const screenTex = tex(512, 320, (g, w, h) => {
+    g.fillStyle = '#141311'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2824'; g.fillRect(0, 0, w, 22);
+    ['#E2552F', '#D9A93B', '#6F7A45'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(14 + i * 16, 11, 5, 0, 7); g.fill(); });
+    g.font = '15px "JetBrains Mono"'; let left = typed, y = 44;
+    for (const l of code) { if (left <= 0 || y > h - 8) break; const s = l.slice(0, left); left -= l.length + 1; g.fillStyle = /SELECT|FROM|ON /.test(s) ? '#D9A93B' : /const|public|return/.test(s) ? '#F07A55' : '#EDE6D6'; g.fillText(s, 14, y); y += 18; }
+  });
+  const monitor = new THREE.Group(); monitor.position.set(.2, 2.75, -4.6); room.add(monitor);
+  add(B(3.4, 2.2, .15), M(P.ink, .4), 0, 1.6, 0, monitor); add(new THREE.PlaneGeometry(3.2, 2), new THREE.MeshBasicMaterial({ map: screenTex }), 0, 1.6, .08, monitor);
+  add(B(.3, .8, .3), M(P.ink), 0, .4, 0, monitor); add(B(1.2, .08, .7), M(P.ink), 0, .04, 0, monitor);
+  clickable(monitor, { k: '02 · Kinh nghiệm', t: 'Software Engineer tại [Tên công ty]', b: 'Làm backend, API và database cho các hệ thống lớn. Màn hình đang gõ lại vài đoạn code mình hay viết.', href: '#kinh-nghiem', tip: 'kinh nghiệm' });
+  const kb = add(B(2.4, .1, .8), M(P.cream), .2, 2.8, -3.4, room);
+  const keys = new THREE.InstancedMesh(B(.15, .08, .15), M(P.ink, .5), 48); const km = new THREE.Matrix4();
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) { km.setPosition(-1.05 + c * .19, .08, -.28 + r * .19); keys.setMatrixAt(r * 12 + c, km); } kb.add(keys);
+
+  const feed = ['Two Sum trong 60 giây', 'SQL JOIN dễ hiểu nhất', 'BFS hay DFS?', 'Sliding Window', 'Big-O cho người mới'];
+  let feedY = 0;
+  const phoneTex = tex(240, 480, (g, w, h) => {
+    feed.forEach((s, i) => { let y = i * h - feedY % (h * feed.length); if (y < -h) y += h * feed.length; if (y > h) return;
+      g.fillStyle = i % 2 ? '#1f2b3a' : '#2b1d18'; g.fillRect(0, y, w, h); g.fillStyle = '#fff'; g.font = '800 26px "Bricolage Grotesque"'; wrap(g, s, 18, y + h * .45, w - 36, 30);
+      g.font = '400 13px "JetBrains Mono"'; g.fillStyle = '#ffffffaa'; g.fillText('@intern-moi-hoc-giai-thuat', 18, y + h - 40); g.fillStyle = '#E2552F'; g.beginPath(); g.arc(w - 30, y + h * .55, 16, 0, 7); g.fill(); });
+    g.fillStyle = '#fff'; g.font = '700 13px "Be Vietnam Pro"'; g.fillText('1k+ follower', 18, 26);
+  });
+  const phone = new THREE.Group(); phone.position.set(2.9, 2.75, -4.3); phone.rotation.set(-.25, -.35, 0); room.add(phone);
+  add(B(.85, 1.6, .08), M(P.ink, .3), 0, .85, 0, phone); add(new THREE.PlaneGeometry(.75, 1.5), new THREE.MeshBasicMaterial({ map: phoneTex }), 0, .85, .045, phone); add(B(.5, .1, .4), M(P.mustard), 0, .05, .05, phone);
+  clickable(phone, { k: '05 · TikTok', t: 'Intern mới học giải thuật', b: 'Hơn 1.000 người theo dõi. Bên dưới có một thành phố đang chạy thuật toán sắp xếp, ghé xem nhé.', href: '#tiktok', tip: 'kênh tiktok' });
+
+  add(B(.6, .12, 5), M(P.desk), -5.7, 5.2, -1.5, room);
+  [{ n: 'DocRedactor', s: 'Xóa dữ liệu nhạy cảm', c: P.blue, b: 'Che thông tin nhạy cảm trong file Word, Excel, PDF. Bản cài đặt cho Windows.' },
+   { n: 'DubFlow', s: 'Dịch + lồng tiếng Douyin', c: '#C2401C', b: 'Dán link Douyin vào, nhận lại video có phụ đề và giọng đọc tiếng Việt. Bản cài đặt cho Windows.' },
+   { n: 'Bức Tường', s: 'Landing page kể chuyện', c: P.olive, b: 'Landing page kể chuyện về một ban nhạc rock Việt. Dự án cá nhân, không liên kết chính thức với ban nhạc.' }]
+  .forEach((p, i) => {
+    const front = tex(256, 340, (g, w, h) => { g.fillStyle = p.c; g.fillRect(0, 0, w, h); g.fillStyle = '#F6F0E3'; g.fillRect(18, 18, 90, 8); g.font = '800 38px "Bricolage Grotesque"'; wrap(g, p.n, 18, 150, w - 30, 40); g.font = '600 18px "Be Vietnam Pro"'; wrap(g, p.s, 18, 240, w - 30, 22); g.font = '700 14px "JetBrains Mono"'; g.fillText('v1.0', 18, h - 22); });
+    const side = M(p.c); const g = new THREE.Group(); g.position.set(-5.55, 6.12, -3.2 + i * 1.5); g.rotation.y = Math.PI / 2 + (i - 1) * .06;
+    add(B(1.2, 1.7, .45), [side, side, side, side, new THREE.MeshStandardMaterial({ map: front, roughness: .7 }), side], 0, 0, 0, g); room.add(g);
+    clickable(g, { k: '03 · Sản phẩm', t: p.n, b: p.b, href: '#san-pham', tip: p.n, box: true });
+  });
+
+  const board = tex(512, 320, (g, w, h) => {
+    g.fillStyle = '#FBF8F1'; g.fillRect(0, 0, w, h); g.font = '700 34px "Shantell Sans"'; g.fillStyle = '#1D1B16'; g.fillText('Mình nhận làm:', 24, 54);
+    g.font = '500 26px "Shantell Sans"'; ['→ Web & App', '→ Tool tự động hoá', '→ Backend / API', '→ Database & SQL'].forEach((s, i) => { g.fillStyle = i % 2 ? '#2F5D8A' : '#1D1B16'; g.fillText(s, 30, 104 + i * 44); });
+    g.strokeStyle = '#E2552F'; g.lineWidth = 3; const n = [[410, 80], [360, 160], [460, 160], [330, 240], [390, 240]];
+    [[0, 1], [0, 2], [1, 3], [1, 4]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...n[a]); g.lineTo(...n[b]); g.stroke(); });
+    n.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 14, 0, 7); g.fillStyle = '#FBF8F1'; g.fill(); g.stroke(); });
+  });
+  const wb = new THREE.Group(); wb.position.set(-2.6, 5.4, -5.95); room.add(wb);
+  add(B(3.6, 2.4, .1), M(P.ink), 0, 0, 0, wb); add(new THREE.PlaneGeometry(3.4, 2.2), new THREE.MeshStandardMaterial({ map: board, roughness: .9 }), 0, 0, .06, wb);
+  clickable(wb, { k: '04 · Dịch vụ', t: 'Bạn cần làm gì?', b: 'Web và app, tool tự động hoá, backend và API, database và SQL. Báo giá theo từng việc.', href: '#dich-vu', tip: 'dịch vụ' });
+
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .7, -.5, 0, -.4, 0, .08, -.25, 0, 0, .7, 0, .08, -.25, .5, 0, -.4, 0, 0, .7, 0, -.15, -.3, 0, .08, -.25], 3)); pg.computeVertexNormals();
+  const pp = new THREE.Group(); pp.position.set(-1.4, 3.05, -3.5); room.add(pp); add(pg, new THREE.MeshStandardMaterial({ color: P.cream, side: THREE.DoubleSide }), 0, 0, 0, pp);
+  clickable(pp, { k: '06 · Liên hệ', t: 'Gửi mình một chiếc máy bay giấy', b: 'Điền form ngắn bên dưới, mình phản hồi trong vòng 24 giờ.', href: '#lien-he', tip: 'liên hệ' });
+
+  const lampG = new THREE.Group(); lampG.position.set(3.3, 2.75, -5); room.add(lampG);
+  add(B(.6, .1, .6), M(P.ink), 0, .05, 0, lampG); add(B(.08, 1.6, .08), M(P.ink), 0, .85, 0, lampG);
+  const shade = add(new THREE.ConeGeometry(.45, .55, 24, 1, true), new THREE.MeshStandardMaterial({ color: P.mustard, side: THREE.DoubleSide }), -.2, 1.65, .2, lampG); shade.rotation.z = .5;
+  add(new THREE.CylinderGeometry(.45, .35, .7, 20), M(P.acc), -5, .35, 3.8, room);
+  for (let i = 0; i < 7; i++) { const leaf = add(new THREE.ConeGeometry(.18, 1.6, 6), M(P.olive), -5 + Math.cos(i) * .2, 1.4, 3.8 + Math.sin(i) * .2, room); leaf.rotation.set(Math.sin(i * 2) * .5, 0, Math.cos(i * 3) * .5); }
+  add(new THREE.CylinderGeometry(.18, .16, .35, 16), M(P.cream), -.9, 2.93, -4.6, room);
+
+  const applyTheme = () => { const d = isDark(); hemi.intensity = d ? .25 : 1.5; sun.intensity = d ? .15 : 2.2; lamp.intensity = d ? 22 : 0; shade.material.emissive = new THREE.Color(d ? '#7a4a10' : '#000'); };
+  listeners.push(applyTheme); applyTheme();
+
+  // interaction
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = document.getElementById('tip'), card = document.getElementById('card');
+  const HOME = mobile ? new THREE.Vector3(-1.2, 3.5, 0) : new THREE.Vector3(-4.6, 2.2, 3);
+  const camTarget = HOME.clone(), look = HOME.clone(); let zoomTarget = baseZoom, hover = null, focus = null, drag = null, yaw = 0, yawT = 0;
+  const pick = (e) => { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(clickables, true)[0]; return h ? h.object.userData.root : null; };
+  canvas.addEventListener('pointerdown', (e) => (drag = { x: e.clientX, y0: yawT, moved: false }));
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag && e.pointerType === 'mouse') { const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; yawT = Math.max(-.5, Math.min(.5, drag.y0 + dx * .003)); }
+    hover = pick(e); canvas.style.cursor = hover ? 'pointer' : 'grab';
+    tip.style.opacity = hover ? 1 : 0; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; if (hover) tip.textContent = '→ ' + hover.userData.tip;
+  });
+  canvas.addEventListener('pointerleave', () => { hover = null; tip.style.opacity = 0; });
+  canvas.addEventListener('pointerup', (e) => { const moved = drag && drag.moved; drag = null; if (moved) return; const o = pick(e); o ? open(o) : close(); });
+  function open(o) { focus = o; const p = new THREE.Vector3(); o.getWorldPosition(p); camTarget.copy(p); zoomTarget = mobile ? 1.4 : 2.2;
+    document.getElementById('ck').textContent = o.userData.k; document.getElementById('ct').textContent = o.userData.t; document.getElementById('cb').textContent = o.userData.b; document.getElementById('cl').href = o.userData.href; card.classList.add('show'); }
+  function close() { focus = null; camTarget.copy(HOME); zoomTarget = baseZoom; card.classList.remove('show'); }
+  document.getElementById('back').onclick = close;
+  addEventListener('keydown', (e) => e.key === 'Escape' && close());
+
+  let t = 0, n = 0, running = true;
+  visible(canvas, (v) => (running = v));
+  (function frame() {
+    requestAnimationFrame(frame); if (!running) return;
+    t += .016; n++;
+    if (!reduce) { if (n % 3 === 0) { typed = (typed + 2) % (code.join(' ').length + 60); screenTex.draw(); } if (n % 2 === 0) { feedY += 1.8; phoneTex.draw(); } }
+    pp.position.y = 3.05 + (reduce ? 0 : Math.sin(t * 2) * .08); pp.rotation.y = reduce ? 0 : Math.sin(t) * .3;
+    clickables.forEach((o) => { const on = o === hover || o === focus; if (o.userData.box) o.position.x += ((on ? -5.0 : -5.55) - o.position.x) * .15; else o.position.y += (o.userData.baseY + (on ? .15 : 0) - o.position.y) * .15; });
+    yaw += (yawT - yaw) * .08; look.lerp(camTarget, .08); camera.zoom += (zoomTarget - camera.zoom) * .08; camera.updateProjectionMatrix();
+    const ang = Math.PI / 4 + yaw + (reduce || focus ? 0 : Math.sin(t * .2) * .04);
+    camera.position.set(look.x + Math.cos(ang) * 30, look.y + 22, look.z + Math.sin(ang) * 30); camera.lookAt(look);
+    renderer.render(scene, camera);
+  })();
+})();
+
+/* ================= TIKTOK: sorting city ================= */
+(function city() {
+  const canvas = document.getElementById('city');
+  const R = mobile ? 10 : 16, C = mobile ? 10 : 16, GAP = 1.12;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const scene = new THREE.Scene(); const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 200);
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); const a = w / h, v = mobile ? 15 : 16; Object.assign(camera, { left: -v * a, right: v * a, top: v, bottom: -v }); camera.updateProjectionMatrix(); };
+  addEventListener('resize', resize); resize();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8170, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(-14, 26, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 }); scene.add(sun);
+  const cityG = new THREE.Group(); scene.add(cityG); cityG.position.set(0, 0, 0);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .15 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; cityG.add(ground);
+  const box = B(.8, 1, .8); box.translate(0, .5, 0);
+  const mesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ roughness: .85 }), R * C); mesh.castShadow = mesh.receiveShadow = true; cityG.add(mesh);
+  const rows = [], gens = [], hCur = new Float32Array(R * C), mark = new Uint8Array(R * C);
+  let algo = 'bubble', steps = 0, idle = 0;
+  function* bubble(a, m) { for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length - i - 1; j++) { m([j, j + 1]); yield; if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]]; } }
+  function* insertion(a, m) { for (let i = 1; i < a.length; i++) for (let j = i; j > 0; j--) { m([j - 1, j]); yield; if (a[j - 1] > a[j]) [a[j - 1], a[j]] = [a[j], a[j - 1]]; else break; } }
+  function* selection(a, m) { for (let i = 0; i < a.length; i++) { let mi = i; for (let j = i + 1; j < a.length; j++) { m([mi, j]); yield; if (a[j] < a[mi]) mi = j; } [a[i], a[mi]] = [a[mi], a[i]]; } }
+  function* quick(a, m, lo = 0, hi = a.length - 1) { if (lo >= hi) return; const p = a[hi]; let i = lo; for (let j = lo; j < hi; j++) { m([j, hi]); yield; if (a[j] < p) { [a[i], a[j]] = [a[j], a[i]]; i++; } } [a[i], a[hi]] = [a[hi], a[i]]; yield* quick(a, m, lo, i - 1); yield* quick(a, m, i + 1, hi); }
+  const ALG = { bubble, insertion, selection, quick };
+  const start = () => { steps = 0; for (let r = 0; r < R; r++) { rows[r] = Array.from({ length: C }, (_, i) => 1 + i * .5 + r * .2).sort(() => Math.random() - .5); gens[r] = ALG[algo](rows[r], (pr) => pr.forEach((c) => (mark[r * C + c] = 8))); } };
+  start();
+  document.querySelectorAll('[data-algo]').forEach((b) => (b.onclick = () => { document.querySelectorAll('[data-algo]').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); algo = b.dataset.algo; start(); }));
+  const col = {};
+  const paint = () => { const d = isDark(); col.base = new THREE.Color(d ? '#34323A' : '#F8F3EA'); col.top = new THREE.Color(d ? '#EEE7D9' : '#1D1B16'); col.acc = new THREE.Color(d ? '#F06A43' : '#E2552F'); sun.intensity = d ? 1.2 : 2.4; };
+  listeners.push(paint); paint();
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color(), stat = document.getElementById('stat');
+  let t = 0, running = false; visible(canvas, (x) => (running = x));
+  (function frame() {
+    requestAnimationFrame(frame); if (!running) return;
+    t += .016; let done = true;
+    if (!reduce && (Math.round(t * 60) % (algo === 'quick' ? 3 : 2) === 0)) for (let r = 0; r < R; r++) { if (!gens[r].next().done) { done = false; steps++; } } else done = rows.every((a) => a.every((x, i) => !i || a[i - 1] <= x));
+    if (reduce) rows.forEach((a) => a.sort((x, y) => x - y));
+    if (done && !reduce) { idle += .016; if (idle > 3) { idle = 0; start(); } } else idle = 0;
+    for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) { const i = r * C + k; hCur[i] += (rows[r][k] - hCur[i]) * .2; v.set((k - C / 2) * GAP, 0, (r - R / 2) * GAP); sc.set(1, hCur[i], 1); m4.compose(v, q, sc); mesh.setMatrixAt(i, m4);
+      c.copy(col.base).lerp(col.top, Math.min(rows[r][k] / 14, 1) * .22); if (mark[i] > 0) { c.copy(col.acc); mark[i]--; } mesh.setColorAt(i, c); }
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    const ang = Math.PI / 4 + Math.sin(t * .15) * .3; camera.position.set(Math.cos(ang) * 30, 20, Math.sin(ang) * 30); camera.lookAt(0, 3, 0);
+    stat.textContent = done ? `✓ đã sắp xếp · ${steps.toLocaleString('vi')} phép so sánh` : `${algo} sort · ${steps.toLocaleString('vi')} phép so sánh`;
+    renderer.render(scene, camera);
+  })();
+})();
+
+/* ================= section motions (mỗi section một kiểu) ================= */
+// ---------- giới thiệu: debugger điều khiển bằng cuộn ----------
+const STEPS = [
+  { vars: { me: 'Engineer { name: "Họ Tên" }' } },
+  { vars: { 'me.role': '"Software Engineer"', 'me.company': '"[Tên công ty]"' } },
+  { vars: { 'dayJob': 'ƒ build(3) → systems[]' } },
+  { vars: { 'nightJob': 'ƒ explain("DSA","SQL")', 'followers': '1000+' } },
+  { vars: { 'sideProjects': 'Array(3) ["DocRedactor", "DubFlow", "Bức Tường"]' } },
+  { vars: { 'toolbox': 'Map(4) { backend, frontend, db, devops }' }, keys: true },
+  { vars: { 'collaborate': 'Promise { &lt;pending&gt; }' } },
+];
+const SKILLS = ['C# / .NET', 'Node.js', 'TypeScript', 'REST API', 'React', 'Astro', 'Three.js', 'Tailwind', 'SQL Server', 'PostgreSQL', 'MySQL', 'Docker', 'CI/CD', 'Cloudflare', 'Python'];
+const skillBox = document.getElementById('skills');
+skillBox.innerHTML = SKILLS.map((k) => `<span class="key">${k}</span>`).join('');
+const lines = [...document.querySelectorAll('#code li')], caps = [...document.querySelectorAll('.cap')], varsEl = document.getElementById('vars');
+[1, 4, 6].forEach((i) => lines[i].classList.add('bp'));
+let step = -1, manual = null, keyTimers = [];
+function renderStep(n) {
+  if (n === step) return; const forward = n > step; step = n;
+  lines.forEach((l, i) => { l.classList.toggle('run', i === n); l.classList.toggle('done', i < n); });
+  caps.forEach((c) => c.classList.toggle('on', +c.dataset.step === n));
+  const all = {}; STEPS.slice(0, n + 1).forEach((s) => Object.assign(all, s.vars));
+  const fresh = Object.keys(STEPS[n].vars);
+  varsEl.innerHTML = Object.entries(all).slice(-6).map(([k, v]) => `<dt class="${fresh.includes(k) ? 'new' : ''}">${k}</dt><dd class="${fresh.includes(k) ? 'new' : ''}">${v}</dd>`).join('');
+  const keys = [...skillBox.children]; keyTimers.forEach(clearTimeout); keyTimers = [];
+  if (n >= 5) keys.forEach((k, i) => keyTimers.push(setTimeout(() => { k.classList.add('in'); if (forward && n === 5 && !reduce) { k.classList.add('pressed'); setTimeout(() => k.classList.remove('pressed'), 140); } }, reduce ? 0 : i * 60)));
+  else keys.forEach((k) => k.classList.remove('in'));
+}
+const dbg = document.querySelector('.dbg-wrap');
+function dbgScroll() {
+  if (manual !== null) return;
+  const r = dbg.getBoundingClientRect(), total = dbg.offsetHeight - innerHeight;
+  const prog = Math.max(0, Math.min(.999, -r.top / total));
+  renderStep(Math.floor(prog * STEPS.length));
+}
+addEventListener('scroll', () => { manual = null; dbgScroll(); }, { passive: true }); dbgScroll();
+document.getElementById('stepNext').onclick = () => { manual = Math.min(STEPS.length - 1, step + 1); renderStep(manual); };
+document.getElementById('stepBack').onclick = () => { manual = Math.max(0, step - 1); renderStep(manual); };
+
+// ---------- kinh nghiệm: git graph tự vẽ theo cuộn ----------
+const git = document.getElementById('git'), svg = document.getElementById('gitSvg'), commits = [...git.querySelectorAll('.commit')];
+const laneColor = (l) => ['var(--color-ink)', 'var(--color-accent)', 'var(--color-blue)'][l];
+function drawGit() {
+  const g = git.getBoundingClientRect();
+  const pts = commits.map((c) => { const d = c.querySelector('.dot').getBoundingClientRect(); return { x: d.left - g.left + d.width / 2, y: d.top - g.top + d.height / 2, lane: +c.dataset.lane, from: c.dataset.from }; });
+  const paths = [];
+  // nối các commit liên tiếp trong cùng một lane (từ dưới lên = cũ → mới)
+  for (let lane = 0; lane < 3; lane++) {
+    const ps = pts.filter((p) => p.lane === lane); if (ps.length < 2) continue;
+    paths.push({ d: 'M' + ps.slice().reverse().map((p) => `${p.x},${p.y}`).join(' L'), lane, bottom: ps[ps.length - 1].y, top: ps[0].y });
+  }
+  // rẽ nhánh / merge: đường cong giữa các lane
+  pts.forEach((p, i) => {
+    if (p.from === undefined) return;
+    const from = +p.from;
+    if (p.lane !== 0) { // nhánh tách ra từ main: điểm gốc nằm trên lane main ngay dưới commit này
+      const base = pts.slice(i + 1).find((q) => q.lane === from); if (!base) return;
+      const x0 = base.x, y0 = base.y; paths.push({ d: `M${x0},${y0} C${x0},${p.y + 30} ${p.x},${y0 - 10} ${p.x},${p.y}`, lane: p.lane, bottom: y0, top: p.y });
+    } else { // merge từ nhánh vào main
+      const src = pts.slice(i + 1).find((q) => q.lane === from); if (!src) return;
+      paths.push({ d: `M${src.x},${src.y} C${src.x},${p.y + 20} ${p.x},${src.y - 20} ${p.x},${p.y}`, lane: from, bottom: src.y, top: p.y });
+    }
+  });
+  svg.innerHTML = paths.map((p) => `<path d="${p.d}" stroke="${laneColor(p.lane)}" data-b="${p.bottom}" data-t="${p.top}"/>`).join('');
+  svg.querySelectorAll('path').forEach((el) => { const L = el.getTotalLength(); el.style.strokeDasharray = L; el.dataset.len = L; });
+  gitScroll();
+}
+function gitScroll() {
+  const g = git.getBoundingClientRect();
+  const line = innerHeight * .75 - g.top; // phần đồ thị đã "vẽ" tính từ trên xuống, nhưng git log đọc từ dưới (cũ) lên (mới)
+  const h = git.offsetHeight, prog = reduce ? 1 : Math.max(0, Math.min(1, line / h));
+  const yCut = h - prog * h; // vẽ từ đáy lên đỉnh
+  svg.querySelectorAll('path').forEach((el) => { const b = +el.dataset.b, t = +el.dataset.t, L = +el.dataset.len; const k = Math.max(0, Math.min(1, (b - yCut) / Math.max(1, b - t))); el.style.strokeDashoffset = L * (1 - k); });
+  commits.forEach((c) => { const d = c.querySelector('.dot'); const y = d.getBoundingClientRect().top - g.top; c.classList.toggle('lit', y >= yCut - 4); });
+}
+commits.forEach((c) => { c.setAttribute('aria-expanded', 'false'); c.onclick = () => { c.setAttribute('aria-expanded', c.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); requestAnimationFrame(drawGit); }; });
+addEventListener('scroll', gitScroll, { passive: true }); addEventListener('resize', drawGit); drawGit();
+
+// sản phẩm: hộp xoay theo chuột
+document.querySelectorAll('.sbox').forEach((b) => {
+  const cov = b.querySelector('.cover');
+  b.addEventListener('pointermove', (e) => { if (reduce) return; const r = cov.getBoundingClientRect(); cov.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 40 + 'deg'); cov.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 16 + 'deg'); });
+  b.addEventListener('pointerleave', () => { cov.style.setProperty('--ry', '-28deg'); cov.style.setProperty('--rx', '0deg'); });
+});
+// dịch vụ: chữ được "viết" lên bảng
+visible(document.getElementById('board'), (v) => v && document.getElementById('board').classList.add('in'));
+
+/* ================= contact: trạng thái mẫu ================= */
+const form = document.getElementById('form'), status = document.getElementById('status'), send = document.getElementById('send'), email = document.getElementById('email'), emailErr = document.getElementById('email-err');
+function setState(s) {
+  email.removeAttribute('aria-invalid'); emailErr.hidden = true; status.className = 'status'; status.textContent = ''; send.disabled = false; send.textContent = 'Gửi đi ✈'; form.classList.remove('fly');
+  if (s === 'invalid') { email.value = 'ban@congty'; email.setAttribute('aria-invalid', 'true'); emailErr.hidden = false; }
+  if (s === 'sending') { send.disabled = true; send.textContent = 'Đang gửi…'; }
+  if (s === 'ok') { void form.offsetWidth; form.classList.add('fly'); status.classList.add('ok'); status.textContent = '✓ Đã gửi! Mình sẽ trả lời qua email sớm thôi.'; }
+  if (s === 'bad') { status.classList.add('bad'); status.textContent = 'Chưa gửi được. Bạn thử lại, hoặc email trực tiếp cho mình nhé.'; }
+}
+document.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => setState(b.dataset.s)));
+form.onsubmit = (e) => { e.preventDefault(); setState('sending'); setTimeout(() => setState('ok'), 900); };
+document.getElementById('copy').onclick = (e) => { navigator.clipboard?.writeText('hello@dungtienne.id.vn'); e.target.textContent = 'hello@dungtienne.id.vn · đã sao chép ✓'; setTimeout(() => (e.target.textContent = 'hello@dungtienne.id.vn · sao chép'), 1800); };
+</script>
+</body>
+</html>

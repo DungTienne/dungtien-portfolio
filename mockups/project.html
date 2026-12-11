@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2 · DocRedactor – Chi tiết sản phẩm</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+</script>
+<style>
+  :root { --c: #2F5D8A; } /* màu riêng của sản phẩm, lấy từ content */
+  .hdr { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); background: var(--color-bg); border-bottom: 1px solid var(--color-line); }
+  .logo { font: 800 18px/1 var(--font-display); text-decoration: none; letter-spacing: -.02em; } .logo span { color: var(--color-accent-text); }
+  .crumb { font: 400 var(--text-sm)/1 var(--font-mono); color: var(--color-muted); } .crumb a { text-decoration: none; } .crumb a:hover { color: var(--color-accent-text); }
+  .tools { display: flex; gap: var(--space-2); }
+  .chip { font: 700 var(--text-xs)/1 var(--font-mono); padding: 9px 10px; border: var(--border); background: var(--color-bg); color: var(--color-ink); cursor: pointer; text-decoration: none; }
+  .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-bg); }
+  @media (max-width: 700px) { .crumb { display: none; } }
+
+  /* ---------- hero: hộp phần mềm lớn ---------- */
+  .p-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--space-16); align-items: center; padding: var(--space-24) 0 var(--space-16); }
+  .p-hero h1 { font: 800 var(--text-3xl)/.95 var(--font-display); letter-spacing: -.04em; margin-top: var(--space-3); }
+  .p-hero .hook { font: 600 var(--text-xl)/1.35 var(--font-display); margin-top: var(--space-6); max-width: 30ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-8); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-6); font: 400 var(--text-sm)/1.4 var(--font-mono); color: var(--color-muted); }
+  .meta b { color: var(--color-ink); font-weight: 700; }
+  .stage { perspective: 1400px; display: grid; place-items: center; padding: var(--space-12) 0; }
+  .big { width: min(320px, 70vw); aspect-ratio: 3 / 4; position: relative; transform-style: preserve-3d; animation: turn 12s var(--ease-in-out) infinite; }
+  .big > div { position: absolute; border: var(--border); }
+  .big .f { inset: 0; background: var(--c); color: #F6F0E3; padding: var(--space-8); display: flex; flex-direction: column; transform: translateZ(45px); }
+  .big .b { inset: 0; background: color-mix(in srgb, var(--c) 82%, #000); color: #F6F0E3; transform: rotateY(180deg) translateZ(45px); padding: var(--space-6); font: 400 12px/1.6 var(--font-mono); }
+  .big .l { top: 0; bottom: 0; width: 90px; left: calc(50% - 45px); background: color-mix(in srgb, var(--c) 65%, #000); transform: rotateY(-90deg) translateZ(calc(min(320px, 70vw) / 2)); display: grid; place-items: center; }
+  .big .l span { writing-mode: vertical-rl; font: 800 20px/1 var(--font-display); color: #F6F0E3; letter-spacing: .02em; }
+  .big .r { top: 0; bottom: 0; width: 90px; left: calc(50% - 45px); background: color-mix(in srgb, var(--c) 65%, #000); transform: rotateY(90deg) translateZ(calc(min(320px, 70vw) / 2)); }
+  .big .t { left: 0; right: 0; height: 90px; top: calc(50% - 45px); background: color-mix(in srgb, var(--c) 90%, #fff); transform: rotateX(90deg) translateZ(calc(min(320px, 70vw) * 4 / 3 / 2)); }
+  .big .f .stripe { height: 10px; width: 40%; background: #F6F0E3; }
+  .big .f h2 { font: 800 44px/1 var(--font-display); letter-spacing: -.03em; margin-top: auto; }
+  .big .f p { font: 600 15px/1.4 var(--font-body); margin-top: var(--space-2); }
+  .big .f .ver { display: flex; justify-content: space-between; font: 700 12px/1 var(--font-mono); margin-top: var(--space-8); }
+  @keyframes turn { 0%, 30% { transform: rotateY(-24deg) rotateX(6deg); } 50%, 70% { transform: rotateY(-204deg) rotateX(6deg); } 100% { transform: rotateY(-384deg) rotateX(6deg); } }
+  .stage-note { font: 400 var(--text-xs)/1 var(--font-mono); color: var(--color-muted); margin-top: var(--space-6); }
+  @media (max-width: 860px) { .p-hero { grid-template-columns: 1fr; padding-top: var(--space-12); gap: var(--space-4); } .stage { order: -1; padding: var(--space-8) 0; } }
+
+  section.s { padding: var(--space-24) 0; border-top: 1px solid var(--color-line); }
+  .two { display: grid; grid-template-columns: .8fr 1.2fr; gap: var(--space-16); align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; gap: var(--space-8); } }
+
+  /* ---------- demo sống: tài liệu bị che dữ liệu ---------- */
+  .doc { position: relative; background: #FBF8F1; color: #1D1B16; border: var(--border); box-shadow: var(--shadow-hard); padding: var(--space-8); font: 400 15px/1.9 var(--font-body); overflow: hidden; }
+  .doc h4 { font: 700 13px/1 var(--font-mono); letter-spacing: .08em; text-align: center; margin-bottom: var(--space-4); }
+  .doc .pii { position: relative; white-space: nowrap; }
+  .doc .pii::after { content: ''; position: absolute; inset: -1px -3px; background: #1D1B16; transform: scaleX(0); transform-origin: left; transition: transform 260ms var(--ease-in-out); }
+  .doc .pii.hit::after { transform: scaleX(1); }
+  .doc .pii.flash { background: #E2552F55; }
+  .scan { position: absolute; left: 0; right: 0; height: 2px; background: #E2552F; box-shadow: 0 0 0 1px #E2552F33; top: 0; opacity: 0; }
+  .doc-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-top: var(--space-4); flex-wrap: wrap; }
+  .found { font: 400 var(--text-sm)/1.4 var(--font-mono); color: var(--color-muted); } .found b { color: var(--color-accent-text); }
+
+  /* ---------- tính năng dạng changelog ---------- */
+  .feat { display: grid; gap: 0; }
+  .feat li { list-style: none; display: grid; grid-template-columns: 56px 1fr; gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--color-line); }
+  .feat .n { font: 800 var(--text-xl)/1 var(--font-display); color: var(--c); }
+  .dark .feat .n { color: var(--color-blue); }
+  .feat h3 { font: 700 var(--text-lg)/1.3 var(--font-display); }
+  .feat p { color: var(--color-muted); margin-top: var(--space-1); }
+
+  /* ---------- ảnh chụp: filmstrip ---------- */
+  .film { display: flex; gap: var(--space-6); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-4); }
+  .shot { flex: 0 0 min(640px, 85%); scroll-snap-align: start; }
+  .shot .win { border: var(--border); background: var(--color-surface); }
+  .shot .wbar { height: 28px; border-bottom: var(--border); display: flex; align-items: center; gap: 6px; padding: 0 10px; } .shot .wbar i { width: 9px; height: 9px; border: 1.5px solid var(--color-ink); border-radius: 50%; }
+  .shot .ph { aspect-ratio: 16 / 10; display: grid; place-items: center; font: 400 var(--text-sm)/1.4 var(--font-mono); color: var(--color-muted); background: repeating-linear-gradient(45deg, transparent 0 14px, var(--color-line) 14px 15px); }
+  .shot figcaption { font: 400 var(--text-sm)/1.4 var(--font-body); color: var(--color-muted); margin-top: var(--space-3); }
+
+  /* ---------- thông số như mặt sau hộp ---------- */
+  .specs { border: var(--border); }
+  .specs div { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid var(--color-line); }
+  .specs div:last-child { border-bottom: 0; }
+  .specs dt, .specs dd { padding: 14px 18px; margin: 0; }
+  .specs dt { font: 700 var(--text-sm)/1.4 var(--font-mono); background: var(--color-surface); border-right: 1px solid var(--color-line); }
+  .tech { display: flex; flex-wrap: wrap; gap: 8px; }
+  .key { font: 600 var(--text-sm)/1 var(--font-body); padding: 9px 11px 11px; background: var(--color-surface); border: var(--border); box-shadow: 0 3px 0 var(--color-ink); }
+  @media (max-width: 600px) { .specs div { grid-template-columns: 1fr; } .specs dt { border-right: 0; } }
+
+  /* ---------- lịch sử phiên bản ---------- */
+  .rel { display: grid; gap: var(--space-4); }
+  .rel article { border-left: 3px solid var(--color-ink); padding: 2px 0 2px var(--space-6); }
+  .rel article:first-child { border-color: var(--color-accent); }
+  .rel h3 { font: 700 var(--text-base)/1.3 var(--font-mono); } .rel h3 span { color: var(--color-muted); font-weight: 400; margin-left: 8px; }
+  .rel p { color: var(--color-muted); margin-top: var(--space-1); }
+
+  /* ---------- CTA freelance ---------- */
+  .custom { background: var(--color-ink); color: var(--color-bg); padding: var(--space-16) var(--space-12); display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+  .custom h2 { font: 800 var(--text-2xl)/1.05 var(--font-display); letter-spacing: -.03em; max-width: 18ch; }
+  .custom p { opacity: .75; margin-top: var(--space-3); max-width: 46ch; }
+  .custom .btn { background: var(--color-bg); color: var(--color-ink); border-color: var(--color-bg); }
+  .custom .btn:hover { background: var(--color-accent); color: var(--color-on-accent); box-shadow: 4px 4px 0 var(--color-bg); }
+
+  /* ---------- sản phẩm khác ---------- */
+  .others { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+  .other { display: grid; grid-template-columns: 72px 1fr auto; gap: var(--space-4); align-items: center; padding: var(--space-4); border: var(--border); text-decoration: none; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast); }
+  .other:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hard); }
+  .other .mini { aspect-ratio: 3 / 4; background: var(--oc); border: var(--border); }
+  .other b { font: 800 var(--text-lg)/1.2 var(--font-display); display: block; } .other span { color: var(--color-muted); font-size: var(--text-sm); }
+  .other .arr { font: 700 var(--text-lg)/1 var(--font-mono); }
+  @media (max-width: 700px) { .others { grid-template-columns: 1fr; } .custom { padding: var(--space-8) var(--space-6); } }
+  .disclaimer { font: 400 var(--text-sm)/1.5 var(--font-body); color: var(--color-muted); border: 1px dashed var(--color-muted); padding: var(--space-3) var(--space-4); margin-top: var(--space-6); max-width: 60ch; }
+  footer { border-top: 1px solid var(--color-line); padding: var(--space-8) 0; font: 400 var(--text-sm)/1.5 var(--font-mono); color: var(--color-muted); margin-top: var(--space-24); }
+  footer .container { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a class="logo" href="home.html">Họ Tên<span>.</span></a>
+  <p class="crumb"><a href="home.html">~</a> / <a href="home.html#san-pham">san-pham</a> / doc-redactor</p>
+  <div class="tools"><a class="chip" href="#" aria-pressed="true">VI</a><a class="chip" href="#" aria-pressed="false">EN</a><button class="chip" id="theme">☾ tắt đèn</button></div>
+</header>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="p-hero">
+    <div>
+      <p class="eyebrow">Sản phẩm · Phần mềm desktop</p>
+      <h1>DocRedactor</h1>
+      <p class="hook">Che số CCCD, số điện thoại, email, số tài khoản trong hàng trăm file Word, Excel, PDF chỉ với một lần bấm.</p>
+      <div class="actions">
+        <a class="btn" href="#">↓ Tải bản cài Windows</a>
+        <a class="btn btn--ghost" href="#">Mã nguồn trên GitHub ↗</a>
+      </div>
+      <p class="meta"><span>phiên bản <b>v1.0.2</b></span><span>dung lượng <b>48 MB</b></span><span>hệ điều hành <b>Windows 10/11</b></span><span>giá <b>Miễn phí</b></span></p>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="big">
+        <div class="f"><div class="stripe"></div><h2>DocRedactor</h2><p>Xóa dữ liệu nhạy cảm trong Word, Excel, PDF</p><p class="ver"><span>v1.0.2</span><span>Windows</span></p></div>
+        <div class="b">YÊU CẦU HỆ THỐNG<br>Windows 10/11 · 64-bit<br>RAM 4 GB · 200 MB trống<br><br>ĐỊNH DẠNG<br>.docx · .xlsx · .pdf<br><br>BẢO MẬT<br>Xử lý 100% trên máy<br>Không gửi dữ liệu ra ngoài<br><br>▮▮▮ ▮ ▮▮ ▮▮▮▮ ▮ ▮▮</div>
+        <div class="l"><span>DocRedactor</span></div><div class="r"></div><div class="t"></div>
+      </div>
+      <p class="stage-note">// hộp đang xoay để bạn đọc mặt sau</p>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="s two" aria-labelledby="demo-h">
+    <div>
+      <p class="eyebrow">Xem nó làm việc</p>
+      <h2 class="h-section" id="demo-h">Quét một lần, che toàn bộ.</h2>
+      <p class="lead">Đây là mô phỏng: phần mềm quét tài liệu, tìm thông tin nhạy cảm theo mẫu tiếng Việt rồi che lại. File gốc giữ nguyên, file đã che được lưu thành bản mới.</p>
+      <p class="disclaimer" style="border-style:solid">Mọi thứ chạy trên máy của bạn. Không có tài liệu nào được tải lên Internet.</p>
+    </div>
+    <div>
+      <div class="doc" id="doc">
+        <span class="scan" id="scan"></span>
+        <h4>HỢP ĐỒNG DỊCH VỤ SỐ 12/2026</h4>
+        <p>Bên A: Ông <span class="pii">Nguyễn Văn An</span>, CCCD số <span class="pii">001203004567</span>, cấp ngày 12/03/2021.</p>
+        <p>Địa chỉ: <span class="pii">Số 18, ngõ 42 Trần Duy Hưng, Cầu Giấy, Hà Nội</span>.</p>
+        <p>Điện thoại: <span class="pii">0912 345 678</span> · Email: <span class="pii">an.nguyen@congty.vn</span></p>
+        <p>Thanh toán vào tài khoản <span class="pii">1903 6688 2024 017</span> tại ngân hàng Techcombank.</p>
+        <p>Hai bên thống nhất các điều khoản sau đây…</p>
+      </div>
+      <div class="doc-bar"><span class="found" id="found">sẵn sàng quét</span><button class="btn btn--ghost" id="rescan">Quét lại ↻</button></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="s two">
+    <div><p class="eyebrow">Tính năng</p><h2 class="h-section">Làm được gì?</h2></div>
+    <ol class="feat">
+      <li><span class="n">01</span><div><h3>Nhận diện dữ liệu kiểu Việt Nam</h3><p>CCCD/CMND, số điện thoại, số tài khoản, mã số thuế, biển số xe, email, địa chỉ.</p></div></li>
+      <li><span class="n">02</span><div><h3>Xử lý hàng loạt</h3><p>Kéo thả cả thư mục, phần mềm che lần lượt từng file và báo cáo số chỗ đã che.</p></div></li>
+      <li><span class="n">03</span><div><h3>Xem trước rồi mới che</h3><p>Duyệt từng kết quả, bỏ chọn những chỗ không cần che, hoặc thêm từ khóa riêng.</p></div></li>
+      <li><span class="n">04</span><div><h3>Che thật, không chỉ tô đen</h3><p>Nội dung bị xóa khỏi file, không thể bôi đen rồi sao chép lại như cách che thủ công.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- SCREENSHOTS -->
+  <section class="s">
+    <p class="eyebrow">Ảnh chụp</p><h2 class="h-section" style="margin-bottom:32px">Bên trong ứng dụng</h2>
+    <div class="film">
+      <figure class="shot"><div class="win"><div class="wbar"><i></i><i></i><i></i></div><div class="ph">[ảnh chụp màn hình 1600×1000]</div></div><figcaption>Màn hình chính: kéo thả file hoặc thư mục cần xử lý.</figcaption></figure>
+      <figure class="shot"><div class="win"><div class="wbar"><i></i><i></i><i></i></div><div class="ph">[ảnh chụp màn hình 1600×1000]</div></div><figcaption>Xem trước: các chỗ tìm thấy được tô màu theo loại dữ liệu.</figcaption></figure>
+      <figure class="shot"><div class="win"><div class="wbar"><i></i><i></i><i></i></div><div class="ph">[ảnh chụp màn hình 1600×1000]</div></div><figcaption>Báo cáo sau khi xử lý: số file, số chỗ đã che, thời gian.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- SPECS + TECH -->
+  <section class="s two">
+    <div><p class="eyebrow">Mặt sau của hộp</p><h2 class="h-section">Thông số</h2><p class="lead">Làm bằng</p><div class="tech" style="margin-top:12px"><span class="key">C# / .NET 8</span><span class="key">WPF</span><span class="key">OpenXML</span><span class="key">PdfPig</span><span class="key">Regex</span></div></div>
+    <dl class="specs">
+      <div><dt>Hệ điều hành</dt><dd>Windows 10 / 11, 64-bit</dd></div>
+      <div><dt>Định dạng</dt><dd>.docx, .xlsx, .pdf (có lớp chữ)</dd></div>
+      <div><dt>Dung lượng</dt><dd>48 MB bản cài · cần 200 MB trống</dd></div>
+      <div><dt>Kết nối mạng</dt><dd>Không cần. Xử lý hoàn toàn offline</dd></div>
+      <div><dt>Giấy phép</dt><dd>Miễn phí cho cá nhân · mã nguồn mở MIT</dd></div>
+      <div><dt>Ngôn ngữ</dt><dd>Tiếng Việt, English</dd></div>
+    </dl>
+  </section>
+
+  <!-- RELEASES -->
+  <section class="s two">
+    <div><p class="eyebrow">Lịch sử phiên bản</p><h2 class="h-section">Changelog</h2></div>
+    <div class="rel">
+      <article><h3>v1.0.2 <span>· 02/12/2026 · mới nhất</span></h3><p>Nhận diện thêm mã số thuế doanh nghiệp; sửa lỗi PDF nhiều cột.</p></article>
+      <article><h3>v1.0.1 <span>· 15/11/2026</span></h3><p>Tăng tốc xử lý file Excel lớn gấp 3 lần.</p></article>
+      <article><h3>v1.0.0 <span>· 01/11/2026</span></h3><p>Phát hành bản đầu tiên.</p></article>
+    </div>
+  </section>
+
+  <!-- CTA FREELANCE -->
+  <section class="custom">
+    <div><h2>Công ty bạn cần một bản riêng?</h2><p>Thêm loại dữ liệu đặc thù, tích hợp vào quy trình nội bộ, hoặc chạy trên máy chủ. Mình nhận tùy biến theo yêu cầu.</p></div>
+    <a class="btn" href="home.html#lien-he">Trao đổi với mình →</a>
+  </section>
+
+  <!-- OTHERS -->
+  <section class="s" style="border-top:0">
+    <p class="eyebrow">Trên cùng kệ</p><h2 class="h-section" style="margin-bottom:32px">Sản phẩm khác</h2>
+    <div class="others">
+      <a class="other" href="#" style="--oc:#C2401C"><span class="mini"></span><span><b>DubFlow</b><span>Dịch và lồng tiếng video Douyin</span></span><span class="arr">→</span></a>
+      <a class="other" href="#" style="--oc:#5E6838"><span class="mini"></span><span><b>Bức Tường</b><span>Landing page kể chuyện về một ban nhạc</span></span><span class="arr">→</span></a>
+    </div>
+    <p class="disclaimer">Ví dụ ô ghi chú (trường <code>disclaimer</code> trong content), dùng cho trang Bức Tường: "Dự án cá nhân của người hâm mộ, không liên kết chính thức với ban nhạc Bức Tường. Hình ảnh thuộc về chủ sở hữu tương ứng."</p>
+  </section>
+</main>
+<footer><div class="container"><span>© 2026 Họ Tên · dungtienne.id.vn</span><a href="home.html">← về góc làm việc</a></div></footer>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const themeBtn = document.getElementById('theme');
+  const isDark = () => document.documentElement.classList.contains('dark');
+  const sync = () => (themeBtn.textContent = isDark() ? '☀ bật đèn' : '☾ tắt đèn'); sync();
+  themeBtn.onclick = () => { const go = () => { document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', isDark() ? 'dark' : 'light'); sync(); }; document.startViewTransition && !reduce ? document.startViewTransition(go) : go(); };
+
+  // demo: tia quét chạy từ trên xuống, chạm tới dữ liệu nhạy cảm nào thì che dữ liệu đó
+  const doc = document.getElementById('doc'), scan = document.getElementById('scan'), found = document.getElementById('found');
+  const piis = [...doc.querySelectorAll('.pii')];
+  let raf, running = false;
+  function run() {
+    cancelAnimationFrame(raf); running = true;
+    piis.forEach((p) => p.classList.remove('hit', 'flash'));
+    if (reduce) { piis.forEach((p) => p.classList.add('hit')); found.innerHTML = `đã che <b>${piis.length}</b> chỗ · 0,4 giây`; return; }
+    const H = doc.offsetHeight, t0 = performance.now(), D = 2600; let n = 0;
+    scan.style.opacity = 1;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / D), y = k * H; scan.style.top = y + 'px';
+      piis.forEach((p) => { if (!p.classList.contains('flash') && p.offsetTop + p.offsetHeight / 2 <= y) { p.classList.add('flash'); n++; setTimeout(() => p.classList.add('hit'), 220); } });
+      found.innerHTML = `đang quét… tìm thấy <b>${n}</b> chỗ`;
+      if (k < 1) raf = requestAnimationFrame(step); else { scan.style.opacity = 0; found.innerHTML = `đã che <b>${n}</b> chỗ · 0,4 giây`; running = false; }
+    })(t0);
+  }
+  document.getElementById('rescan').onclick = run;
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !running && !piis[0].classList.contains('hit')) run(); }, { threshold: .5 }).observe(doc);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local Worker development. Do not commit .dev.vars.
+# In production: secrets via `wrangler secret put`, plain variables in the Cloudflare dashboard.
+TURNSTILE_SECRET_KEY=
+RESEND_API_KEY=
+CONTACT_TO_EMAIL=
+CONTACT_FROM_EMAIL=

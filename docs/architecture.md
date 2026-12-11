@@ -1,0 +1,131 @@
+# Kiến trúc & tech stack
+
+> Trạng thái: Đã chốt (2026-12-11)
+
+## 1. Tổng quan
+Site **tĩnh** (SSG): mọi trang được build sẵn thành HTML, host trên Cloudflare Workers (Static Assets). Ngoại lệ duy nhất là endpoint `POST /api/contact` chạy on-demand trên Worker để gửi email qua Resend (ADR-005). Không database. Nội dung nằm trong file Markdown/JSON trong repo (ADR-001). Tương tác nhỏ (đổi theme, form liên hệ) chạy bằng React island phía client.
+
+```mermaid
+flowchart LR
+  Dev[Chủ sở hữu sửa content/*.md, *.json] -->|git push| GH[GitHub repo]
+  GH -->|Workers Builds: npm run build| CF[Cloudflare Workers - Static Assets]
+  User[Khách: mobile/desktop] -->|HTTPS dungtienne.id.vn| CF
+  User -->|POST /api/contact + Turnstile token| CF
+  CF -->|verify| TS[Cloudflare Turnstile]
+  CF -->|Resend API| RS[Resend] -->|email| Mail[Hộp thư chủ sở hữu]
+  User -->|bấm xem video| TT[TikTok player iframe]
+```
+
+## 2. Tech stack
+| Thành phần | Lựa chọn | Phiên bản (2026-12-11) | ADR |
+|---|---|---|---|
+| Framework | Astro (output `static`; chỉ `/api/contact` dùng `prerender = false`) | 7.5.1 | ADR-002 |
+| Adapter | `@astrojs/cloudflare` (`imageService: 'compile'`, tắt Images binding, `session: false` → không tạo KV) | 14.4.11, **ghim 14.x** (15.x đổi sang `cf` CLI + `cloudflare.config.ts`, cần ADR nếu nâng) | ADR-005 |
+| UI tương tác | React qua `@astrojs/react` (chỉ cho island) | React 19.3.1, @astrojs/react 7.1.10 | ADR-002 |
+| 3D | Three.js thuần, module TS trong `src/scripts/three/`, lazy-load trên trang chủ | three 0.187.x | ADR-006 |
+| Ngôn ngữ | TypeScript, `strict` (preset `astro/tsconfigs/strict`) | **6.0.3, ghim `~6.0`** (`@astrojs/check` 0.9 chỉ hỗ trợ TS 5/6, chưa hỗ trợ TS 7) | |
+| Styling | Tailwind CSS qua `@tailwindcss/vite` | 4.3.5 | ADR-002 |
+| Nội dung | Astro Content Collections (Markdown + JSON, schema Zod) | đi kèm Astro | ADR-001 |
+| i18n | Astro i18n routing tích hợp: `vi` (mặc định, không prefix) + `en` (`/en/...`) | đi kèm Astro | ADR-004 |
+| SEO | `@astrojs/sitemap`, thẻ `hreflang`, canonical, Open Graph | 3.7.8 | |
+| Ảnh | `astro:assets` (`<Image />`, tối ưu lúc build) | đi kèm Astro | |
+| Font | Tự host qua Fontsource, có subset `vietnamese` | chọn font ở giai đoạn 4 | |
+| Form liên hệ | Endpoint Astro `/api/contact` trên Worker → Resend (SDK `resend`); chống spam bằng Cloudflare Turnstile + honeypot | resend 6.x (6.43.2) | ADR-005 |
+| Hosting | Cloudflare Workers – Static Assets, deploy tự động qua Workers Builds (Git) | wrangler 4.173.1 | ADR-003 |
+| Chất lượng | ESLint 10 (flat, `typescript-eslint` 8, `eslint-plugin-astro` 3, `eslint-plugin-jsx-a11y` 6 qua `overrides` vì plugin chưa khai báo hỗ trợ ESLint 10), Prettier 3 (+ plugin astro, tailwind), Vitest 5 | | |
+| Analytics | Cloudflare Web Analytics (không cookie) | | ADR-003 |
+| Node | Node.js 24 LTS (máy dev đang có 24.16) | | |
+| Package manager | npm | | |
+
+> Ghi chú: lúc chọn ở giai đoạn 2 người dùng chọn "Astro 5", nhưng bản ổn định hiện tại là Astro 7, nên dùng Astro 7 (cùng hướng, chỉ là bản mới hơn).
+
+## 3. Cấu trúc thư mục (dự kiến)
+```
+portfolio/
+├── public/
+│   ├── cv/                     # CV PDF (vi/en)
+│   ├── favicon.svg
+│   └── robots.txt
+├── src/
+│   ├── content.config.ts       # Định nghĩa collections + schema Zod
+│   ├── content/
+│   │   ├── projects/           # Mỗi dự án 1 thư mục: vi.md, en.md, ảnh
+│   │   └── posts/              # (sau MVP - F07) blog Markdown
+│   ├── data/                   # JSON song ngữ: profile, experience, skills, services, videos, socials
+│   ├── i18n/
+│   │   ├── ui.ts               # Chuỗi giao diện vi/en
+│   │   └── utils.ts            # getLangFromUrl, useTranslations, localizePath
+│   ├── components/             # Component .astro (tĩnh)
+│   │   └── islands/            # Component React (.tsx) có tương tác: ThemeToggle, ContactForm, TikTokEmbed
+│   ├── layouts/
+│   │   └── BaseLayout.astro    # <head> SEO, hreflang, theme script, header/footer
+│   ├── pages/
+│   │   ├── api/contact.ts              # Endpoint on-demand (prerender = false): validate, verify Turnstile, gửi Resend
+│   │   ├── index.astro                 # Trang chủ vi
+│   │   ├── projects/[slug].astro       # Chi tiết sản phẩm vi
+│   │   └── en/
+│   │       ├── index.astro             # Trang chủ en
+│   │       └── projects/[slug].astro   # Chi tiết sản phẩm en
+│   ├── scripts/three/          # room.ts (hero), sortingCity.ts (TikTok) – ADR-006
+│   └── styles/global.css       # Tailwind + design tokens (@theme)
+├── astro.config.mjs
+├── wrangler.jsonc              # Chỉ name + compatibility_date; adapter tự sinh main/assets lúc build (dist/client/wrangler.json)
+└── package.json
+```
+Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ truyền `lang`.
+
+## 4. Trang & điều hướng
+| Route | Nội dung | Chức năng |
+|---|---|---|
+| `/` , `/en/` | Trang chủ one-page: Hero, Giới thiệu/Kỹ năng, Kinh nghiệm, Sản phẩm nổi bật, Dịch vụ, TikTok, Liên hệ | F01, F02, F03, F04, F05, F06, F11 |
+| `/projects/<slug>`, `/en/projects/<slug>` | Chi tiết một sản phẩm: mô tả, ảnh, công nghệ, nút dùng thử / tải về / GitHub | F03 |
+| `/blog/...` | (sau MVP) | F07 |
+| `404` | Trang lỗi song ngữ | |
+
+Đổi ngôn ngữ: nút VI/EN chuyển sang URL tương ứng của cùng trang. Dark/light (F10): mặc định theo hệ điều hành, lưu lựa chọn vào `localStorage`, script inline trong `<head>` để không nháy màu.
+
+## 5. Mô hình nội dung
+- **projects** (collection Markdown, mỗi ngôn ngữ 1 file): `title`, `summary`, `cover` (ảnh), `tech: string[]`, `links: { type: 'demo' | 'download' | 'github', url, label? }[]`, `paid: boolean` (mặc định false), `featured: boolean`, `order: number`, `disclaimer?: string`. Phần thân Markdown là nội dung chi tiết.
+- **data/*.json**: trường văn bản dạng `{ "vi": "...", "en": "..." }`.
+  - `profile.json`: tên đầy đủ, chức danh, giới thiệu, ảnh, link CV vi/en.
+  - `experience.json`: công ty, vị trí, thời gian, mô tả chung chung (không NDA), công nghệ.
+  - `skills.json`: nhóm (backend/frontend/database/devops-tools) → danh sách kỹ năng. **Không có mức độ %, không làm nổi bật .NET** (quy tắc trong requirements).
+  - `services.json`: tên, mô tả, icon.
+  - `videos.json`: tiêu đề, chủ đề, id video TikTok, ảnh cover (lưu trong repo).
+  - `socials.json`: TikTok, GitHub, LinkedIn, Facebook, Zalo, email.
+- Schema Zod bắt lỗi nội dung thiếu/sai ngay lúc build.
+
+## 6. Luồng chính
+- **Cập nhật nội dung:** sửa file → `git push` → Cloudflare build & deploy (~1 phút). Mỗi branch khác `main` có URL preview.
+- **Liên hệ (F05):** React island `ContactForm` (validate phía client, widget Turnstile, trường honeypot) → `POST /api/contact` (JSON) → Worker validate lại phía server, verify token Turnstile, gửi email qua Resend tới `CONTACT_TO_EMAIL` với `reply-to` là email khách → trả JSON `{ ok }`. Client báo trạng thái thành công/thất bại. Gửi từ địa chỉ thuộc tên miền đã verify trên Resend (vd. `no-reply@dungtienne.id.vn`).
+- **Video TikTok (F04):** hiển thị ảnh cover + nút play (facade); chỉ khi bấm mới nạp iframe player TikTok, để trang không tải script nặng của TikTok.
+
+## 6b. Build & deploy (thực tế, 2026-12-12)
+- `npm run build` → trang tĩnh trong `dist/client/` + `dist/client/wrangler.json` (config hợp nhất do adapter sinh) + `.wrangler/deploy/config.json` trỏ tới nó; `wrangler deploy` tự theo.
+- `compatibility_date` không được muộn hơn workerd đi kèm wrangler (hiện `2026-12-01`); để ngày tương lai build sẽ lỗi `ERR_FUTURE_COMPATIBILITY_DATE`.
+- Khi thêm `/api/contact` (phần 10) có thể cần `compatibility_flags: ["nodejs_compat"]` cho SDK Resend — kiểm tra lúc làm.
+- Vitest: `astro.config.mjs` bỏ adapter khi `process.env.VITEST` (adapter khởi động workerd làm Vitest lỗi).
+
+## 7. Biến môi trường
+| Biến | Dùng cho | Ghi chú |
+|---|---|---|
+| `PUBLIC_TURNSTILE_SITE_KEY` | Widget Turnstile phía client | Công khai |
+| `TURNSTILE_SECRET_KEY` | Verify Turnstile trên Worker | **Secret** (`wrangler secret put`), không commit |
+| `RESEND_API_KEY` | Gửi email | **Secret**, không commit |
+| `CONTACT_TO_EMAIL` | Hộp thư nhận liên hệ | Biến Worker |
+| `CONTACT_FROM_EMAIL` | Địa chỉ gửi (tên miền đã verify trên Resend) | Biến Worker |
+| `PUBLIC_SITE_URL` | `site` trong astro.config (canonical, sitemap) | Mặc định `https://dungtienne.id.vn`; đổi tên miền chỉ cần đổi biến này |
+
+## 8. Skills cho stack
+| Skill | Nguồn | Lệnh cài | Áp dụng | Ngày cài |
+|---|---|---|---|---|
+| `astro` | astrolicious/agent-skills | `npx skills add astrolicious/agent-skills --skill astro -y` | Frontend: page, component, content collections, adapter | 2026-12-11, cài vào dự án (`.agents/skills`, symlink `.claude/skills`) |
+| `tailwind-design-system` | wshobson/agents | `npx skills add wshobson/agents --skill tailwind-design-system -y` | Styling: design tokens `@theme`, dark mode | 2026-12-11, cài vào dự án |
+| `agent-browser` | vercel-labs/agent-browser | đã có sẵn global (`~/.claude/skills/agent-browser`) | Test trình duyệt: so mockup, smoke test form | có sẵn |
+
+Backend: không tìm riêng (chỉ có 1 endpoint nhỏ trong Astro). Tài liệu dự án luôn ưu tiên hơn hướng dẫn trong skill.
+
+## 9. Việc cần chuẩn bị bên ngoài (chủ sở hữu)
+- Tài khoản Cloudflare; trỏ DNS `dungtienne.id.vn` (khuyến nghị chuyển nameserver về Cloudflare).
+- Tài khoản Resend (free: 3.000 email/tháng, 100/ngày); verify tên miền bằng bản ghi DNS (SPF/DKIM).
+- Tạo Turnstile widget trên Cloudflare để lấy site key/secret.

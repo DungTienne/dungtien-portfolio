@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-B · Thành phố sắp xếp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700&family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+  :root { --bg: #E9E4D8; --ink: #1A1915; --accent: #E8462B; --muted: #6B6658; }
+  .dark { --bg: #121210; --ink: #EDE8DC; --muted: #9A9484; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; overflow: hidden; transition: background .4s; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .copy { position: fixed; left: 5vw; top: 9vh; z-index: 1; max-width: 560px; pointer-events: none; }
+  .copy small { font: 700 12px 'JetBrains Mono', monospace; letter-spacing: .1em; color: var(--accent); }
+  .copy h1 { font-weight: 800; font-size: clamp(40px, 6.4vw, 92px); line-height: .98; letter-spacing: -.035em; margin-top: 10px; }
+  .copy h1 em { font-family: 'Fraunces', serif; font-weight: 700; letter-spacing: -.01em; }
+  .copy p { margin-top: 14px; font-size: 17px; line-height: 1.55; color: var(--muted); max-width: 42ch; }
+  .panel { position: fixed; left: 5vw; bottom: 6vh; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .panel button { font: 700 13px 'JetBrains Mono', monospace; background: transparent; color: var(--ink); border: 1.5px solid var(--ink); padding: 10px 14px; cursor: pointer; }
+  .panel button.on, .panel button:hover { background: var(--ink); color: var(--bg); }
+  .stat { font: 400 12px 'JetBrains Mono', monospace; color: var(--muted); margin-left: 8px; min-width: 210px; }
+  .ui { position: fixed; top: 18px; right: 18px; z-index: 2; display: flex; gap: 8px; }
+  .ui button, .ui a { font: 700 12px 'JetBrains Mono', monospace; background: var(--ink); color: var(--bg); border: 0; padding: 9px 12px; cursor: pointer; text-decoration: none; }
+  @media (max-width: 700px) { .copy { top: 70px; } .copy p { display: none; } }
+</style>
+</head>
+<body>
+<div class="ui"><a href="index.html">← tất cả</a><button id="theme">sáng / tối</button></div>
+<div class="copy">
+  <small>// SOFTWARE ENGINEER · TIKTOK CREATOR · FREELANCER</small>
+  <h1>Mình biến <em>hỗn loạn</em> thành trật tự.</h1>
+  <p>Mỗi hàng nhà là một mảng số. Cả thành phố đang chạy thuật toán sắp xếp theo thời gian thực. Rê chuột lên mái nhà để tạo sóng, chọn thuật toán ở bên dưới.</p>
+</div>
+<div class="panel">
+  <button data-algo="bubble" class="on">bubble</button>
+  <button data-algo="insertion">insertion</button>
+  <button data-algo="selection">selection</button>
+  <button data-algo="quick">quick</button>
+  <button id="shuffle">xáo trộn ↻</button>
+  <span class="stat" id="stat"></span>
+</div>
+<canvas id="c"></canvas>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 700px)').matches;
+const R = mobile ? 12 : 18, C = mobile ? 12 : 18, GAP = 1.12;
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 200);
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  const a = innerWidth / innerHeight, v = mobile ? 15 : 13;
+  camera.left = -v * a; camera.right = v * a; camera.top = v; camera.bottom = -v; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8170, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+sun.position.set(-14, 26, 10); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 });
+scene.add(sun);
+
+const city = new THREE.Group(); scene.add(city);
+city.position.x = mobile ? 0 : 6;    // leave room for the headline on desktop
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .18 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; city.add(ground);
+
+const box = new THREE.BoxGeometry(.8, 1, .8); box.translate(0, .5, 0);
+const mesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ roughness: .85 }), R * C);
+mesh.castShadow = mesh.receiveShadow = true; city.add(mesh);
+
+// ---------- data + algorithms ----------
+const rows = [], gens = [], hCur = new Float32Array(R * C), hit = new Float32Array(R * C), mark = new Uint8Array(R * C);
+let algo = 'bubble', steps = 0;
+function* bubble(a, m) { for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length - i - 1; j++) { m([j, j + 1]); yield; if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]]; } }
+function* insertion(a, m) { for (let i = 1; i < a.length; i++) for (let j = i; j > 0; j--) { m([j - 1, j]); yield; if (a[j - 1] > a[j]) [a[j - 1], a[j]] = [a[j], a[j - 1]]; else break; } }
+function* selection(a, m) { for (let i = 0; i < a.length; i++) { let mi = i; for (let j = i + 1; j < a.length; j++) { m([mi, j]); yield; if (a[j] < a[mi]) mi = j; } [a[i], a[mi]] = [a[mi], a[i]]; } }
+function* quick(a, m, lo = 0, hi = a.length - 1) { if (lo >= hi) return; const p = a[hi]; let i = lo; for (let j = lo; j < hi; j++) { m([j, hi]); yield; if (a[j] < p) { [a[i], a[j]] = [a[j], a[i]]; i++; } } [a[i], a[hi]] = [a[hi], a[i]]; yield* quick(a, m, lo, i - 1); yield* quick(a, m, i + 1, hi); }
+const ALG = { bubble, insertion, selection, quick };
+function start() {
+  steps = 0;
+  for (let r = 0; r < R; r++) {
+    // each row: values 1..C shifted by row index → once sorted the city becomes a smooth slope
+    rows[r] = Array.from({ length: C }, (_, i) => 1 + i * .55 + r * .18).sort(() => Math.random() - .5);
+    gens[r] = ALG[algo](rows[r], (pair) => { pair.forEach((c) => (mark[r * C + c] = 8)); });
+  }
+}
+start();
+document.querySelectorAll('[data-algo]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('[data-algo]').forEach((x) => x.classList.remove('on')); b.classList.add('on'); algo = b.dataset.algo; start();
+});
+document.getElementById('shuffle').onclick = start;
+
+// ---------- colors ----------
+const col = {};
+function paint() {
+  const cs = getComputedStyle(document.documentElement);
+  const dark = document.documentElement.classList.contains('dark');
+  col.base = new THREE.Color(dark ? '#3A3830' : '#F4EFE3'); col.top = new THREE.Color(dark ? '#EDE8DC' : '#1A1915');
+  col.acc = new THREE.Color(cs.getPropertyValue('--accent').trim());
+  sun.intensity = dark ? 1.4 : 2.4;
+}
+paint();
+document.getElementById('theme').onclick = () => { document.documentElement.classList.toggle('dark'); paint(); };
+if (matchMedia('(prefers-color-scheme: dark)').matches) { document.documentElement.classList.add('dark'); paint(); }
+
+// ---------- hover ripple ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let hovered = -1;
+addEventListener('pointermove', (e) => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObject(mesh)[0]; hovered = h ? h.instanceId : -1; });
+
+// ---------- loop ----------
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color();
+let t = 0, done = false, idle = 0;
+function frame() {
+  t += .016;
+  const perFrame = reduce ? 0 : ((t * 60 | 0) % (algo === 'quick' ? 4 : 2) === 0 ? 1 : 0);
+  done = true;
+  for (let r = 0; r < R; r++) for (let s = 0; s < perFrame; s++) { const n = gens[r].next(); if (!n.done) { done = false; steps++; } }
+  if (reduce) rows.forEach((a) => a.sort((x, y) => x - y));
+  if (done && !reduce) { idle += .016; if (idle > 3) { idle = 0; start(); } } else idle = 0;
+  for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) {
+    const i = r * C + k;
+    if (hovered >= 0) { const hr = (hovered / C) | 0, hc = hovered % C, d = Math.hypot(hr - r, hc - k); hit[i] = Math.max(hit[i], Math.max(0, 3 - d) * .9); }
+    hit[i] *= .93;
+    const target = rows[r][k] + Math.sin(t * 6 - hit[i]) * hit[i] * .35 + hit[i];
+    hCur[i] += (target - hCur[i]) * .2;
+    v.set((k - C / 2) * GAP, 0, (r - R / 2) * GAP); sc.set(1, hCur[i], 1);
+    m4.compose(v, q, sc); mesh.setMatrixAt(i, m4);
+    c.copy(col.base).lerp(col.top, Math.min(rows[r][k] / 16, 1) * .25);
+    if (mark[i] > 0) { c.copy(col.acc); mark[i]--; }
+    mesh.setColorAt(i, c);
+  }
+  mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+  const ang = Math.PI / 4 + Math.sin(t * .15) * .35;
+  camera.position.set(Math.cos(ang) * 30, 24, Math.sin(ang) * 30); camera.lookAt(city.position.x * .6, 3, 0);
+  document.getElementById('stat').textContent = done ? `✓ đã sắp xếp · ${steps.toLocaleString('vi')} phép so sánh` : `${algo} sort · ${steps.toLocaleString('vi')} phép so sánh`;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-A · Hạt biến hình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=JetBrains+Mono:wght@400;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+  :root { --bg: #ECE8E0; --ink: #15140F; --accent: #FF4A1C; }
+  .dark { --bg: #0C0C0E; --ink: #EFEBE2; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Bricolage Grotesque', sans-serif; transition: background .4s; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  section { height: 100vh; position: relative; z-index: 1; pointer-events: none; display: flex; align-items: flex-end; padding: 6vh 6vw; }
+  .cap { max-width: 520px; }
+  .cap small { font: 700 12px 'JetBrains Mono', monospace; letter-spacing: .1em; color: var(--accent); }
+  .cap h2 { font-weight: 800; font-size: clamp(32px, 5vw, 64px); line-height: 1; letter-spacing: -.02em; margin-top: 8px; }
+  .cap p { font-size: 17px; margin-top: 10px; opacity: .75; line-height: 1.5; }
+  .ui { position: fixed; top: 18px; right: 18px; z-index: 2; display: flex; gap: 8px; }
+  .ui button, .ui a { font: 700 12px 'JetBrains Mono', monospace; background: var(--ink); color: var(--bg); border: 0; padding: 9px 12px; cursor: pointer; text-decoration: none; }
+  .hint { position: fixed; left: 18px; top: 18px; z-index: 2; font: 400 12px 'JetBrains Mono', monospace; opacity: .6; }
+</style>
+</head>
+<body>
+<div class="hint">// rê chuột hoặc chạm để đẩy các hạt · cuộn để hạt biến hình</div>
+<div class="ui"><a href="index.html">← tất cả</a><button id="theme">sáng / tối</button></div>
+<canvas id="c"></canvas>
+<section><div class="cap"><small>00 · XIN CHÀO</small><h2>Mỗi hạt là một dòng code.</h2><p>8.000 hạt ghép thành lời chào. Rê chuột qua để làm chúng tản ra.</p></div></section>
+<section><div class="cap"><small>01 · KỸ NĂNG</small><h2>Cây nhị phân của những gì mình biết.</h2><p>Mỗi node là một nhóm kỹ năng: Backend, Frontend, Database, DevOps.</p></div></section>
+<section><div class="cap"><small>02 · SẢN PHẨM</small><h2>Ba cửa sổ, ba sản phẩm.</h2><p>Hạt dựng thành các khung ứng dụng. Bấm vào để mở trang chi tiết.</p></div></section>
+<section><div class="cap"><small>03 · TIKTOK</small><h2>Giải thuật trong 60 giây.</h2><p>Hạt dựng thành chiếc điện thoại đang phát video.</p></div></section>
+<section><div class="cap"><small>04 · LIÊN HỆ</small><h2>Gửi mình một lá thư.</h2><p>Hạt gấp thành phong bì, form liên hệ nằm ngay bên dưới.</p></div></section>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 700px)').matches;
+const N = mobile ? 4000 : 8000;
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 0, 14);
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- shape generators (each returns Float32Array N*3) ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+function fill(pts) {            // resample arbitrary point list to N points
+  const out = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const p = pts[(Math.random() * pts.length) | 0];
+    out[i * 3] = p[0] + rand(-.03, .03); out[i * 3 + 1] = p[1] + rand(-.03, .03); out[i * 3 + 2] = p[2] + rand(-.15, .15);
+  }
+  return out;
+}
+function textShape(lines, w) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+  const g = cv.getContext('2d'); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '800 150px "Bricolage Grotesque"';
+  lines.forEach((l, i) => g.fillText(l, 512, 256 + (i - (lines.length - 1) / 2) * 165));
+  const d = g.getImageData(0, 0, 1024, 512).data, pts = [];
+  for (let y = 0; y < 512; y += 3) for (let x = 0; x < 1024; x += 3)
+    if (d[(y * 1024 + x) * 4 + 3] > 128) pts.push([(x / 1024 - .5) * w, -(y / 512 - .5) * w / 2, 0]);
+  return fill(pts);
+}
+function lineTo(pts, a, b, n) { for (let i = 0; i <= n; i++) { const t = i / n; pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); } }
+function sphere(pts, c, r, n) { for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u); pts.push([c[0] + r * s * Math.cos(th), c[1] + r * u, c[2] + r * s * Math.sin(th)]); } }
+function treeShape() {
+  const pts = [], nodes = [];
+  const build = (x, y, dx, depth) => {
+    nodes.push([x, y, 0]);
+    if (depth === 0) return;
+    [[x - dx, y - 1.6], [x + dx, y - 1.6]].forEach(([cx, cy]) => { lineTo(pts, [x, y, 0], [cx, cy, 0], 40); build(cx, cy, dx / 2, depth - 1); });
+  };
+  build(0, 3.2, 3.2, 3);
+  nodes.forEach((n, i) => sphere(pts, n, i === 0 ? .55 : .35, 260));
+  return fill(pts);
+}
+function rect(pts, x, y, w, h, n) { lineTo(pts, [x, y, 0], [x + w, y, 0], n); lineTo(pts, [x + w, y, 0], [x + w, y - h, 0], n); lineTo(pts, [x + w, y - h, 0], [x, y - h, 0], n); lineTo(pts, [x, y - h, 0], [x, y, 0], n); }
+function windowsShape() {
+  const pts = [];
+  [[-6, 2.4, -1.2], [-1.6, 1.4, 0], [2.8, 2.8, 1.2]].forEach(([x, y, z]) => {
+    const p0 = pts.length;
+    rect(pts, x, y, 3.6, 2.6, 80); lineTo(pts, [x, y - .45, 0], [x + 3.6, y - .45, 0], 80);
+    for (let k = 0; k < 3; k++) sphere(pts, [x + .3 + k * .28, y - .22, 0], .07, 30);
+    for (let r = 0; r < 4; r++) lineTo(pts, [x + .4, y - .9 - r * .38, 0], [x + .4 + rand(1.2, 2.8), y - .9 - r * .38, 0], 40);
+    for (let i = p0; i < pts.length; i++) pts[i][2] += z;
+  });
+  return fill(pts);
+}
+function phoneShape() {
+  const pts = [];
+  rect(pts, -1.7, 3.4, 3.4, 6.8, 160); rect(pts, -1.45, 3.0, 2.9, 5.8, 140);
+  lineTo(pts, [-.5, 1, 0], [-.5, -1, 0], 50); lineTo(pts, [-.5, 1, 0], [.8, 0, 0], 50); lineTo(pts, [-.5, -1, 0], [.8, 0, 0], 50);
+  for (let i = 0; i < 3; i++) sphere(pts, [1.05, -.6 - i * .75, 0], .14, 60);
+  return fill(pts);
+}
+function envelopeShape() {
+  const pts = [];
+  rect(pts, -3.6, 2.2, 7.2, 4.6, 200);
+  lineTo(pts, [-3.6, 2.2, 0], [0, -.4, 0], 160); lineTo(pts, [3.6, 2.2, 0], [0, -.4, 0], 160);
+  lineTo(pts, [-3.6, -2.4, 0], [-1, .2, 0], 80); lineTo(pts, [3.6, -2.4, 0], [1, .2, 0], 80);
+  return fill(pts);
+}
+
+await document.fonts.ready;
+const shapes = [textShape(['xin chào,', 'mình code.'], mobile ? 9 : 13), treeShape(), windowsShape(), phoneShape(), envelopeShape()];
+
+// ---------- points ----------
+const geo = new THREE.BufferGeometry();
+const pos = new Float32Array(shapes[0]);
+const vel = new Float32Array(N * 3);
+const col = new Float32Array(N * 3);
+const isAccent = new Uint8Array(N).map(() => (Math.random() < .07 ? 1 : 0));
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fillStyle = '#fff'; g.fill(); return new THREE.CanvasTexture(c); })();
+const mat = new THREE.PointsMaterial({ size: mobile ? .07 : .06, vertexColors: true, map: dot, transparent: true, alphaTest: .5 });
+const points = new THREE.Points(geo, mat);
+scene.add(points);
+
+function paint() {
+  const cs = getComputedStyle(document.documentElement);
+  const ink = new THREE.Color(cs.getPropertyValue('--ink').trim()), acc = new THREE.Color(cs.getPropertyValue('--accent').trim());
+  for (let i = 0; i < N; i++) { const c = isAccent[i] ? acc : ink; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+  geo.attributes.color.needsUpdate = true;
+}
+paint();
+document.getElementById('theme').onclick = () => { document.documentElement.classList.toggle('dark'); paint(); };
+if (matchMedia('(prefers-color-scheme: dark)').matches) { document.documentElement.classList.add('dark'); paint(); }
+
+// ---------- pointer ----------
+const mouse = new THREE.Vector3(999, 999, 0); const ray = new THREE.Raycaster(); const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); const ndc = new THREE.Vector2();
+addEventListener('pointermove', (e) => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); ray.ray.intersectPlane(plane, mouse); });
+addEventListener('pointerleave', () => mouse.set(999, 999, 0));
+
+// ---------- loop ----------
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let t = 0;
+function frame() {
+  t += .016;
+  const s = scrollY / innerHeight;                       // 0..4
+  const i0 = Math.min(Math.floor(s), shapes.length - 1), i1 = Math.min(i0 + 1, shapes.length - 1);
+  const k = ease(Math.min(Math.max((s - i0 - .25) / .5, 0), 1));   // morph in the middle half of each scroll step
+  const A = shapes[i0], B = shapes[i1];
+  for (let i = 0; i < N; i++) {
+    const j = i * 3;
+    // stagger: each particle morphs slightly offset so the change "flows"
+    const kk = Math.min(Math.max(k * 1.4 - (i / N) * .4, 0), 1);
+    let tx = A[j] + (B[j] - A[j]) * kk, ty = A[j + 1] + (B[j + 1] - A[j + 1]) * kk, tz = A[j + 2] + (B[j + 2] - A[j + 2]) * kk;
+    if (reduce) { pos[j] = tx; pos[j + 1] = ty; pos[j + 2] = tz; continue; }
+    tz += Math.sin(t * 1.3 + i) * .04 + Math.sin(kk * Math.PI) * Math.sin(i) * 2.5;   // swirl out during morph
+    const dx = pos[j] - mouse.x, dy = pos[j + 1] - mouse.y, d2 = dx * dx + dy * dy;
+    if (d2 < 2.2) { const f = (2.2 - d2) * .045; vel[j] += dx * f; vel[j + 1] += dy * f; vel[j + 2] += f * 2; }
+    vel[j] += (tx - pos[j]) * .06; vel[j + 1] += (ty - pos[j + 1]) * .06; vel[j + 2] += (tz - pos[j + 2]) * .06;
+    vel[j] *= .82; vel[j + 1] *= .82; vel[j + 2] *= .82;
+    pos[j] += vel[j]; pos[j + 1] += vel[j + 1]; pos[j + 2] += vel[j + 2];
+  }
+  geo.attributes.position.needsUpdate = true;
+  points.rotation.y = Math.sin(t * .3) * .18 + (mouse.x < 900 ? mouse.x * .01 : 0);
+  points.rotation.x = Math.sin(t * .2) * .06;
+  renderer.render(scene, camera);
+  if (!reduce) requestAnimationFrame(frame);
+}
+if (reduce) { addEventListener('scroll', frame); }
+frame();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+mockups/
+docs/
+.claude/
+.agents/
+dist/
+.astro/
+.wrangler/
+node_modules/
+package-lock.json
+skills-lock.json
+CLAUDE.md

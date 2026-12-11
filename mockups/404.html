@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3 · 404 – Không tìm thấy trang</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+</script>
+<style>
+  body { min-height: 100svh; display: flex; flex-direction: column; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6); }
+  .logo { font: 800 18px/1 var(--font-display); text-decoration: none; letter-spacing: -.02em; } .logo span { color: var(--color-accent-text); }
+  .chip { font: 700 var(--text-xs)/1 var(--font-mono); padding: 9px 10px; border: var(--border); background: var(--color-bg); color: var(--color-ink); cursor: pointer; }
+  main { flex: 1; display: grid; align-content: center; gap: var(--space-8); padding: var(--space-12) var(--space-6); max-width: 1100px; margin: 0 auto; width: 100%; }
+  .big { font: 800 clamp(96px, 20vw, 240px)/.8 var(--font-display); letter-spacing: -.06em; }
+  .big .ret { font: 700 clamp(18px, 2.4vw, 28px)/1 var(--font-mono); letter-spacing: 0; color: var(--color-accent-text); vertical-align: top; margin-left: var(--space-4); }
+  h1 { font: 700 var(--text-xl)/1.3 var(--font-display); max-width: 34ch; }
+  .en { color: var(--color-muted); margin-top: var(--space-2); font-size: var(--text-base); }
+
+  /* mảng các trang đã sắp xếp, binary search chạy trên đó */
+  .arr { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; position: relative; padding-top: 34px; padding-bottom: 34px; }
+  .cell { border: var(--border); background: var(--color-surface); padding: 12px 8px; font: 400 12px/1.3 var(--font-mono); text-align: center; overflow-wrap: anywhere; transition: opacity var(--dur), background var(--dur), transform var(--dur) var(--ease-out); }
+  .cell small { display: block; color: var(--color-muted); font-size: 10px; margin-bottom: 4px; }
+  .cell.out { opacity: .28; }
+  .cell.mid { background: var(--color-accent); color: var(--color-on-accent); transform: translateY(-6px); }
+  .cell.mid small { color: inherit; }
+  .ptr { position: absolute; font: 700 12px/1 var(--font-mono); transition: left var(--dur) var(--ease-out); transform: translateX(-50%); white-space: nowrap; }
+  .ptr.lo, .ptr.hi { bottom: 0; } .ptr.m { top: 0; color: var(--color-accent-text); }
+  .ptr.lo::before, .ptr.hi::before { content: '▲'; display: block; text-align: center; font-size: 10px; margin-bottom: 2px; }
+  .log { font: 400 var(--text-sm)/1.7 var(--font-mono); color: var(--color-muted); min-height: 3.4em; }
+  .log b { color: var(--color-ink); }
+  .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  @media (max-width: 700px) { .arr { grid-template-columns: repeat(4, 1fr); padding-top: 8px; } .ptr { display: none; } }
+</style>
+</head>
+<body>
+<header class="hdr"><a class="logo" href="home.html">Họ Tên<span>.</span></a><button class="chip" id="theme">☾ tắt đèn</button></header>
+<main>
+  <p class="big" aria-hidden="true">404<span class="ret">return -1;</span></p>
+  <div>
+    <h1>Mình đã binary search khắp site mà không thấy trang này.</h1>
+    <p class="en">Page not found. I binary-searched the whole site and came back with −1.</p>
+  </div>
+  <div>
+    <div class="arr" id="arr" aria-hidden="true"></div>
+    <p class="log" id="log" role="status"></p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="home.html">← Về góc làm việc</a>
+    <a class="btn btn--ghost" href="home.html#san-pham">Xem sản phẩm</a>
+    <button class="btn btn--ghost" id="again">Tìm lại ↻</button>
+  </div>
+</main>
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const themeBtn = document.getElementById('theme'), isDark = () => document.documentElement.classList.contains('dark');
+  const sync = () => (themeBtn.textContent = isDark() ? '☀ bật đèn' : '☾ tắt đèn'); sync();
+  themeBtn.onclick = () => { document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', isDark() ? 'dark' : 'light'); sync(); };
+
+  // các route có thật của site, đã sắp xếp theo thứ tự chữ cái
+  const routes = ['/', '/en', '/projects/buc-tuong', '/projects/doc-redactor', '/projects/dubflow', '/#dich-vu', '/#lien-he', '/#tiktok'].sort();
+  const target = decodeURIComponent(location.pathname.split('/').pop() || '/trang-khong-ton-tai');
+  const arr = document.getElementById('arr'), log = document.getElementById('log');
+  arr.innerHTML = routes.map((r, i) => `<div class="cell"><small>[${i}]</small>${r}</div>`).join('') + '<span class="ptr lo">lo</span><span class="ptr hi">hi</span><span class="ptr m">mid</span>';
+  const cells = [...arr.querySelectorAll('.cell')], P = (c) => arr.querySelector('.ptr.' + c);
+  const place = (c, i) => { const el = cells[i]; if (!el) { P(c).style.opacity = 0; return; } P(c).style.opacity = 1; P(c).style.left = el.offsetLeft + el.offsetWidth / 2 + 'px'; };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  let token = 0;
+  async function search() {
+    const my = ++token; cells.forEach((c) => c.classList.remove('out', 'mid'));
+    const q = '/' + target.replace(/^\//, '');
+    let lo = 0, hi = routes.length - 1, steps = 0;
+    log.innerHTML = `binarySearch(routes, <b>"${q}"</b>)`;
+    while (lo <= hi) {
+      if (my !== token) return;
+      const mid = (lo + hi) >> 1; steps++;
+      place('lo', lo); place('hi', lo === hi ? -1 : hi); place('m', mid); P('lo').textContent = lo === hi ? 'lo = hi' : 'lo';
+      cells.forEach((c, i) => { c.classList.toggle('out', i < lo || i > hi); c.classList.toggle('mid', i === mid); });
+      const cmp = q < routes[mid] ? -1 : q > routes[mid] ? 1 : 0;
+      log.innerHTML = `bước ${steps}: so sánh <b>"${q}"</b> với routes[${mid}] = <b>"${routes[mid]}"</b> → ${cmp < 0 ? 'nhỏ hơn, tìm nửa trái' : 'lớn hơn, tìm nửa phải'}`;
+      await sleep(1100);
+      if (cmp === 0) return;
+      cmp < 0 ? (hi = mid - 1) : (lo = mid + 1);
+    }
+    place('m', -1); cells.forEach((c) => { c.classList.add('out'); c.classList.remove('mid'); });
+    log.innerHTML = `lo > hi sau ${steps} bước · O(log n) nhưng vẫn <b>return -1</b> · có lẽ đường dẫn bị gõ nhầm?`;
+  }
+  document.getElementById('again').onclick = search;
+  search();
+</script>
+</body>
+</html>

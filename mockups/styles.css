@@ -1,0 +1,95 @@
+/* =========================================================
+   Design tokens – Portfolio (định hướng "Góc làm việc" 3D-C + "Thành phố sắp xếp" 3D-B)
+   Nguồn sự thật cho src/styles/global.css (@theme) khi code.
+   Tương phản đã kiểm tra (WCAG): xem docs/ui-design.md mục 2.
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Shantell+Sans:wght@500;700&display=swap&subset=vietnamese');
+
+:root {
+  /* màu: light */
+  --color-bg: #EFE7D8;          /* giấy kem, nền trang */
+  --color-surface: #F8F3EA;     /* card, form */
+  --color-ink: #1D1B16;         /* chữ chính, viền */
+  --color-muted: #625B4C;       /* chữ phụ (5.48:1) */
+  --color-line: #1D1B1626;      /* đường kẻ mảnh */
+  --color-accent: #E2552F;      /* cam son: chỉ dùng cho khối/trang trí/chữ lớn ≥24px (3.07:1) */
+  --color-accent-text: #B23C17; /* cam son cho chữ nhỏ (4.81:1) */
+  --color-on-accent: #1D1B16;   /* chữ trên nền cam (4.57:1) */
+  --color-olive: #5E6838;       /* sản phẩm Bức Tường, cây */
+  --color-blue: #2F5D8A;        /* sản phẩm DocRedactor */
+  --color-mustard: #D9A93B;     /* đèn bàn, highlight */
+  --color-room-floor: #B4875A;  /* chỉ dùng trong cảnh 3D */
+  --color-room-wall: #EADFC9;
+
+  /* font */
+  --font-display: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-hand: 'Shantell Sans', 'Be Vietnam Pro', cursive;
+
+  /* cỡ chữ (fluid) */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 17px;
+  --text-lg: 20px;
+  --text-xl: clamp(24px, 2.4vw, 30px);
+  --text-2xl: clamp(32px, 4.4vw, 56px);
+  --text-3xl: clamp(42px, 7vw, 96px);
+  --leading-body: 1.6;          /* dấu tiếng Việt cần khoảng thở */
+  --leading-tight: 1.02;
+
+  /* khoảng cách – bội số 4 */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px; --space-32: 128px;
+
+  /* hình khối: góc vuông, viền mực, bóng đổ cứng ngắn (không blur, không glass) */
+  --radius: 0px;
+  --radius-sm: 2px;
+  --border: 1.5px solid var(--color-ink);
+  --shadow-hard: 4px 4px 0 var(--color-ink);
+
+  /* chuyển động */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.7, 0, .2, 1);
+  --dur-fast: 150ms; --dur: 350ms; --dur-slow: 700ms;
+
+  --container: 1160px;
+}
+
+.dark {
+  --color-bg: #151417;
+  --color-surface: #1F1D22;
+  --color-ink: #EEE7D9;
+  --color-muted: #A39B8B;
+  --color-line: #EEE7D926;
+  --color-accent: #F06A43;
+  --color-accent-text: #F58460;
+  --color-on-accent: #151417;
+  --color-olive: #A3B06B;
+  --color-blue: #7FA6CF;
+  --color-mustard: #E3B54A;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--color-bg); color: var(--color-ink); font: 400 var(--text-base)/var(--leading-body) var(--font-body); transition: background var(--dur) , color var(--dur); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2.5px solid var(--color-accent); outline-offset: 3px; }
+.container { max-width: var(--container); margin: 0 auto; padding: 0 var(--space-6); }
+.mono { font-family: var(--font-mono); }
+.eyebrow { font: 700 var(--text-xs)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent-text); }
+.h-section { font: 800 var(--text-2xl)/var(--leading-tight) var(--font-display); letter-spacing: -.03em; margin-top: var(--space-3); }
+.lead { color: var(--color-muted); font-size: var(--text-lg); max-width: 52ch; margin-top: var(--space-4); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; gap: var(--space-2); font: 700 var(--text-sm)/1 var(--font-mono); padding: 14px 18px; border: var(--border); background: var(--color-ink); color: var(--color-bg); text-decoration: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast); }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hard); background: var(--color-accent); color: var(--color-on-accent); }
+.btn:active { transform: none; box-shadow: none; }
+.btn--ghost { background: transparent; color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

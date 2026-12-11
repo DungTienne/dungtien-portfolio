@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-C · Góc làm việc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;700&family=Caveat:wght@600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+  :root { --bg: #E8DFCF; --ink: #1D1B16; --accent: #E2552F; --muted: #6E6656; }
+  .dark { --bg: #17161A; --ink: #EEE7D9; --muted: #A39B8B; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; transition: background .5s; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .title { position: fixed; left: 4vw; top: 6vh; z-index: 1; pointer-events: none; }
+  .title small { font: 700 12px 'JetBrains Mono', monospace; letter-spacing: .1em; color: var(--accent); }
+  .title h1 { font-weight: 800; font-size: clamp(30px, 4.4vw, 60px); line-height: 1; letter-spacing: -.03em; margin-top: 8px; max-width: 13ch; }
+  .title p { margin-top: 10px; color: var(--muted); font-size: 15px; max-width: 36ch; }
+  .tip { position: fixed; z-index: 3; pointer-events: none; font: 700 12px 'JetBrains Mono', monospace; background: var(--ink); color: var(--bg); padding: 6px 9px; opacity: 0; transform: translate(14px, 14px); transition: opacity .15s; }
+  .card { position: fixed; right: 4vw; top: 50%; z-index: 3; width: min(420px, 92vw); background: var(--bg); color: var(--ink); border: 2px solid var(--ink); padding: 24px; transform: translate(0, -50%) scale(.96); opacity: 0; pointer-events: none; transition: .35s cubic-bezier(.2,.8,.2,1); }
+  .card.show { opacity: 1; pointer-events: auto; transform: translate(0, -50%) scale(1); }
+  .card small { font: 700 12px 'JetBrains Mono', monospace; color: var(--accent); letter-spacing: .08em; }
+  .card h2 { font-size: 30px; line-height: 1.1; margin-top: 6px; letter-spacing: -.02em; }
+  .card p { margin-top: 10px; line-height: 1.55; }
+  .card .row { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .card .row a, .card button { font: 700 13px 'JetBrains Mono', monospace; padding: 10px 12px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg); text-decoration: none; cursor: pointer; }
+  .card button { background: transparent; color: var(--ink); }
+  .ui { position: fixed; top: 18px; right: 18px; z-index: 2; display: flex; gap: 8px; }
+  .ui button, .ui a { font: 700 12px 'JetBrains Mono', monospace; background: var(--ink); color: var(--bg); border: 0; padding: 9px 12px; cursor: pointer; text-decoration: none; }
+  .legend { position: fixed; left: 4vw; bottom: 5vh; z-index: 1; font: 400 12px 'JetBrains Mono', monospace; color: var(--muted); }
+  @media (max-width: 700px) { .card { right: 4vw; top: auto; bottom: 3vh; transform: translateY(10px); } .card.show { transform: none; } .title p { display: none; } }
+</style>
+</head>
+<body>
+<div class="ui"><a href="index.html">← tất cả</a><button id="theme">bật / tắt đèn</button></div>
+<div class="title">
+  <small>// GÓC LÀM VIỆC CỦA MÌNH</small>
+  <h1>Bấm vào bất cứ thứ gì.</h1>
+  <p>Màn hình là kinh nghiệm, điện thoại là kênh TikTok, ba hộp phần mềm trên kệ là sản phẩm, bảng trắng là dịch vụ, máy bay giấy để liên hệ.</p>
+</div>
+<div class="legend">kéo để xoay nhẹ · lăn chuột để zoom · nút "tắt đèn" = dark mode</div>
+<div class="tip" id="tip"></div>
+<div class="card" id="card"><small id="ck"></small><h2 id="ct"></h2><p id="cb"></p><div class="row"><a href="#" id="cl">xem chi tiết →</a><button id="back">← quay lại</button></div></div>
+<canvas id="c"></canvas>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+await document.fonts.ready;
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 700px)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 200);
+let baseZoom = mobile ? .62 : 1;
+function resize() { renderer.setSize(innerWidth, innerHeight, false); const a = innerWidth / innerHeight, v = 9; camera.left = -v * a; camera.right = v * a; camera.top = v; camera.bottom = -v; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const hemi = new THREE.HemisphereLight(0xfff4e0, 0x6b5a48, 1.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.2); sun.position.set(8, 16, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); scene.add(sun);
+const lamp = new THREE.PointLight(0xffb36b, 0, 9, 1.6); lamp.castShadow = true; scene.add(lamp);
+
+const M = (color, rough = .8) => new THREE.MeshStandardMaterial({ color, roughness: rough });
+const P = { wall: '#EADFC9', wall2: '#D9C9AC', floor: '#B4875A', desk: '#3B2F25', ink: '#1D1B16', acc: '#E2552F', olive: '#6F7A45', cream: '#F6F0E3', blue: '#2F5D8A', mustard: '#D9A93B' };
+function add(geo, mat, x, y, z, parent = scene) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.draw = () => { draw(g, w, h); t.needsUpdate = true; }; t.draw(); return t; }
+
+// ---------- room ----------
+const room = new THREE.Group(); scene.add(room);
+add(B(12, .5, 12), M(P.floor), 0, -.25, 0, room);
+add(B(12, 8, .4), M(P.wall), 0, 4, -6.2, room);
+add(B(.4, 8, 12), M(P.wall2), -6.2, 4, 0, room);
+add(B(5, .05, 3.5), M(P.olive, 1), 1.2, .03, 1.5, room);                 // rug
+
+// desk
+add(B(6, .3, 2.6), M(P.desk, .6), .8, 2.6, -3.9, room);
+[[-2, -5], [3.6, -5], [-2, -2.8], [3.6, -2.8]].forEach(([x, z]) => add(B(.2, 2.5, .2), M(P.ink), x, 1.25, z, room));
+// chair
+add(B(1.6, .25, 1.6), M(P.acc), .6, 1.6, -1.6, room); add(B(1.6, 1.8, .25), M(P.acc), .6, 2.6, -.85, room); add(B(.2, 1.5, .2), M(P.ink), .6, .75, -1.6, room);
+
+const clickables = [];
+function clickable(obj, info) { obj.userData = info; obj.traverse((o) => { if (o.isMesh) { o.userData.root = obj; } }); clickables.push(obj); obj.userData.baseY = obj.position.y; return obj; }
+
+// ---------- monitor = experience ----------
+const codeLines = ['public async Task<Result> Handle(', '  CreateOrder cmd, CancellationToken ct)', '{', '  var order = Order.Create(cmd.Items);', '  await _repo.AddAsync(order, ct);', '  return Result.Ok(order.Id);', '}', '', 'const seen = new Map();', 'for (const [i, x] of nums.entries()) {', '  if (seen.has(t - x)) return [seen.get(t - x), i];', '  seen.set(x, i);', '}', 'SELECT u.name, COUNT(o.id) AS orders', 'FROM users u LEFT JOIN orders o', '  ON o.user_id = u.id GROUP BY u.name;'];
+let typed = 0;
+const screenTex = tex(512, 320, (g, w, h) => {
+  g.fillStyle = '#141311'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#2a2824'; g.fillRect(0, 0, w, 22); ['#E2552F', '#D9A93B', '#6F7A45'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(14 + i * 16, 11, 5, 0, 7); g.fill(); });
+  g.font = '15px "JetBrains Mono"'; let left = typed, y = 44;
+  const start = Math.max(0, codeLines.length - 15);
+  for (let i = 0; i < codeLines.length && left > 0; i++) { const s = codeLines[i].slice(0, left); left -= codeLines[i].length + 1; if (i >= start || true) { g.fillStyle = s.startsWith('SELECT') || s.startsWith('FROM') ? '#D9A93B' : (s.includes('const') || s.includes('public') ? '#E2552F' : '#EDE6D6'); g.fillText(s, 14, y); y += 18; } if (y > h - 8) break; }
+  if (Math.floor(performance.now() / 500) % 2) { g.fillStyle = '#EDE6D6'; g.fillRect(14 + (codeLines.find(() => true) ? 0 : 0), y - 13, 9, 15); }
+});
+const monitor = new THREE.Group(); monitor.position.set(.2, 2.75, -4.6); room.add(monitor);
+add(B(3.4, 2.2, .15), M(P.ink, .4), 0, 1.6, 0, monitor);
+const scr = add(new THREE.PlaneGeometry(3.2, 2), new THREE.MeshBasicMaterial({ map: screenTex }), 0, 1.6, .08, monitor);
+add(B(.3, .8, .3), M(P.ink), 0, .4, 0, monitor); add(B(1.2, .08, .7), M(P.ink), 0, .04, 0, monitor);
+clickable(monitor, { k: '01 · KINH NGHIỆM', t: 'Software Engineer tại một tập đoàn công nghệ', b: 'Xây hệ thống backend, API và database quy mô lớn. Màn hình đang gõ lại vài đoạn code mình hay viết: C#, TypeScript, SQL.', tip: 'kinh nghiệm' });
+
+// keyboard
+const kb = add(B(2.4, .1, .8), M(P.cream), .2, 2.8, -3.4, room);
+const keyGeo = B(.15, .08, .15); const keys = new THREE.InstancedMesh(keyGeo, M(P.ink, .5), 48); const km = new THREE.Matrix4();
+for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) { km.setPosition(-1.05 + c * .19, .08, -.28 + r * .19); keys.setMatrixAt(r * 12 + c, km); }
+keys.castShadow = true; kb.add(keys);
+
+// ---------- phone = tiktok ----------
+const feed = ['Two Sum trong 60 giây', 'SQL JOIN dễ hiểu nhất', 'BFS hay DFS?', 'Sliding Window', 'Big-O cho người mới', 'Binary Search 3 dòng'];
+let feedY = 0;
+const phoneTex = tex(240, 480, (g, w, h) => {
+  g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, w, h);
+  feed.forEach((s, i) => {
+    const y = i * h - feedY % (h * feed.length);
+    [y, y + h * feed.length].forEach((yy) => {
+      if (yy > h || yy < -h) return;
+      g.fillStyle = i % 2 ? '#1f2b3a' : '#2b1d18'; g.fillRect(0, yy, w, h);
+      g.fillStyle = '#fff'; g.font = '800 26px "Be Vietnam Pro"'; wrap(g, s, 18, yy + h * .45, w - 36, 30);
+      g.font = '400 14px "JetBrains Mono"'; g.fillStyle = '#ffffffaa'; g.fillText('@intern-moi-hoc-giai-thuat', 18, yy + h - 40);
+      g.fillStyle = '#E2552F'; g.beginPath(); g.arc(w - 30, yy + h * .55, 16, 0, 7); g.fill();
+    });
+  });
+  g.fillStyle = '#fff'; g.font = '700 13px "Be Vietnam Pro"'; g.fillText('1k+ follower', 18, 26);
+});
+function wrap(g, text, x, y, mw, lh) { let line = ''; text.split(' ').forEach((w) => { if (g.measureText(line + w).width > mw) { g.fillText(line, x, y); line = ''; y += lh; } line += w + ' '; }); g.fillText(line, x, y); }
+const phone = new THREE.Group(); phone.position.set(2.9, 2.75, -4.3); phone.rotation.set(-.25, -.35, 0); room.add(phone);
+add(B(.85, 1.6, .08), M(P.ink, .3), 0, .85, 0, phone);
+add(new THREE.PlaneGeometry(.75, 1.5), new THREE.MeshBasicMaterial({ map: phoneTex }), 0, .85, .045, phone);
+add(B(.5, .1, .4), M(P.mustard), 0, .05, .05, phone);
+clickable(phone, { k: '03 · TIKTOK', t: 'Intern mới học giải thuật', b: 'Hơn 1.000 người theo dõi. Mỗi video giải thích một thuật toán hoặc một câu SQL trong khoảng 60 giây.', tip: 'kênh tiktok' });
+
+// ---------- shelf + software boxes = products ----------
+add(B(.6, .12, 5), M(P.desk), -5.7, 5.2, -1.5, room);
+const products = [
+  { name: 'DocRedactor', sub: 'Xóa dữ liệu nhạy cảm', c: P.blue, t: 'Phần mềm xóa dữ liệu nhạy cảm', b: 'Tìm và che thông tin nhạy cảm trong file Word, Excel, PDF. Có bản cài đặt để tải về.' },
+  { name: 'DubFlow', sub: 'Dịch + lồng tiếng Douyin', c: P.acc, t: 'Dịch và lồng tiếng video Douyin', b: 'Dán link Douyin vào, phần mềm dịch phụ đề rồi lồng tiếng Việt tự động. Có bản cài đặt để tải về.' },
+  { name: 'Bức Tường', sub: 'Landing page kể chuyện', c: P.olive, t: 'Landing page Bức Tường', b: 'Landing page kể chuyện về ban nhạc Bức Tường. Đây là dự án cá nhân, không liên kết chính thức với ban nhạc.' },
+];
+products.forEach((p, i) => {
+  const front = tex(256, 340, (g, w, h) => {
+    g.fillStyle = p.c; g.fillRect(0, 0, w, h); g.fillStyle = '#F6F0E3'; g.fillRect(16, 16, w - 32, 8);
+    g.font = '800 40px "Be Vietnam Pro"'; wrap(g, p.name, 18, 120, w - 30, 44);
+    g.font = '600 18px "Be Vietnam Pro"'; wrap(g, p.sub, 18, 220, w - 30, 22);
+    g.font = '700 14px "JetBrains Mono"'; g.fillText('v1.0 · Windows', 18, h - 24);
+  });
+  const mats = [M(p.c), M(p.c), M(p.c), M(p.c), new THREE.MeshStandardMaterial({ map: front, roughness: .7 }), M(p.c)];
+  const g = new THREE.Group(); g.position.set(-5.55, 5.27 + .85, -3.2 + i * 1.5); g.rotation.y = Math.PI / 2 + (i - 1) * .06;
+  add(B(1.2, 1.7, .45), mats, 0, 0, 0, g); room.add(g);
+  clickable(g, { k: '02 · SẢN PHẨM', t: p.t, b: p.b, tip: p.name, box: true });
+});
+
+// ---------- whiteboard = services ----------
+const board = tex(512, 320, (g, w, h) => {
+  g.fillStyle = '#FBF8F1'; g.fillRect(0, 0, w, h);
+  g.font = '600 38px Caveat'; g.fillStyle = '#1D1B16'; g.fillText('Mình nhận làm:', 24, 52);
+  g.font = '600 30px Caveat'; ['→ Web & App', '→ Tool tự động hoá', '→ Backend / API', '→ Database & SQL'].forEach((s, i) => { g.fillStyle = i % 2 ? '#2F5D8A' : '#1D1B16'; g.fillText(s, 34, 104 + i * 44); });
+  g.strokeStyle = '#E2552F'; g.lineWidth = 3; const n = [[400, 80], [350, 160], [450, 160], [320, 240], [380, 240]];
+  [[0, 1], [0, 2], [1, 3], [1, 4]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...n[a]); g.lineTo(...n[b]); g.stroke(); });
+  n.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 14, 0, 7); g.fillStyle = '#FBF8F1'; g.fill(); g.stroke(); });
+});
+const wb = new THREE.Group(); wb.position.set(-2.6, 5.4, -5.95); room.add(wb);
+add(B(3.6, 2.4, .1), M(P.ink), 0, 0, 0, wb); add(new THREE.PlaneGeometry(3.4, 2.2), new THREE.MeshStandardMaterial({ map: board, roughness: .9 }), 0, 0, .06, wb);
+clickable(wb, { k: '04 · DỊCH VỤ', t: 'Bạn cần làm gì?', b: 'Web và app, tool tự động hoá, backend và API, database và tối ưu SQL. Kể mình nghe bài toán của bạn, mình sẽ báo giá cụ thể.', tip: 'dịch vụ' });
+
+// ---------- paper plane = contact ----------
+const planeGeo = new THREE.BufferGeometry(); planeGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .7, -.5, 0, -.4, 0, .08, -.25, 0, 0, .7, 0, .08, -.25, .5, 0, -.4, 0, 0, .7, 0, -.15, -.3, 0, .08, -.25], 3)); planeGeo.computeVertexNormals();
+const pp = new THREE.Group(); pp.position.set(-1.4, 3.05, -3.5); room.add(pp);
+add(planeGeo, new THREE.MeshStandardMaterial({ color: P.cream, side: THREE.DoubleSide }), 0, 0, 0, pp);
+clickable(pp, { k: '05 · LIÊN HỆ', t: 'Gửi mình một chiếc máy bay giấy', b: 'Điền form gồm tên, email, nhu cầu và lời nhắn. Mình phản hồi trong vòng 24 giờ.', tip: 'liên hệ' });
+
+// lamp, plant, mug
+const lampG = new THREE.Group(); lampG.position.set(3.3, 2.75, -5); room.add(lampG);
+add(B(.6, .1, .6), M(P.ink), 0, .05, 0, lampG); add(B(.08, 1.6, .08), M(P.ink), 0, .85, 0, lampG);
+const shade = add(new THREE.ConeGeometry(.45, .55, 24, 1, true), new THREE.MeshStandardMaterial({ color: P.mustard, side: THREE.DoubleSide }), -.2, 1.65, .2, lampG); shade.rotation.z = .5;
+lamp.position.set(3.0, 4.2, -4.7);
+const pot = add(new THREE.CylinderGeometry(.45, .35, .7, 20), M(P.acc), -5, .35, 3.8, room);
+for (let i = 0; i < 7; i++) { const leaf = add(new THREE.ConeGeometry(.18, 1.6, 6), M(P.olive), -5 + Math.cos(i) * .2, 1.4, 3.8 + Math.sin(i) * .2, room); leaf.rotation.set(Math.sin(i * 2) * .5, 0, Math.cos(i * 3) * .5); }
+add(new THREE.CylinderGeometry(.18, .16, .35, 16), M(P.cream), -.9, 2.93, -4.6, room);
+
+// ---------- interaction ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = document.getElementById('tip');
+let hover = null, focus = null;
+const HOME = mobile ? new THREE.Vector3(0, 2.5, -1) : new THREE.Vector3(-2.2, 2.5, 1.2);
+const camTarget = HOME.clone(), look = camTarget.clone(); let zoomTarget = baseZoom;
+function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(clickables, true)[0]; return h ? h.object.userData.root : null; }
+let drag = null, yaw = 0, yawT = 0;
+addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y0: yawT, moved: false }; });
+addEventListener('pointermove', (e) => {
+  if (drag) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; yawT = Math.max(-.5, Math.min(.5, drag.y0 + dx * .003)); }
+  hover = pick(e); document.body.style.cursor = hover ? 'pointer' : 'default';
+  tip.style.opacity = hover ? 1 : 0; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; if (hover) tip.textContent = '→ ' + hover.userData.tip;
+});
+addEventListener('pointerup', (e) => { const moved = drag && drag.moved; drag = null; if (moved || e.target.closest('.card,.ui')) return; const o = pick(e); o ? open(o) : close(); });
+addEventListener('wheel', (e) => { baseZoom = Math.max(.6, Math.min(1.8, baseZoom - e.deltaY * .001)); if (!focus) zoomTarget = baseZoom; }, { passive: true });
+const card = document.getElementById('card');
+function open(o) {
+  focus = o; const p = new THREE.Vector3(); o.getWorldPosition(p);
+  camTarget.copy(p); zoomTarget = mobile ? 1.5 : 2.3;
+  ['k', 't', 'b'].forEach((x) => (document.getElementById('c' + x).textContent = o.userData[x]));
+  card.classList.add('show');
+}
+function close() { focus = null; camTarget.copy(HOME); zoomTarget = baseZoom; card.classList.remove('show'); }
+document.getElementById('back').onclick = close;
+
+// ---------- theme: lights on/off ----------
+function applyTheme() {
+  const dark = document.documentElement.classList.contains('dark');
+  hemi.intensity = dark ? .25 : 1.5; sun.intensity = dark ? .15 : 2.2; lamp.intensity = dark ? 22 : 0; shade.material.emissive = new THREE.Color(dark ? '#7a4a10' : '#000');
+}
+document.getElementById('theme').onclick = () => { document.documentElement.classList.toggle('dark'); applyTheme(); };
+if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+applyTheme();
+
+// ---------- loop ----------
+let t = 0, frameN = 0;
+function frame() {
+  t += .016; frameN++;
+  if (!reduce) { if (frameN % 3 === 0) { typed = (typed + 2) % (codeLines.join(' ').length + 60); screenTex.draw(); } feedY += .9; phoneTex.draw(); }
+  pp.position.y = 3.05 + (reduce ? 0 : Math.sin(t * 2) * .08); pp.rotation.y = reduce ? 0 : Math.sin(t) * .3;
+  clickables.forEach((o) => {
+    const on = o === hover || o === focus;
+    if (o.userData.box) { o.position.x += ((on ? -5.0 : -5.55) - o.position.x) * .15; }
+    else o.position.y += ((o.userData.baseY + (on ? .15 : 0)) - o.position.y) * .15;
+  });
+  yaw += (yawT - yaw) * .08;
+  look.lerp(camTarget, .08); camera.zoom += (zoomTarget - camera.zoom) * .08; camera.updateProjectionMatrix();
+  const ang = Math.PI / 4 + yaw + (reduce || focus ? 0 : Math.sin(t * .2) * .04);
+  camera.position.set(look.x + Math.cos(ang) * 30, look.y + 22, look.z + Math.sin(ang) * 30); camera.lookAt(look);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
