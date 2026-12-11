@@ -66,7 +66,7 @@ portfolio/
 │   │   └── en/
 │   │       ├── index.astro             # Trang chủ en
 │   │       └── projects/[slug].astro   # Chi tiết sản phẩm en
-│   ├── scripts/three/          # room.ts (hero), sortingCity.ts (TikTok) – ADR-006
+│   ├── scripts/three/          # room.ts (hero), maze.ts (TikTok: mê cung + BFS/DFS/A*) – ADR-006
 │   └── styles/global.css       # Tailwind + design tokens (@theme)
 ├── astro.config.mjs
 ├── wrangler.jsonc              # Chỉ name + compatibility_date; adapter tự sinh main/assets lúc build (dist/client/wrangler.json)

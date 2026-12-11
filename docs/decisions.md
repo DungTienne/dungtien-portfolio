@@ -68,11 +68,11 @@ Mỗi quyết định quan trọng ghi thành một mục. Không xóa mục cũ
 ## ADR-006: Thêm Three.js cho cảnh 3D
 - **Ngày:** 2026-12-12
 - **Trạng thái:** Đã chấp nhận (người dùng chọn định hướng 3D-C + 3D-B ở giai đoạn 4)
-- **Bối cảnh:** Người dùng muốn giao diện 3D, càng sáng tạo càng tốt. Prototype đã duyệt: căn phòng isometric (hero) và thành phố chạy thuật toán sắp xếp (TikTok).
+- **Bối cảnh:** Người dùng muốn giao diện 3D, càng sáng tạo càng tốt. Prototype đã duyệt: căn phòng isometric (hero) và thành phố chạy thuật toán sắp xếp (TikTok; sau đổi thành mê cung + A*, 2026-12-12).
 - **Các phương án:**
   1. Three.js thuần (vanilla, module TS): nhẹ nhất, không kéo React vào hero / code imperative.
   2. React Three Fiber + drei: DX khai báo / thêm React runtime + nhiều KB cho hero.
   3. Spline (scene thiết kế sẵn): dựng nhanh bằng GUI / runtime nặng, khó điều khiển bằng code (thuật toán sort).
-- **Quyết định:** Three.js 0.187.x thuần, viết thành module TS trong `src/scripts/three/` (`room.ts`, `sortingCity.ts`), gắn bằng `<script>` của Astro (không qua React). Chỉ nạp trên trang chủ, sau khi trang hiển thị (dynamic import).
+- **Quyết định:** Three.js 0.187.x thuần, viết thành module TS trong `src/scripts/three/` (`room.ts`, `maze.ts`), gắn bằng `<script>` của Astro (không qua React). Chỉ nạp trên trang chủ, sau khi trang hiển thị (dynamic import).
 - **Lý do:** Cảnh dựng hoàn toàn bằng code (đã chứng minh ở prototype), cần điều khiển từng instance; nhẹ hơn R3F.
 - **Hệ quả:** Trang chủ thêm ~150 KB gzip JS (lazy). Bắt buộc: render chỉ khi canvas trong màn hình, pixel ratio ≤ 1.5 trên mobile, `prefers-reduced-motion` → cảnh đứng yên, có nội dung 2D đầy đủ bên dưới. Không cần đổi các quyết định trước.

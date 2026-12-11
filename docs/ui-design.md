@@ -43,10 +43,10 @@
 - Ghi chú kỹ thuật: Three.js thêm ~150 KB gzip, chỉ tải trên trang chủ; cần ADR khi chốt; mobile/reduced-motion cần bản nhẹ hoặc ảnh tĩnh.
 
 ### Định hướng đã chọn (người dùng chọn 2026-12-11)
-**3D-C "Góc làm việc" làm hero trang chủ + 3D-B "Thành phố sắp xếp" làm nền section TikTok.**
+**3D-C "Góc làm việc" làm hero trang chủ + mê cung 3D chạy thuật toán tìm đường ở section TikTok** (ban đầu là 3D-B "Thành phố sắp xếp", đổi ngày 2026-12-12 theo yêu cầu người dùng).
 - Lý do: C kể trọn câu chuyện engineer + creator + builder trong một khung hình (mỗi đồ vật = một section); B gắn trực tiếp với kênh dạy thuật toán.
 - Nguyên tắc chống "chôn nội dung" (bài học Bruno Simon): dưới hero 3D luôn có bản cuộn 2D đầy đủ mọi section; có link "Bỏ qua phần 3D"; mobile dùng bản nhẹ; reduced-motion: cảnh đứng yên.
-- Mỗi section một kiểu chuyển động riêng (không fade-up đồng loạt): Giới thiệu là **debugger** chạy từng dòng `me.ts` theo cuộn (sticky), Kinh nghiệm là **git graph** tự vẽ từ commit cũ lên mới, hộp phần mềm xoay theo chuột, chữ được "viết" lên bảng trắng, thành phố chạy sort, máy bay giấy bay khi gửi form.
+- Mỗi section một kiểu chuyển động riêng (không fade-up đồng loạt): Giới thiệu là **debugger** chạy từng dòng `me.ts` theo cuộn (sticky), Kinh nghiệm là **git graph** tự vẽ từ commit cũ lên mới, hộp phần mềm xoay theo chuột, Dịch vụ là **pipeline CI/CD** chạy từng job theo cấu hình khách chọn, TikTok là **mê cung** sinh bằng DFS rồi tìm đường, máy bay giấy bay khi gửi form.
 
 ## 1. Danh sách màn hình (đã xác nhận 2026-12-11)
 | Màn hình | File mockup | Chức năng (Fxx) | Trạng thái mockup |
@@ -90,10 +90,10 @@ Nguồn: `mockups/styles.css` (CSS variables, light + `.dark`). Code thật (`sr
 | `Keycap` | Kỹ năng dạng phím bấm (trong Toolbox) | Giới thiệu |
 | `GitGraph` | Danh sách commit (button) + SVG 3 lane: main (mực), tiktok (cam), side-projects (xanh); đường vẽ từ dưới lên theo cuộn; bấm commit mở "diff" (+ học được, − đánh đổi) | Kinh nghiệm |
 | `SoftwareBox` | Hộp phần mềm 3D CSS (mặt trước màu sản phẩm + gáy), xoay theo chuột | Sản phẩm |
-| `Whiteboard` | Khung bảng, chữ viết tay, hiệu ứng "viết" | Dịch vụ |
+| `ServicePipeline` | Trái: form cấu hình (4 loại dịch vụ dạng radio card + quy mô Nhỏ/Vừa/Lớn kèm gợi ý). Phải: khung workflow tối `deliver-<loại>.yml`: 5 job (trao-doi → bao-gia → build → demo → ban-giao) chuyển trạng thái chờ/đang chạy/✓, log in từng dòng, cuối hiện thời gian dự kiến, sản phẩm bàn giao, việc đã từng làm + nút "Gửi brief này" điền sẵn form liên hệ. Tự chạy lần đầu khi cuộn tới. Không hiện giá | Dịch vụ |
 | `PhoneCard` | Facade video TikTok 9:16, bấm mới tải player | TikTok |
 | `Segmented` | Radio dạng nhóm nút (Nhu cầu) | Form liên hệ |
-| `RoomScene`, `SortingCity` | Island Three.js | Hero, TikTok |
+| `RoomScene`, `MazePathfinder` | Island Three.js. Mê cung: lưới 21×21 (mobile 15×15), DFS sinh mê cung + mở thêm vài tường, chọn BFS/DFS/A* (mặc định A*), ô đang xét/đã xét/đường đi tô màu, bi lăn theo đường, bấm ô trống để đặt đích (cờ), rảnh 4 giây tự chọn đích ngẫu nhiên, hiện số ô đã xét + độ dài đường | Hero, TikTok |
 | `BigSoftwareBox` | Hộp phần mềm CSS 3D 6 mặt, xoay chậm để lộ mặt sau (thông số) | M2 hero |
 | `ProductDemo` | Khối demo riêng từng sản phẩm (tùy chọn, component riêng theo slug). DocRedactor: tia quét che dữ liệu nhạy cảm | M2 |
 | `FeatureList` / `SpecTable` / `Changelog` | Danh sách đánh số; bảng thông số "mặt sau hộp"; phiên bản (bản mới nhất viền cam) | M2 |
@@ -114,3 +114,5 @@ Nguồn: `mockups/styles.css` (CSS variables, light + `.dark`). Code thật (`sr
 
 > 2026-12-12: người dùng thấy Giới thiệu (text + keycap) và Kinh nghiệm (linked list) chưa đặc sắc → đổi sang Debugger và Git graph.
 > M2: màu riêng sản phẩm qua biến `--c` (lấy từ content `color`). Content collection `projects` cần thêm trường: `color`, `version`, `size`, `os`, `price`, `features[]`, `specs[]`, `releases[]`, `screenshots[]`, `demo?` (tên component). Cập nhật schema khi code F03.
+
+> 2026-12-12 (sau khi chốt giai đoạn 4): người dùng yêu cầu làm lại Dịch vụ (quá đơn giản → pipeline cấu hình) và đổi thuật toán TikTok (sorting city → mê cung + A*). Mockup `home.html` đã cập nhật; thời gian dự kiến trong pipeline là số liệu tham khảo, người dùng cần xác nhận khi nhập nội dung (phần 12).
