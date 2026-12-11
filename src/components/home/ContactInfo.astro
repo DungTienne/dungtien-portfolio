@@ -1,8 +1,8 @@
 ---
-import Button from '../ui/Button.astro';
+import ContactForm from '../islands/ContactForm';
 import SectionHead from '../ui/SectionHead.astro';
 import { useTranslations, type Lang } from '../../i18n/utils';
-import { getProfile, getSocials, pickL10n } from '../../lib/content';
+import { getProfile, getServiceScales, getServices, getSocials, pickL10n } from '../../lib/content';
 import { isExternalUrl } from '../../lib/links';
 
 interface Props {
@@ -12,7 +12,12 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const [profile, allSocials] = await Promise.all([getProfile(), getSocials()]);
+const [profile, allSocials, rawServices, rawScales] = await Promise.all([
+  getProfile(),
+  getSocials(),
+  getServices(),
+  getServiceScales(),
+]);
 const { email } = profile;
 // The email has its own copy button, so it is not repeated in the list.
 const socials = allSocials.filter((social) => social.type !== 'email');
@@ -22,14 +27,22 @@ const hasCv = cvUrl !== '#';
 
 const rowClass =
   'group flex justify-between gap-4 border-b border-line py-3 font-body text-base leading-tight font-medium no-underline';
+// The form only needs names to turn a pipeline brief (service id + scale id) into a message.
+const briefServices = rawServices.map((service) => ({
+  id: service.id,
+  name: pickL10n(service.name, lang),
+}));
+const briefScales = rawScales.map((scale) => ({
+  id: scale.id,
+  label: pickL10n(scale.label, lang),
+}));
+// Public site key, baked in at build time; empty means the widget shows a "not available" note.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+
 const metaClass =
   'font-mono text-sm leading-tight font-normal text-muted group-hover:text-accent-text group-focus-visible:text-accent-text';
 ---
 
-{/*
-  Left column only. The right column is a placeholder with the same footprint as the form;
-  part 10 replaces it with the real ContactForm island.
-*/}
 <section id="lien-he" aria-labelledby="contact-title" class="border-t border-line py-32">
   <div class="mx-auto grid max-w-site grid-cols-[1fr_1.2fr] gap-16 px-6 max-[860px]:grid-cols-1">
     <div data-contact>
@@ -85,9 +98,19 @@ const metaClass =
       </ul>
     </div>
 
-    <div class="flex min-h-[440px] flex-col items-start justify-center gap-6 border-[1.5px] border-ink bg-surface p-8 shadow-hard max-[860px]:min-h-0 max-[860px]:p-6">
-      <p class="font-mono text-sm leading-normal text-muted">{t('contact.placeholder')}</p>
-      <Button href={`mailto:${email}`}>{t('contact.mailto')}</Button>
+    <div>
+      <ContactForm
+        client:visible
+        lang={lang}
+        siteKey={siteKey}
+        email={email}
+        services={briefServices}
+        scales={briefScales}
+      />
+      {/* Without JavaScript the form cannot send, so hide its button; the island shows a mailto instead. */}
+      <noscript>
+        <style is:inline set:html=".cf-send{display:none}"></style>
+      </noscript>
     </div>
   </div>
 </section>

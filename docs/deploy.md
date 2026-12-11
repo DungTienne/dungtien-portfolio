@@ -42,6 +42,7 @@
   | `CONTACT_TO_EMAIL` | Text | email bạn muốn nhận liên hệ |
   | `CONTACT_FROM_EMAIL` | Text | ví dụ `no-reply@dungtienne.id.vn` |
   | `PUBLIC_TURNSTILE_SITE_KEY` | Build variable | Site key Turnstile |
+- [ ] Có thể thử form ngay không cần tài khoản: `.dev.vars.example` / `.env.example` đã ghi sẵn khóa test chính thức của Turnstile (luôn pass); thiếu `RESEND_API_KEY` thì `/api/contact` trả `SEND_FAILED`. Khóa test chỉ dùng khi phát triển, không dùng ở production.
 - [ ] Để chạy thử trên máy: chép `.dev.vars.example` → `.dev.vars`, `.env.example` → `.env` và điền giá trị (hai file này đã nằm trong `.gitignore`).
 
 ## Khi cần đăng nhập wrangler trên máy

@@ -98,7 +98,7 @@ Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ tr
 ## 6b. Build & deploy (thực tế, 2026-12-12)
 - `npm run build` → trang tĩnh trong `dist/client/` + `dist/client/wrangler.json` (config hợp nhất do adapter sinh) + `.wrangler/deploy/config.json` trỏ tới nó; `wrangler deploy` tự theo.
 - `compatibility_date` không được muộn hơn workerd đi kèm wrangler (hiện `2026-12-01`); để ngày tương lai build sẽ lỗi `ERR_FUTURE_COMPATIBILITY_DATE`.
-- Khi thêm `/api/contact` (phần 10) có thể cần `compatibility_flags: ["nodejs_compat"]` cho SDK Resend — kiểm tra lúc làm.
+- `/api/contact` (phần 10): SDK Resend 6 chạy trên workerd **không cần** `nodejs_compat` (đã kiểm tra bằng `wrangler dev`), nên `wrangler.jsonc` không có cờ này. Env/secrets đọc bằng `import { env } from 'cloudflare:workers'` (adapter 14 đã gỡ `Astro.locals.runtime.env`). `PUBLIC_TURNSTILE_SITE_KEY` được nhúng lúc build, nên phải có trong build variables của Cloudflare.
 - Vitest: `astro.config.mjs` bỏ adapter khi `process.env.VITEST` (adapter khởi động workerd làm Vitest lỗi).
 
 ## 6c. Quy ước giao tiếp phía client
@@ -109,6 +109,7 @@ Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ tr
 - 404: `src/pages/404.astro` + `src/pages/en/404.astro`; integration `flatEnglish404` (astro.config.mjs) đổi `en/404/index.html` → `en/404.html`; `wrangler.jsonc` `assets.not_found_handling: "404-page"` (Workers phục vụ 404.html gần nhất theo thư mục).
 - SEO có cấu trúc: `BaseLayout` prop `jsonLd`, dựng bằng `src/lib/seo.ts`.
 - Brief dịch vụ → form: `ServicePipeline` ghi `sessionStorage.contactBrief = {service, scale}` và phát `window` event `contactprefill` (hằng ở `src/lib/pipeline.ts`); form liên hệ (phần 10) đọc/nghe để điền sẵn.
+- Form liên hệ (phần 10): handler `src/lib/contactHandler.ts` (`handleContact(request, env, deps)`, test được không cần workerd), route mỏng `src/pages/api/contact.ts` (`ALL`, trả 405 cho method khác POST). Schema dùng chung `src/lib/contactSchema.ts`; mã lỗi theo ô (`required|short|long|invalid`) được island đổi thành chuỗi `contact.err.*`. Island `ContactForm` nạp script Turnstile khi hiển thị (`turnstileClient.ts`), vẽ lại widget khi đổi theme, đọc `sessionStorage.contactBrief` khi mount và nghe `contactprefill`. Body tối đa 16 KB (413).
 - Gợi ý ngôn ngữ: `localStorage.langHintDismissed = '1'` khi người xem đóng dải gợi ý.
 
 ## 7. Biến môi trường
