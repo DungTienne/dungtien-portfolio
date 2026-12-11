@@ -4,4 +4,9 @@
   // Must not be later than the workerd bundled with the installed wrangler.
   "compatibility_date": "2026-12-01",
   // The adapter generates `main` and `assets` (dist/client) at build time.
+  // *.workers.dev URL + per-version preview URLs for non-main branches (docs/deploy.md).
+  "workers_dev": true,
+  "preview_urls": true,
+  // Workers Logs, needed to debug /api/contact.
+  "observability": { "enabled": true },
 }
