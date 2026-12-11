@@ -1,0 +1,419 @@
+/* Ported from mockups/home.html (services: pipeline). Class names are prefixed `sp-` because this
+   file is global (islands cannot use Astro's scoped styles). */
+
+.sp-pipe {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* ---------- configuration form ---------- */
+.sp-cfg {
+  display: grid;
+  gap: 32px;
+  padding: 32px;
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-surface);
+}
+
+.sp-fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.sp-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin-bottom: 12px;
+  font: 700 var(--text-lg) / 1.2 var(--font-display);
+}
+
+.sp-num {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--color-ink);
+  font: 700 13px / 1 var(--font-mono);
+  place-items: center;
+}
+
+.sp-svc-opts {
+  display: grid;
+  gap: 8px;
+}
+
+.sp-svc-opt {
+  position: relative;
+}
+
+/* Native radios stay in the tab order and the accessibility tree; only their look is replaced. */
+.sp-svc-opt input,
+.sp-seg input {
+  position: absolute;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sp-svc-opt label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-bg);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast);
+}
+
+.sp-svc-opt label:hover {
+  box-shadow: var(--shadow-hard);
+  transform: translate(-2px, -2px);
+}
+
+.sp-ic {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--color-ink);
+  font: 700 13px / 1 var(--font-mono);
+  grid-row: span 2;
+  place-items: center;
+  white-space: nowrap;
+}
+
+.sp-svc-opt b {
+  font: 700 var(--text-base) / 1.25 var(--font-display);
+}
+
+.sp-svc-opt small {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.sp-svc-opt input:checked + label {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.sp-svc-opt input:checked + label small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.sp-svc-opt input:checked + label .sp-ic {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.sp-svc-opt input:focus-visible + label {
+  outline: 2.5px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.sp-seg {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  flex-wrap: wrap;
+  border: 1.5px solid var(--color-ink);
+}
+
+.sp-seg label {
+  display: block;
+  padding: 11px 14px;
+  cursor: pointer;
+  font: 600 var(--text-sm) / 1 var(--font-body);
+}
+
+.sp-seg label ~ input + label {
+  border-left: 1.5px solid var(--color-ink);
+}
+
+.sp-seg input:checked + label {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.sp-seg input:focus-visible + label {
+  outline: 2.5px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+.sp-hint {
+  color: var(--color-muted);
+  font: 400 var(--text-sm) / 1.5 var(--font-body);
+}
+
+.sp-run {
+  justify-content: center;
+  padding: 16px 18px;
+  font-size: var(--text-base);
+}
+
+/* ---------- workflow panel ---------- */
+/* A dark terminal in both themes (as in the mockup), so its colours are local, not theme tokens. */
+.sp-wf {
+  --wf-bg: #16151a;
+  --wf-fg: #e8e2d4;
+  --wf-log: #cfc8ba;
+  --wf-dim: #6b6574;
+  --wf-label: #8d8697;
+  --wf-muted: #a59fae;
+  --wf-line: #ffffff1a;
+  --wf-rail: #ffffff22;
+  --wf-ring: #ffffff33;
+  --wf-run: #e3b54a;
+  --wf-ok: #9dba6a;
+  --wf-hl: #f58460;
+  --wf-accent: #f06a43;
+
+  border: 1.5px solid var(--color-ink);
+  background: var(--wf-bg);
+  box-shadow: var(--shadow-hard);
+  color: var(--wf-fg);
+  font: 400 13.5px / 1.6 var(--font-mono);
+}
+
+.sp-wf-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--wf-line);
+}
+
+.sp-wf-file {
+  color: var(--wf-muted);
+}
+
+.sp-wf-file b {
+  color: var(--wf-fg);
+}
+
+.sp-wf-status {
+  color: var(--wf-muted);
+  font-weight: 700;
+}
+
+.sp-wf-status[data-phase='running'] {
+  color: var(--wf-run);
+}
+
+.sp-wf-status[data-phase='done'] {
+  color: var(--wf-ok);
+}
+
+.sp-jobs {
+  position: relative;
+  display: grid;
+  padding: 22px 16px;
+  margin: 0;
+  gap: 0;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+}
+
+.sp-job {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+
+.sp-job::before,
+.sp-job::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 17px;
+  left: -50%;
+  height: 2px;
+}
+
+.sp-job::before {
+  right: 50%;
+  background: var(--wf-rail);
+}
+
+.sp-job::after {
+  width: 0;
+  background: var(--wf-ok);
+  transition: width 0.5s var(--ease-out);
+}
+
+.sp-job:first-child::before,
+.sp-job:first-child::after {
+  display: none;
+}
+
+.sp-job[data-status='done']::after,
+.sp-job[data-status='running']::after {
+  width: 100%;
+}
+
+.sp-st {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--wf-ring);
+  border-radius: 50%;
+  background: var(--wf-bg);
+  color: var(--wf-dim);
+  font-weight: 700;
+  place-items: center;
+}
+
+.sp-job[data-status='running'] .sp-st {
+  border-color: var(--wf-run);
+  color: var(--wf-run);
+}
+
+.sp-job[data-status='running'] .sp-st::before {
+  content: '';
+  position: absolute;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  border-top-color: var(--wf-run);
+  animation: sp-spin 0.8s linear infinite;
+  inset: -6px;
+}
+
+@keyframes sp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sp-job[data-status='done'] .sp-st {
+  border-color: var(--wf-ok);
+  background: var(--wf-ok);
+  color: var(--wf-bg);
+}
+
+.sp-jn {
+  color: var(--wf-fg);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sp-jt {
+  color: var(--wf-label);
+  font-size: 11px;
+}
+
+.sp-log {
+  min-height: 200px;
+  max-height: 260px;
+  padding: 14px 16px;
+  margin: 0;
+  border-top: 1px solid var(--wf-line);
+  color: var(--wf-log);
+  font: inherit;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.sp-ok {
+  color: var(--wf-ok);
+}
+
+.sp-dim {
+  color: var(--wf-dim);
+}
+
+.sp-hl {
+  color: var(--wf-hl);
+}
+
+.sp-foot {
+  display: grid;
+  align-items: end;
+  padding: 16px;
+  border-top: 1px solid var(--wf-line);
+  gap: 16px;
+  grid-template-columns: 1fr auto;
+}
+
+.sp-sums {
+  display: grid;
+  margin: 0;
+  gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.sp-sums dt {
+  color: var(--wf-label);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sp-sums dd {
+  margin: 0;
+  color: var(--wf-fg);
+  font: 700 14px / 1.35 var(--font-body);
+}
+
+.sp-send {
+  border-color: var(--wf-accent);
+  background: var(--wf-accent);
+  color: var(--wf-bg);
+}
+
+.sp-send:hover {
+  background: var(--wf-accent);
+  color: var(--wf-bg);
+}
+
+@media (max-width: 960px) {
+  .sp-pipe {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-foot {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-sums {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sp-send {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .sp-cfg {
+    padding: 24px;
+  }
+
+  .sp-jobs {
+    padding: 18px 6px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .sp-jt {
+    display: none;
+  }
+
+  .sp-jn {
+    font-size: 10px;
+  }
+}

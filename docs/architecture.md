@@ -104,6 +104,7 @@ Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ tr
 ## 6c. Quy ước giao tiếp phía client
 - Đổi theme: `ThemeToggle` (island) phát `window` event `themechange` với `detail.theme: 'light' | 'dark'`; cảnh 3D (phần 07/08) nghe sự kiện này để đổi ánh sáng/màu. Theme lưu ở `localStorage.theme`; script inline trong `BaseLayout` gắn `.dark` trước khi vẽ.
 - i18n: `src/i18n/ui.ts` (từ điển, `en` có kiểu `Record<UiKey, string>` nên thiếu key là lỗi TS) + `src/i18n/utils.ts` (`getLangFromUrl`, `useTranslations` có thay `{tham_số}`, `localizePath`, `getAlternatePath`). Tạo sớm ở phần 02; phần 04 chỉ thêm key/nội dung.
+- Brief dịch vụ → form: `ServicePipeline` ghi `sessionStorage.contactBrief = {service, scale}` và phát `window` event `contactprefill` (hằng ở `src/lib/pipeline.ts`); form liên hệ (phần 10) đọc/nghe để điền sẵn.
 - Gợi ý ngôn ngữ: `localStorage.langHintDismissed = '1'` khi người xem đóng dải gợi ý.
 
 ## 7. Biến môi trường

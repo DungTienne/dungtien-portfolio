@@ -1,0 +1,200 @@
+---
+import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+import { getProductActionKey } from '../../lib/links';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = useTranslations(lang);
+
+const { title, hook, summary, color, version, os, category, links, tech } = project.data;
+const actionKey = getProductActionKey(links);
+const tags = tech.slice(0, 3);
+const titleId = `box-${project.slug}-title`;
+const hookId = `box-${project.slug}-hook`;
+const moreId = `box-${project.slug}-more`;
+---
+
+{/*
+  The whole box is one link to the detail page (part 09). The 3D cover tilts with the mouse
+  (script below); it is decoration only, so the accessible name is the title plus "see details"
+  and the hook is the description.
+*/}
+<a
+  href={localizePath(`/projects/${project.slug}`, lang)}
+  class="sbox"
+  style={`--c:${color}`}
+  data-sbox
+  aria-labelledby={`${titleId} ${moreId}`}
+  aria-describedby={hookId}
+>
+  <div class="cover" data-sbox-cover>
+    <div class="side" aria-hidden="true"></div>
+    <div class="front">
+      <div class="stripe" aria-hidden="true"></div>
+      <h3 id={titleId}>{title}</h3>
+      <p class="sub">{summary}</p>
+      <p class="ver">
+        <span>{version ?? t(`products.category.${category}`)}</span>
+        {os && <span class="os">{os}</span>}
+      </p>
+    </div>
+  </div>
+  <div class="info">
+    <p class="hook" id={hookId}>
+      {hook}
+    </p>
+    <p class="tags">
+      {actionKey && <b>{t(actionKey)}</b>}
+      {tags.map((tag) => (
+        <span>{tag}</span>
+      ))}
+    </p>
+    <span class="more" id={moreId}>
+      {t('products.more')}
+    </span>
+  </div>
+</a>
+
+<script>
+  // Tilt follows the pointer only where there is a hovering pointer and motion is welcome.
+  const boxes = document.querySelectorAll<HTMLAnchorElement>('[data-sbox]');
+  const canTilt = () =>
+    window.matchMedia('(hover: hover)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const box of boxes) {
+    const cover = box.querySelector<HTMLElement>('[data-sbox-cover]');
+    if (!cover) continue;
+
+    box.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || !canTilt()) return;
+      const rect = cover.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      cover.style.setProperty('--ry', `${x * 40}deg`);
+      cover.style.setProperty('--rx', `${-y * 16}deg`);
+    });
+    box.addEventListener('pointerleave', () => {
+      cover.style.removeProperty('--ry');
+      cover.style.removeProperty('--rx');
+    });
+  }
+</script>
+
+<style>
+  .sbox {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cover {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    transform: rotateY(var(--ry, -28deg)) rotateX(var(--rx, 0deg));
+    transform-style: preserve-3d;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  /* The box is a physical object: its cream print colour stays the same in light and dark. */
+  .front,
+  .side {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--color-ink);
+  }
+
+  .front {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background: var(--c);
+    color: #f6f0e3;
+  }
+
+  .stripe {
+    width: 40%;
+    height: 8px;
+    background: #f6f0e3;
+  }
+
+  .front h3 {
+    margin-top: auto;
+    font: 800 clamp(28px, 3vw, 40px) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .sub {
+    margin-top: 8px;
+    font: 600 var(--text-sm) / 1.4 var(--font-body);
+    opacity: 0.9;
+  }
+
+  .ver {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+    font: 700 var(--text-xs) / 1 var(--font-mono);
+  }
+
+  .os {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .side {
+    left: -40px;
+    width: 40px;
+    background: color-mix(in srgb, var(--c) 70%, #000);
+    transform: rotateY(-90deg);
+    transform-origin: right;
+  }
+
+  .info {
+    margin-top: 24px;
+  }
+
+  .hook {
+    font: 600 var(--text-lg) / 1.35 var(--font-display);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--color-muted);
+    font: 400 var(--text-xs) / 1.3 var(--font-mono);
+  }
+
+  .tags b {
+    color: var(--color-accent-text);
+    font-weight: 700;
+  }
+
+  .more {
+    display: inline-block;
+    padding-bottom: 3px;
+    margin-top: 16px;
+    border-bottom: 2px solid var(--color-accent);
+    font: 700 var(--text-sm) / 1 var(--font-mono);
+  }
+
+  .sbox:hover .more,
+  .sbox:focus-visible .more {
+    border-bottom-color: var(--color-accent-text);
+  }
+
+  /* Keyboard users get no pointer tilt; turn the box to face them instead. */
+  .sbox:focus-visible .cover {
+    --ry: -10deg;
+  }
+</style>

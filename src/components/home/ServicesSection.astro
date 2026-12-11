@@ -1,0 +1,49 @@
+---
+import ServicePipeline from '../islands/ServicePipeline';
+import SectionHead from '../ui/SectionHead.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { getServiceScales, getServices, pickL10n } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const [rawServices, rawScales] = await Promise.all([getServices(), getServiceScales()]);
+
+// The island receives plain, already-localised strings, not the whole bilingual collections.
+const services = rawServices.map((service) => ({
+  id: service.id,
+  icon: service.icon,
+  name: pickL10n(service.name, lang),
+  desc: pickL10n(service.desc, lang),
+  stack: service.stack,
+  artifacts: pickL10n(service.artifacts, lang),
+  example: pickL10n(service.example, lang),
+}));
+const scales = rawScales.map((scale) => ({
+  id: scale.id,
+  label: pickL10n(scale.label, lang),
+  hint: pickL10n(scale.hint, lang),
+  duration: pickL10n(scale.duration, lang),
+  demos: scale.demos,
+  build: pickL10n(scale.build, lang),
+}));
+---
+
+<section id="dich-vu" aria-labelledby="services-title" class="border-t border-line py-32">
+  <div class="mx-auto max-w-site px-6">
+    <SectionHead
+      class="mb-12"
+      eyebrow={t('services.eyebrow')}
+      title={t('services.title')}
+      titleId="services-title"
+      lead={t('services.lead')}
+    />
+    {/* The server renders the finished default run (web, medium); the island replays it when visible. */}
+    <ServicePipeline client:visible lang={lang} services={services} scales={scales} />
+    <p class="mt-6 font-mono text-sm leading-normal text-muted">{t('services.note')}</p>
+  </div>
+</section>

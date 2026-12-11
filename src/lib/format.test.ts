@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { formatFollowers, formatViews } from './format';
+
+describe('formatFollowers', () => {
+  it('floors to the nearest thousand and appends "+"', () => {
+    expect(formatFollowers(1000, 'vi')).toBe('1.000+');
+    expect(formatFollowers(1000, 'en')).toBe('1,000+');
+    expect(formatFollowers(1999, 'en')).toBe('1,000+');
+    expect(formatFollowers(12_345, 'vi')).toBe('12.000+');
+  });
+
+  it('prints small counts exactly, without "+"', () => {
+    expect(formatFollowers(0, 'vi')).toBe('0');
+    expect(formatFollowers(999, 'en')).toBe('999');
+  });
+
+  it('clamps negative and fractional input', () => {
+    expect(formatFollowers(-5, 'en')).toBe('0');
+    expect(formatFollowers(1500.9, 'en')).toBe('1,000+');
+  });
+});
+
+describe('formatViews', () => {
+  it('uses the locale decimal separator with a "k" suffix', () => {
+    expect(formatViews(12_400, 'vi')).toBe('12,4k');
+    expect(formatViews(12_400, 'en')).toBe('12.4k');
+    expect(formatViews(5_700, 'en')).toBe('5.7k');
+  });
+
+  it('drops a trailing .0', () => {
+    expect(formatViews(8_000, 'vi')).toBe('8k');
+  });
+
+  it('truncates instead of rounding up', () => {
+    expect(formatViews(1_990, 'en')).toBe('1.9k');
+    expect(formatViews(999_990, 'en')).toBe('999.9k');
+  });
+
+  it('prints counts under a thousand as they are', () => {
+    expect(formatViews(0, 'vi')).toBe('0');
+    expect(formatViews(950, 'en')).toBe('950');
+  });
+
+  it('switches to "M" from a million', () => {
+    expect(formatViews(1_000_000, 'en')).toBe('1M');
+    expect(formatViews(1_250_000, 'vi')).toBe('1,2M');
+  });
+});

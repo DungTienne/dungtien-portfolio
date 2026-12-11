@@ -1,0 +1,82 @@
+---
+import Button from '../ui/Button.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import PhoneCard from './PhoneCard.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { getProfile, getSocials, getVideos, pickL10n } from '../../lib/content';
+import { formatFollowers } from '../../lib/format';
+import { isExternalUrl } from '../../lib/links';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const [profile, videos, socials] = await Promise.all([getProfile(), getVideos(), getSocials()]);
+const channel = socials.find((social) => social.type === 'tiktok');
+const channelExternal = channel ? isExternalUrl(channel.url) : false;
+---
+
+<section
+  id="tiktok"
+  aria-labelledby="tiktok-title"
+  class="relative overflow-hidden border-t border-line py-32"
+>
+  {/* Part 08 mounts the 3D maze here; until then it only keeps the mockup's space free. */}
+  <div
+    id="maze-stage"
+    aria-hidden="true"
+    class="absolute top-12 left-[44%] z-0 h-[min(760px,92vh)] w-[56%] max-[860px]:hidden"
+  ></div>
+
+  <div class="relative z-[1] mx-auto max-w-site px-6">
+    <div class="grid max-w-[560px] gap-8">
+      <SectionHead
+        eyebrow={t('tiktok.eyebrow')}
+        title={t('tiktok.title')}
+        titleId="tiktok-title"
+        lead={t('tiktok.lead')}
+      />
+      <p class="font-display text-[clamp(56px,9vw,120px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
+        {formatFollowers(profile.followers, lang)}
+        <small class="mt-2 block font-mono text-xs leading-none font-bold tracking-[0.1em] text-muted">
+          {t('tiktok.followers')} · {profile.tiktokHandle}
+        </small>
+      </p>
+    </div>
+
+    <ul
+      aria-label={t('tiktok.videosLabel')}
+      class="mt-16 grid list-none grid-cols-[repeat(3,minmax(0,190px))] gap-6 p-0 max-[860px]:mt-12 max-[860px]:snap-x max-[860px]:snap-mandatory max-[860px]:grid-cols-[repeat(3,70%)] max-[860px]:overflow-x-auto"
+    >
+      {videos.map((video, index) => (
+        <li class="snap-start nth-2:-translate-y-9 max-[860px]:nth-2:translate-y-0">
+          <PhoneCard
+            topic={video.topic}
+            title={pickL10n(video.title, lang)}
+            views={video.views}
+            url={video.url}
+            index={index}
+            lang={lang}
+          />
+        </li>
+      ))}
+    </ul>
+
+    {channel && (
+      <p class="mt-8">
+        <Button
+          href={channel.url}
+          variant="ghost"
+          target={channelExternal ? '_blank' : undefined}
+          rel={channelExternal ? 'noopener' : undefined}
+        >
+          {t('tiktok.channel')}
+          {channelExternal && <span class="sr-only">{t('a11y.newTab')}</span>}
+        </Button>
+      </p>
+    )}
+  </div>
+</section>

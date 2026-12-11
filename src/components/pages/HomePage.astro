@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactInfo from '../home/ContactInfo.astro';
 import DebuggerIntro from '../home/DebuggerIntro.astro';
 import GitGraph from '../home/GitGraph.astro';
 import HeroCopy from '../home/HeroCopy.astro';
+import ProductsSection from '../home/ProductsSection.astro';
+import ServicesSection from '../home/ServicesSection.astro';
+import TikTokSection from '../home/TikTokSection.astro';
 import { useTranslations, type Lang } from '../../i18n/utils';
 
 interface Props {
@@ -25,4 +29,8 @@ const t = useTranslations(lang);
   </section>
   <DebuggerIntro lang={lang} />
   <GitGraph lang={lang} />
+  <ProductsSection lang={lang} />
+  <ServicesSection lang={lang} />
+  <TikTokSection lang={lang} />
+  <ContactInfo lang={lang} />
 </BaseLayout>

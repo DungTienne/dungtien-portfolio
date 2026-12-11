@@ -1,0 +1,154 @@
+---
+import Button from '../ui/Button.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { getProfile, getSocials, pickL10n } from '../../lib/content';
+import { isExternalUrl } from '../../lib/links';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const [profile, allSocials] = await Promise.all([getProfile(), getSocials()]);
+const { email } = profile;
+// The email has its own copy button, so it is not repeated in the list.
+const socials = allSocials.filter((social) => social.type !== 'email');
+// "#" means the CV file is not uploaded yet (part 12); a dead link is worse than none.
+const cvUrl = pickL10n(profile.cvUrl, lang);
+const hasCv = cvUrl !== '#';
+
+const rowClass =
+  'group flex justify-between gap-4 border-b border-line py-3 font-body text-base leading-tight font-medium no-underline';
+const metaClass =
+  'font-mono text-sm leading-tight font-normal text-muted group-hover:text-accent-text group-focus-visible:text-accent-text';
+---
+
+{/*
+  Left column only. The right column is a placeholder with the same footprint as the form;
+  part 10 replaces it with the real ContactForm island.
+*/}
+<section id="lien-he" aria-labelledby="contact-title" class="border-t border-line py-32">
+  <div class="mx-auto grid max-w-site grid-cols-[1fr_1.2fr] gap-16 px-6 max-[860px]:grid-cols-1">
+    <div data-contact>
+      <SectionHead
+        eyebrow={t('contact.eyebrow')}
+        title={t('contact.title')}
+        titleId="contact-title"
+        lead={t('contact.lead')}
+      />
+      <button
+        type="button"
+        class="mt-6 cursor-pointer border-0 border-b-2 border-accent bg-transparent p-0 pb-[3px] font-mono text-sm leading-none font-bold text-ink"
+        data-copy-email={email}
+        data-label-idle={t('contact.copyIdle', { email })}
+        data-label-done={t('contact.copyDone', { email })}
+        data-label-fail={t('contact.copyFail', { email })}
+        data-announce-done={t('contact.copyAnnounce')}
+      >
+        <span data-copy-label>{t('contact.copyIdle', { email })}</span>
+      </button>
+      {/* Spoken once per click; the visible label change is the sighted feedback. */}
+      <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+
+      <ul class="mt-8 grid list-none gap-3 p-0" aria-label={t('contact.socialsLabel')}>
+        {socials.map((social) => {
+          const external = isExternalUrl(social.url);
+          return (
+            <li>
+              <a
+                href={social.url}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener' : undefined}
+                class={rowClass}
+              >
+                {social.label}
+                <span class={metaClass}>
+                  {social.handle}
+                  {external && <span aria-hidden="true"> ↗</span>}
+                </span>
+                {external && <span class="sr-only">{t('a11y.newTab')}</span>}
+              </a>
+            </li>
+          );
+        })}
+        {hasCv && (
+          <li>
+            <a href={cvUrl} download class={rowClass}>
+              {t('contact.cv')}
+              <span class={metaClass}>{t('contact.cvMeta')}</span>
+            </a>
+          </li>
+        )}
+      </ul>
+    </div>
+
+    <div class="flex min-h-[440px] flex-col items-start justify-center gap-6 border-[1.5px] border-ink bg-surface p-8 shadow-hard max-[860px]:min-h-0 max-[860px]:p-6">
+      <p class="font-mono text-sm leading-normal text-muted">{t('contact.placeholder')}</p>
+      <Button href={`mailto:${email}`}>{t('contact.mailto')}</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const FEEDBACK_MS = 1800;
+
+  /** Old-browser / insecure-context fallback: copy through a throwaway textarea. */
+  function copyWithSelection(text: string): boolean {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    area.remove();
+    return copied;
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Permission denied or no focus: try the selection fallback below.
+      }
+    }
+    return copyWithSelection(text);
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-contact]');
+  const button = root?.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const label = button?.querySelector<HTMLElement>('[data-copy-label]');
+  const status = root?.querySelector<HTMLElement>('[data-copy-status]');
+
+  if (button && label && status) {
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      const copied = await copyText(button.dataset.copyEmail ?? '');
+      window.clearTimeout(timer);
+      label.textContent = copied
+        ? (button.dataset.labelDone ?? '')
+        : (button.dataset.labelFail ?? '');
+      status.textContent = copied
+        ? (button.dataset.announceDone ?? '')
+        : (button.dataset.labelFail ?? '');
+      timer = window.setTimeout(
+        () => {
+          label.textContent = button.dataset.labelIdle ?? '';
+          status.textContent = '';
+        },
+        copied ? FEEDBACK_MS : FEEDBACK_MS * 3,
+      );
+    });
+  }
+</script>

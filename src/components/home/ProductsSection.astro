@@ -1,0 +1,34 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+import SoftwareBox from './SoftwareBox.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { getFeaturedProjects } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getFeaturedProjects(lang);
+---
+
+<section id="san-pham" aria-labelledby="products-title" class="border-t border-line py-32">
+  <div class="mx-auto max-w-site px-6">
+    <SectionHead
+      class="mb-12"
+      eyebrow={t('products.eyebrow')}
+      title={t('products.title')}
+      titleId="products-title"
+      lead={t('products.lead')}
+    />
+    {/* `perspective` on the shelf matches the mockup; the boxes tilt inside it. */}
+    <ul class="grid list-none grid-cols-3 gap-12 p-0 [perspective:1200px] max-[860px]:mx-auto max-[860px]:max-w-[360px] max-[860px]:grid-cols-1">
+      {projects.map((project) => (
+        <li>
+          <SoftwareBox project={project} lang={lang} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
