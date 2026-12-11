@@ -1,0 +1,178 @@
+---
+import Button from '../ui/Button.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import { CHIP_ACTIVE, CHIP_BASE } from '../ui/chipClasses';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { getFeaturedProjects, getProfile, getServices, getVideos } from '../../lib/content';
+import { buildRoomData } from '../../lib/roomData';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const [profile, projects, services, videos] = await Promise.all([
+  getProfile(),
+  getFeaturedProjects(lang),
+  getServices(),
+  getVideos(),
+]);
+const data = buildRoomData({
+  lang,
+  t,
+  profile,
+  projects: projects.map(({ data: project }) => project),
+  services,
+  videos,
+});
+
+const chips = [
+  { key: 'monitor', label: t('nav.experience') },
+  { key: 'phone', label: t('nav.tiktok') },
+  { key: 'products', label: t('nav.products') },
+  { key: 'board', label: t('nav.services') },
+  { key: 'plane', label: t('nav.contact') },
+] as const;
+---
+
+{/*
+  The 3D room (src/scripts/three/room.ts) is loaded lazily by the script below. Until it has
+  mounted the stage is empty and the chips stay hidden; if WebGL or the import fails the stage,
+  chips and the "click anything in the room" sentence ([data-room-hint] in HeroCopy) are hidden.
+*/}
+<div data-room-root class="group/room absolute inset-0">
+  <div
+    id="hero-stage"
+    data-room-stage
+    data-room={JSON.stringify(data)}
+    aria-hidden="true"
+    class="absolute inset-0 max-[860px]:top-auto max-[860px]:h-[58svh]"
+  ></div>
+
+  <!-- Keyboard / screen reader route to the same objects as clicking in the scene. -->
+  <ul
+    hidden
+    data-room-chips
+    aria-label={t('room.chipsLabel')}
+    class="absolute bottom-6 left-6 z-[2] m-0 flex list-none flex-wrap gap-2 p-0 max-[860px]:right-6 max-[860px]:bottom-4 max-[860px]:group-data-[card-open]/room:invisible"
+  >
+    {chips.map(({ key, label }) => (
+      <li>
+        <button
+          type="button"
+          data-room-chip={key}
+          aria-pressed="false"
+          class:list={[CHIP_BASE, CHIP_ACTIVE]}
+        >
+          {label}
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <div
+    data-room-card
+    inert
+    role="region"
+    aria-live="polite"
+    aria-labelledby="room-card-title"
+    class="pointer-events-none absolute top-1/2 right-6 z-[3] w-[min(400px,calc(100%-48px))] -translate-y-[46%] border-[1.5px] border-ink bg-surface p-6 opacity-0 shadow-hard transition-[opacity,translate] duration-350 ease-out data-[open]:pointer-events-auto data-[open]:-translate-y-1/2 data-[open]:opacity-100 max-[860px]:top-auto max-[860px]:bottom-4 max-[860px]:translate-y-2 max-[860px]:data-[open]:translate-y-0"
+  >
+    <Eyebrow>
+      <span data-card-kicker></span>
+    </Eyebrow>
+    <h2
+      id="room-card-title"
+      class="mt-2 font-display text-xl leading-[1.15] font-extrabold tracking-[-0.02em]"
+    >
+      <span data-card-title></span>
+    </h2>
+    <p data-card-body class="mt-3 text-muted"></p>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <Button href="#" data-card-link>
+        {t('room.card.read')}
+      </Button>
+      <Button variant="ghost" data-card-close>
+        {t('room.card.close')}
+      </Button>
+    </div>
+  </div>
+
+  <div
+    data-room-tip
+    aria-hidden="true"
+    class="pointer-events-none fixed z-30 translate-x-[14px] translate-y-[14px] bg-ink px-[9px] py-[7px] font-mono text-xs leading-none font-bold text-bg opacity-0 transition-opacity duration-150"
+  ></div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-room-root]');
+  const stage = root?.querySelector<HTMLElement>('[data-room-stage]');
+  const chips = root?.querySelector<HTMLElement>('[data-room-chips]');
+  if (root && stage && chips) void boot(root, stage, chips);
+
+  async function boot(rootEl: HTMLElement, stageEl: HTMLElement, chipsEl: HTMLElement) {
+    try {
+      // `saveData` visitors on a phone keep the lightweight 2D hero (decision 4 of plan 07).
+      if (saveDataOn() && matchMedia('(max-width: 860px)').matches) {
+        throw new Error('save-data');
+      }
+      // The hero text is the LCP: load the scene only once the stage shows and the browser idles.
+      await whenVisible(stageEl);
+      await whenIdle();
+      const room = await import('../../scripts/three/room');
+      const data = room.parseRoomData(stageEl.dataset.room);
+      if (!data) throw new Error('invalid room data');
+      await room.preloadRoomFonts(data);
+      const dispose = room.mountRoom(stageEl, data);
+      chipsEl.hidden = false;
+      addEventListener(
+        'pagehide',
+        (event) => {
+          // A page kept in the back/forward cache keeps its scene.
+          if (!event.persisted) dispose();
+        },
+        { once: true },
+      );
+    } catch {
+      // No WebGL, blocked import or save-data: drop everything that refers to the scene.
+      stageEl.hidden = true;
+      chipsEl.hidden = true;
+      rootEl.querySelector<HTMLElement>('[data-room-card]')?.setAttribute('hidden', '');
+      for (const hint of document.querySelectorAll<HTMLElement>('[data-room-hint]')) {
+        hint.hidden = true;
+      }
+    }
+  }
+
+  function saveDataOn(): boolean {
+    const connection: unknown = Reflect.get(navigator, 'connection');
+    return (
+      typeof connection === 'object' &&
+      connection !== null &&
+      Reflect.get(connection, 'saveData') === true
+    );
+  }
+
+  function whenVisible(el: Element): Promise<void> {
+    return new Promise((resolve) => {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          resolve();
+        }
+      });
+      observer.observe(el);
+    });
+  }
+
+  function whenIdle(): Promise<void> {
+    return new Promise((resolve) => {
+      if ('requestIdleCallback' in window)
+        window.requestIdleCallback(() => resolve(), { timeout: 2000 });
+      else setTimeout(resolve, 200);
+    });
+  }
+</script>

@@ -4,6 +4,7 @@ import ContactInfo from '../home/ContactInfo.astro';
 import DebuggerIntro from '../home/DebuggerIntro.astro';
 import GitGraph from '../home/GitGraph.astro';
 import HeroCopy from '../home/HeroCopy.astro';
+import HeroRoom from '../home/HeroRoom.astro';
 import ProductsSection from '../home/ProductsSection.astro';
 import ServicesSection from '../home/ServicesSection.astro';
 import TikTokSection from '../home/TikTokSection.astro';
@@ -18,13 +19,8 @@ const t = useTranslations(lang);
 ---
 
 <BaseLayout title={t('site.title')} description={t('site.description')} lang={lang} overlay>
-  <!-- Part 07 mounts the 3D scene in #hero-stage; until then it is an empty outlined frame. -->
   <section aria-labelledby="hero-title" class="relative h-svh min-h-[560px] overflow-hidden">
-    <div
-      id="hero-stage"
-      aria-hidden="true"
-      class="absolute inset-y-24 right-6 left-1/2 border border-line max-[860px]:hidden"
-    ></div>
+    <HeroRoom lang={lang} />
     <HeroCopy lang={lang} />
   </section>
   <DebuggerIntro lang={lang} />

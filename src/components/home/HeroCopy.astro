@@ -11,8 +11,8 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<!-- Positioned by the hero section; the pointer-events split lets the 3D scene (part 07) stay draggable behind the text. -->
-<div class="pointer-events-none absolute top-[18vh] left-6 z-[2] max-w-[520px] max-[860px]:top-[84px] max-[860px]:right-6">
+<!-- Positioned by the hero section; the pointer-events split lets the 3D room (HeroRoom) stay draggable behind the text. -->
+<div class="pointer-events-none absolute top-[18vh] left-6 z-[2] max-w-[520px] transition-opacity duration-350 max-[860px]:top-[84px] max-[860px]:right-6 min-[861px]:[section:has([data-card-open])_&]:opacity-15">
   <Eyebrow>{t('hero.eyebrow')}</Eyebrow>
   <h1
     id="hero-title"
@@ -24,7 +24,9 @@ const t = useTranslations(lang);
       t('hero.titleAfter'),
     ]}
   </h1>
-  <p class="mt-4 max-w-[38ch] text-muted max-[860px]:hidden">{t('hero.lead')}</p>
+  <p data-room-hint class="mt-4 max-w-[38ch] text-muted max-[860px]:hidden">
+    {t('hero.lead')}
+  </p>
   <div class="pointer-events-auto mt-6 flex flex-wrap gap-2">
     <Button href={localizePath('/#lien-he', lang)}>{t('hero.ctaHire')}</Button>
     <Button href={localizePath('/#san-pham', lang)} variant="ghost">
