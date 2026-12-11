@@ -50,4 +50,5 @@ Astro 7 (static; adapter `@astrojs/cloudflare` 14 chỉ cho `/api/contact`), Typ
 - `docs/progress.md`: backlog, đã xong, nhật ký phiên
 - `docs/decisions.md`: nhật ký quyết định (ADR)
 - `docs/plans/`: plan đã duyệt của từng phần việc giai đoạn 5
+- `docs/content-checklist.md`: nội dung thật người dùng cần gửi (phần 12)
 - `docs/deploy.md`: các bước deploy người dùng cần làm (GitHub, Cloudflare, tên miền, Turnstile, Resend)
