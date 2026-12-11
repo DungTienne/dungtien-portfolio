@@ -1,0 +1,37 @@
+---
+// A skill drawn as a keyboard key. Only used inside the debugger's dark IDE panel, so its colours
+// come from the `--ide-*` variables DebuggerIntro defines on the panel.
+---
+
+<li class="key">
+  <slot />
+</li>
+
+<style>
+  .key {
+    border: 1px solid var(--ide-fg);
+    background: var(--ide-key);
+    padding: 7px 8px 8px;
+    box-shadow: 0 3px 0 var(--ide-fg);
+    color: var(--ide-fg);
+    font: 600 11.5px/1 var(--font-body);
+    list-style: none;
+    transition:
+      transform 90ms,
+      box-shadow 90ms,
+      opacity var(--duration-base);
+  }
+
+  /* Enhanced mode: keys start hidden and are "typed" in step by step by the script. */
+  :global([data-enhanced]) .key:not(.in) {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  .key.pressed {
+    background: var(--ide-accent);
+    box-shadow: 0 0 0 var(--ide-fg);
+    color: var(--ide-bg);
+    transform: translateY(3px);
+  }
+</style>

@@ -1,0 +1,395 @@
+---
+import Eyebrow from '../ui/Eyebrow.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { getExperience, pickL10n } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const commits = await getExperience();
+
+const laneLabels = [
+  t('experience.laneMain'),
+  t('experience.laneTiktok'),
+  t('experience.laneSide'),
+] as const;
+---
+
+<section id="kinh-nghiem" aria-labelledby="experience-title" class="border-t border-line py-32">
+  <div class="mx-auto max-w-site px-6">
+    <div class="mb-12 grid gap-2">
+      <Eyebrow>{t('experience.eyebrow')}</Eyebrow>
+      <h2
+        id="experience-title"
+        class="mt-3 font-display text-2xl font-extrabold tracking-[-0.03em]"
+      >
+        {t('experience.title')}
+      </h2>
+      <p class="mt-4 max-w-[52ch] text-lg text-muted">{t('experience.lead')}</p>
+    </div>
+
+    <!--
+      Without JS every diff stays open and the dots show; the inline script marks `data-js` so
+      the diffs collapse behind their button and the module script draws the lanes on scroll.
+    -->
+    <div class="git" data-git>
+      <script is:inline>
+        document.currentScript.parentElement.setAttribute('data-js', '');
+      </script>
+      <svg class="git-svg" data-git-svg aria-hidden="true"></svg>
+      <div class="lanes-h" aria-hidden="true">
+        {laneLabels.map((label, lane) => (
+          <span style={`--lane:${lane}`}>{label}</span>
+        ))}
+      </div>
+      <ol class="commits">
+        {commits.map((commit) => (
+          <li
+            class:list={['commit', commit.kind !== 'commit' && commit.kind]}
+            data-commit
+            data-lane={commit.lane}
+            data-from={commit.from}
+            style={`--lane:${commit.lane}`}
+          >
+            <span class="dot" aria-hidden="true" />
+            <button
+              type="button"
+              class="commit-btn"
+              aria-expanded="false"
+              aria-controls={`diff-${commit.hash}`}
+            >
+              <span class="msg">
+                <code>{commit.hash}</code>
+                {commit.ref && (
+                  <span class:list={['ref', commit.ref.type === 'tag' && 'tag']}>
+                    {commit.ref.label}
+                  </span>
+                )}
+                {pickL10n(commit.message, lang)}
+              </span>
+              <span class="when">{pickL10n(commit.when, lang)}</span>
+            </button>
+            <div class="diff" id={`diff-${commit.hash}`}>
+              {commit.diff.map(({ sign, text }) => (
+                <span class="diff-line">
+                  {sign === '+' ? <b>+</b> : <i>−</i>}
+                  {pickL10n(text, lang)}
+                </span>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    LANE_COLORS,
+    buildGraphPaths,
+    isCommitLit,
+    parseLane,
+    pathProgress,
+    revealCutoff,
+    type CommitPoint,
+    type GraphPath,
+  } from '../../lib/gitGraph';
+
+  const graph = document.querySelector<HTMLElement>('[data-git]');
+  if (graph) initGitGraph(graph);
+
+  function initGitGraph(root: HTMLElement) {
+    const found = root.querySelector<SVGSVGElement>('[data-git-svg]');
+    const items = [...root.querySelectorAll<HTMLElement>('[data-commit]')];
+    if (!found) return;
+    const svg: SVGSVGElement = found;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    interface Drawn {
+      el: SVGPathElement;
+      path: GraphPath;
+      length: number;
+    }
+    let drawn: Drawn[] = [];
+    let dotYs: number[] = [];
+
+    function measure(): CommitPoint[] {
+      const box = root.getBoundingClientRect();
+      return items.flatMap((item) => {
+        const dot = item.querySelector('.dot')?.getBoundingClientRect();
+        const lane = parseLane(item.dataset.lane);
+        if (!dot || lane === undefined) return [];
+        return [
+          {
+            x: dot.left - box.left + dot.width / 2,
+            y: dot.top - box.top + dot.height / 2,
+            lane,
+            from: parseLane(item.dataset.from),
+          },
+        ];
+      });
+    }
+
+    // Lanes are drawn from measured dot positions, so this runs after layout and on every resize.
+    function draw() {
+      const points = measure();
+      dotYs = points.map((p) => p.y);
+      drawn = buildGraphPaths(points).map((path) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        el.setAttribute('d', path.d);
+        el.setAttribute('fill', 'none');
+        el.setAttribute('stroke', LANE_COLORS[path.lane]);
+        el.setAttribute('stroke-width', '3');
+        el.setAttribute('stroke-linecap', 'round');
+        return { el, path, length: 0 };
+      });
+      svg.replaceChildren(...drawn.map(({ el }) => el));
+      for (const entry of drawn) {
+        entry.length = entry.el.getTotalLength();
+        entry.el.style.strokeDasharray = String(entry.length);
+      }
+      update();
+    }
+
+    // The graph reads bottom (oldest) to top (newest), so it fills upward as the page scrolls.
+    function update() {
+      const cutoff = revealCutoff(
+        root.getBoundingClientRect().top,
+        root.offsetHeight,
+        window.innerHeight,
+        reduceMotion,
+      );
+      for (const { el, path, length } of drawn) {
+        el.style.strokeDashoffset = String(length * (1 - pathProgress(path, cutoff)));
+      }
+      items.forEach((item, i) => {
+        item.classList.toggle('lit', isCommitLit(dotYs[i] ?? 0, cutoff));
+      });
+    }
+
+    let frame = 0;
+    function schedule(callback: () => void) {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        callback();
+      });
+    }
+
+    for (const item of items) {
+      const button = item.querySelector('button');
+      button?.addEventListener('click', () => {
+        const open = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    }
+
+    // Expanding a diff moves every commit below it; the observer also covers resize and font load.
+    new ResizeObserver(() => schedule(draw)).observe(root);
+    if (!reduceMotion) {
+      window.addEventListener('scroll', () => schedule(update), { passive: true });
+    }
+    draw();
+    void document.fonts.ready.then(() => schedule(draw));
+  }
+</script>
+
+<style>
+  .git {
+    --lane-w: 56px;
+
+    position: relative;
+    padding-top: 34px;
+    /* Own stacking context: SVG (z 1) paints over commit backgrounds, dots (z 2) over the SVG. */
+    isolation: isolate;
+  }
+
+  .git-svg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .lanes-h {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 24px;
+  }
+
+  .lanes-h span {
+    position: absolute;
+    left: calc(var(--lane) * var(--lane-w));
+    color: var(--color-muted);
+    font: 700 11px / 1 var(--font-mono);
+    transform: translateX(-4px);
+    white-space: nowrap;
+  }
+
+  .commits {
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* ---------- one commit ---------- */
+  .commit {
+    --lc: var(--color-ink);
+
+    position: relative;
+    border: 1.5px solid transparent;
+    transition:
+      background var(--duration-fast),
+      border-color var(--duration-fast);
+  }
+
+  .commit[data-lane='1'] {
+    --lc: var(--color-accent);
+  }
+
+  .commit[data-lane='2'] {
+    --lc: var(--color-blue);
+  }
+
+  .commit:hover,
+  .commit:has(> button[aria-expanded='true']) {
+    border-color: var(--color-ink);
+    background: var(--color-surface);
+  }
+
+  .dot {
+    position: absolute;
+    z-index: 2;
+    top: 17px;
+    left: calc(var(--lane) * var(--lane-w) + 14px - 9px);
+    width: 18px;
+    height: 18px;
+    border: 3.5px solid var(--lc);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+
+  .commit.merge .dot {
+    background: var(--lc);
+  }
+
+  .commit-btn {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 4px 24px;
+    width: 100%;
+    padding: 14px 16px 14px calc(3 * var(--lane-w) + 24px);
+    cursor: pointer;
+  }
+
+  .commit-btn:focus-visible {
+    outline: 2.5px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .msg {
+    font: 600 var(--text-base) / 1.45 var(--font-body);
+  }
+
+  .msg code {
+    margin-right: 6px;
+    color: var(--color-accent-text);
+    font: 700 var(--text-sm) / 1 var(--font-mono);
+  }
+
+  .ref {
+    padding: 3px 6px;
+    border: 1.5px solid var(--color-ink);
+    margin-right: 6px;
+    font: 700 var(--text-xs) / 1 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .ref.tag {
+    border-style: dashed;
+  }
+
+  .when {
+    color: var(--color-muted);
+    font: 400 var(--text-sm) / 1 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .diff {
+    display: grid;
+    margin: 0 16px 14px calc(3 * var(--lane-w) + 24px);
+    padding: 8px 12px;
+    border-left: 3px solid var(--lc);
+    background: var(--color-bg);
+    font: 400 var(--text-sm) / 1.7 var(--font-mono);
+  }
+
+  /* The built HTML drops whitespace between tags, so the gap after the sign is explicit. */
+  .diff b,
+  .diff i {
+    margin-right: 1ch;
+  }
+
+  .diff b {
+    color: var(--color-olive);
+  }
+
+  .diff i {
+    color: var(--color-accent-text);
+    font-style: normal;
+  }
+
+  /* ---------- enhanced (script ran) ---------- */
+  .git[data-js] .diff {
+    display: none;
+  }
+
+  .git[data-js] .commit:has(> button[aria-expanded='true']) .diff {
+    display: grid;
+  }
+
+  .git[data-js] .dot {
+    transform: scale(0);
+    transition: transform var(--duration-base) cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .git[data-js] .commit.lit .dot {
+    transform: scale(1);
+  }
+
+  @media (max-width: 860px) {
+    .git {
+      --lane-w: 30px;
+    }
+
+    .commit-btn {
+      grid-template-columns: 1fr;
+      padding-left: calc(3 * var(--lane-w) + 18px);
+    }
+
+    .diff {
+      margin-left: calc(3 * var(--lane-w) + 18px);
+    }
+
+    .lanes-h {
+      display: none;
+    }
+
+    .msg {
+      font-size: 15px;
+    }
+  }
+</style>

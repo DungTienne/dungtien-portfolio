@@ -117,3 +117,7 @@ Nguồn: `mockups/styles.css` (CSS variables, light + `.dark`). Code thật (`sr
 > M2: màu riêng sản phẩm qua biến `--c` (lấy từ content `color`). Content collection `projects` cần thêm trường: `color`, `version`, `size`, `os`, `price`, `features[]`, `specs[]`, `releases[]`, `screenshots[]`, `demo?` (tên component). Cập nhật schema khi code F03.
 
 > 2026-12-12 (sau khi chốt giai đoạn 4): người dùng yêu cầu làm lại Dịch vụ (quá đơn giản → pipeline cấu hình) và đổi thuật toán TikTok (sorting city → mê cung + A*). Mockup `home.html` đã cập nhật; thời gian dự kiến trong pipeline là số liệu tham khảo, người dùng cần xác nhận khi nhập nội dung (phần 12).
+
+
+## Ghi chú triển khai
+- Phần 05: các section tương tác (Debugger, Git graph) render sẵn trạng thái cuối trong HTML (không JS / reduced-motion vẫn đọc đủ), script chỉ bật chế độ cuộn. Git graph vẽ xong khi đỉnh đồ thị đi từ 90% → 25% viewport (khác mockup, để commit mới nhất được vẽ khi còn trên màn hình).

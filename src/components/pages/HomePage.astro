@@ -1,8 +1,9 @@
 ---
-import Button from '../ui/Button.astro';
-import Eyebrow from '../ui/Eyebrow.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
+import DebuggerIntro from '../home/DebuggerIntro.astro';
+import GitGraph from '../home/GitGraph.astro';
+import HeroCopy from '../home/HeroCopy.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
 
 interface Props {
   lang: Lang;
@@ -12,17 +13,16 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<!-- Temporary design-system check page; replaced by the real home sections in part 05. -->
 <BaseLayout title={t('site.title')} description={t('site.description')} lang={lang} overlay>
-  <section class="mx-auto flex min-h-[180svh] max-w-site flex-col items-start gap-4 px-6 pt-32 pb-24">
-    <Eyebrow>{t('demo.eyebrow')}</Eyebrow>
-    <h1 class="font-display text-3xl font-extrabold tracking-[-0.03em]">{t('demo.title')}</h1>
-    <p class="max-w-[52ch] text-lg text-muted">{t('demo.lead')}</p>
-    <div class="mt-4 flex flex-wrap gap-4">
-      <Button href={localizePath('/#lien-he', lang)}>{t('demo.primary')}</Button>
-      <Button href={localizePath('/#san-pham', lang)} variant="ghost">
-        {t('demo.secondary')}
-      </Button>
-    </div>
+  <!-- Part 07 mounts the 3D scene in #hero-stage; until then it is an empty outlined frame. -->
+  <section aria-labelledby="hero-title" class="relative h-svh min-h-[560px] overflow-hidden">
+    <div
+      id="hero-stage"
+      aria-hidden="true"
+      class="absolute inset-y-24 right-6 left-1/2 border border-line max-[860px]:hidden"
+    ></div>
+    <HeroCopy lang={lang} />
   </section>
+  <DebuggerIntro lang={lang} />
+  <GitGraph lang={lang} />
 </BaseLayout>

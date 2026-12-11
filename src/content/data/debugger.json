@@ -8,10 +8,10 @@
       { "text": " " },
       { "text": "Engineer", "kind": "type" },
       { "text": "({ name: " },
-      { "text": "\"Họ Tên\"", "kind": "string" },
+      { "text": "\"{name}\"", "kind": "string" },
       { "text": " });" }
     ],
-    "vars": [{ "name": "me", "value": "Engineer { name: \"Họ Tên\" }" }],
+    "vars": [{ "name": "me", "value": "Engineer { name: \"{name}\" }" }],
     "caption": {
       "vi": "Cuộn xuống để chạy từng dòng code. Mỗi dòng là một điều về mình.",
       "en": "Scroll down to run the code line by line. Each line is one thing about me."

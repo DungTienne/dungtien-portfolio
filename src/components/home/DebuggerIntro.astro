@@ -1,0 +1,584 @@
+---
+import Button from '../ui/Button.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import Keycap from './Keycap.astro';
+import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
+import { getDebuggerSteps, getProfile, getSkills, pickL10n } from '../../lib/content';
+import { flattenSkills, splitHighlight, visibleVars, withName } from '../../lib/debugger';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const [profile, rawSteps, skillGroups] = await Promise.all([
+  getProfile(),
+  getDebuggerSteps(),
+  getSkills(),
+]);
+const steps = rawSteps.map((step) => withName(step, profile.name));
+const lastIndex = steps.length - 1;
+const skills = flattenSkills(skillGroups);
+
+// Step i has exactly one code line (line i), one caption and one Variables pane (state after step i).
+const captions = steps.map((step) =>
+  splitHighlight(
+    pickL10n(step.caption, lang),
+    step.highlight ? pickL10n(step.highlight, lang) : undefined,
+  ),
+);
+const variablePanes = steps.map((_, index) => visibleVars(steps, index));
+---
+
+<!--
+  Progressive enhancement: the markup below is the final debugger state (every line run, all
+  captions listed, all keys, last Variables pane). The inline script marks the section
+  `data-enhanced` (unless reduced motion is requested) and only then do the sticky scrollytelling
+  styles and the step buttons switch on; the module script at the bottom drives the steps.
+-->
+<section
+  id="gioi-thieu"
+  aria-label={t('nav.about')}
+  data-debugger
+  class="dbg-wrap relative border-t border-line"
+>
+  <script is:inline>
+    (function (section) {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        section.setAttribute('data-enhanced', '');
+      }
+    })(document.currentScript.parentElement);
+  </script>
+  <div class="dbg-sticky">
+    <div class="mx-auto grid w-full max-w-site grid-cols-[0.9fr_1.1fr] items-center gap-12 px-6 max-[860px]:grid-cols-1 max-[860px]:gap-4">
+      <div class="dbg-left">
+        <Eyebrow class="max-[860px]:hidden">{t('about.eyebrow')}</Eyebrow>
+        <h2 class="mt-3 font-display text-2xl font-extrabold tracking-[-0.03em] max-[860px]:sr-only">
+          {t('about.title')}
+        </h2>
+        <ol class="captions" aria-label={t('about.captionsLabel')}>
+          {captions.map(({ before, match, after }, index) => (
+            <li class:list={['cap', index === 0 && 'on']} data-cap>
+              {[before, match && <mark>{match}</mark>, after]}
+              {index === lastIndex && (
+                <div class="mt-4">
+                  <Button href={localizePath('/#lien-he', lang)}>{t('about.resolve')}</Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="ide" role="group" aria-label={t('about.ideLabel')}>
+        <div class="ide-bar">
+          <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span class="tab">me.ts</span>
+          <span class="dbg-ctrl">
+            <button
+              type="button"
+              class="ide-btn"
+              data-dbg-back
+              aria-label={t('about.stepBack')}
+              title={t('about.stepBack')}
+            >
+              ↶
+            </button>
+            <button type="button" class="ide-btn" data-dbg-next title={t('about.stepOverLabel')}>
+              {t('about.stepOver')} ⤼
+            </button>
+          </span>
+        </div>
+        <ol class="code">
+          {steps.map((step) => (
+            <li
+              class:list={[step.breakpoint && 'bp']}
+              data-line
+              data-show-skills={step.showSkills ? '' : undefined}
+            >
+              {step.code.map(({ text, kind }) => (
+                <span class:list={[kind !== 'plain' && `tok-${kind}`]}>{text}</span>
+              ))}
+            </li>
+          ))}
+        </ol>
+        <div class="panes">
+          <div class="pane">
+            <p class="pane-h">{t('about.variables')}</p>
+            {variablePanes.map((rows, index) => (
+              <dl class:list={['vars', index === lastIndex && 'on']} data-vars>
+                {rows.map(({ name, value, isNew }) => (
+                  <>
+                    <dt class:list={[isNew && 'new']}>{name}</dt>
+                    <dd class:list={[isNew && 'new']}>{value}</dd>
+                  </>
+                ))}
+              </dl>
+            ))}
+          </div>
+          <div class="pane">
+            <p class="pane-h">{t('about.toolbox')}</p>
+            <ul class="keys" data-keys>
+              {skills.map((skill) => (
+                <Keycap>{skill}</Keycap>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { clampStep, scrollProgress, stepFromProgress } from '../../lib/debugger';
+
+  const root = document.querySelector<HTMLElement>('[data-debugger][data-enhanced]');
+  if (root) initDebugger(root);
+
+  function initDebugger(section: HTMLElement) {
+    const lines = [...section.querySelectorAll<HTMLElement>('[data-line]')];
+    const captions = [...section.querySelectorAll<HTMLElement>('[data-cap]')];
+    const panes = [...section.querySelectorAll<HTMLElement>('[data-vars]')];
+    const keys = [...section.querySelectorAll<HTMLElement>('[data-keys] > li')];
+    const count = lines.length;
+    if (count === 0) return;
+
+    // The step that "types" the toolbox keys; without one the keys just stay visible.
+    const skillsStep = lines.findIndex((line) => line.hasAttribute('data-show-skills'));
+
+    section.querySelector('.captions')?.setAttribute('aria-live', 'polite');
+
+    let step = -1;
+    // Set by the step buttons; the next scroll hands control back to the scroll position.
+    let manual: number | null = null;
+    let keyTimers: number[] = [];
+
+    function renderStep(next: number) {
+      if (next === step) return;
+      const forward = next > step;
+      step = next;
+      lines.forEach((line, i) => {
+        line.classList.toggle('run', i === next);
+        line.classList.toggle('done', i < next);
+      });
+      captions.forEach((caption, i) => caption.classList.toggle('on', i === next));
+      panes.forEach((pane, i) => pane.classList.toggle('on', i === next));
+
+      keyTimers.forEach((timer) => clearTimeout(timer));
+      keyTimers = [];
+      const showKeys = skillsStep === -1 || next >= skillsStep;
+      keys.forEach((key, i) => {
+        if (!showKeys) {
+          key.classList.remove('in', 'pressed');
+          return;
+        }
+        keyTimers.push(
+          window.setTimeout(() => {
+            key.classList.add('in');
+            if (forward && next === skillsStep) {
+              key.classList.add('pressed');
+              keyTimers.push(window.setTimeout(() => key.classList.remove('pressed'), 140));
+            }
+          }, i * 60),
+        );
+      });
+    }
+
+    function syncWithScroll() {
+      if (manual !== null) return;
+      const rect = section.getBoundingClientRect();
+      const progress = scrollProgress(rect.top, section.offsetHeight, window.innerHeight);
+      renderStep(stepFromProgress(progress, count));
+    }
+
+    let frame = 0;
+    function onScroll() {
+      manual = null;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        syncWithScroll();
+      });
+    }
+
+    function stepBy(delta: number) {
+      manual = clampStep(step + delta, count);
+      renderStep(manual);
+    }
+
+    section.querySelector('[data-dbg-next]')?.addEventListener('click', () => stepBy(1));
+    section.querySelector('[data-dbg-back]')?.addEventListener('click', () => stepBy(-1));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', syncWithScroll);
+    syncWithScroll();
+  }
+</script>
+
+<style>
+  /* The IDE panel is a dark editor in both themes (as in the mockup), so its colours are fixed
+     here instead of following the theme tokens. Keycap reads the same variables. */
+  .ide {
+    --ide-bg: #16151a;
+    --ide-bar: #211f25;
+    --ide-fg: #e8e2d4;
+    --ide-hairline: #ffffff14;
+    --ide-outline: #ffffff33;
+    --ide-accent: #f06a43;
+    --ide-accent-soft: #f06a4326;
+    --ide-flash: #f06a4366;
+    --ide-red: #e2552f;
+    --ide-yellow: #d9a93b;
+    --ide-green: #6f7a45;
+    --ide-keyword: #f58460;
+    --ide-string: #d9c27a;
+    --ide-type: #9fc0e0;
+    --ide-gutter: #6b6574;
+    --ide-label: #8d8697;
+    --ide-key: #2a2830;
+  }
+
+  .dbg-sticky {
+    padding-block: 128px;
+  }
+
+  /* ---------- enhanced: sticky scrollytelling ---------- */
+  .dbg-wrap[data-enhanced] {
+    height: 420vh;
+  }
+
+  .dbg-wrap[data-enhanced] .dbg-sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100svh;
+    padding-block: 64px 0;
+  }
+
+  /* ---------- captions ---------- */
+  .captions {
+    margin-top: 32px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cap {
+    max-width: 26ch;
+    margin-bottom: 20px;
+    font: 600 var(--text-xl) / 1.35 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  .cap :global(mark) {
+    background: none;
+    box-shadow: inset 0 -0.38em 0 color-mix(in srgb, var(--color-accent) 45%, transparent);
+    color: inherit;
+  }
+
+  .dbg-wrap[data-enhanced] .captions {
+    position: relative;
+    min-height: 220px;
+  }
+
+  .dbg-wrap[data-enhanced] .cap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    opacity: 0;
+    filter: blur(4px);
+    pointer-events: none;
+    transform: translateY(18px);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      filter var(--duration-base),
+      visibility 0s var(--duration-base);
+    visibility: hidden;
+  }
+
+  .dbg-wrap[data-enhanced] .cap.on {
+    opacity: 1;
+    filter: none;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  /* ---------- IDE ---------- */
+  .ide {
+    overflow: hidden;
+    border: 1.5px solid var(--color-ink);
+    background: var(--ide-bg);
+    box-shadow: var(--shadow-hard);
+    color: var(--ide-fg);
+    font: 400 14px / 1.7 var(--font-mono);
+  }
+
+  .ide-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--ide-hairline);
+    background: var(--ide-bar);
+  }
+
+  .dots {
+    display: inline-flex;
+  }
+
+  .dots i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--ide-red);
+  }
+
+  .dots i:nth-child(2) {
+    background: var(--ide-yellow);
+  }
+
+  .dots i:nth-child(3) {
+    background: var(--ide-green);
+  }
+
+  .tab {
+    padding: 4px 10px;
+    border-top: 2px solid var(--ide-accent);
+    background: var(--ide-bg);
+    font-size: 12px;
+  }
+
+  .dbg-ctrl {
+    display: none;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .dbg-wrap[data-enhanced] .dbg-ctrl {
+    display: flex;
+  }
+
+  .ide-btn {
+    padding: 6px 8px;
+    border: 1px solid var(--ide-outline);
+    background: transparent;
+    color: var(--ide-fg);
+    cursor: pointer;
+    font: 700 11px / 1 var(--font-mono);
+  }
+
+  .ide-btn:hover {
+    border-color: var(--ide-accent);
+    background: var(--ide-accent);
+    color: var(--ide-bg);
+  }
+
+  /* ---------- code ---------- */
+  .code {
+    padding: 12px 0;
+    margin: 0;
+    counter-reset: ln;
+    list-style: none;
+  }
+
+  .code li {
+    position: relative;
+    padding: 1px 16px 1px 64px;
+    counter-increment: ln;
+    transition: background var(--duration-fast);
+  }
+
+  /* Tokens carry the spacing, so line breaks in the markup never show up in the code. */
+  .code li span {
+    white-space: pre-wrap;
+  }
+
+  .code li::before {
+    content: counter(ln);
+    position: absolute;
+    left: 0;
+    width: 34px;
+    color: var(--ide-gutter);
+    text-align: right;
+  }
+
+  .code li::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 42px;
+    width: 9px;
+    height: 9px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    background: var(--ide-red);
+    opacity: 0;
+  }
+
+  .code li.bp::after {
+    opacity: 1;
+  }
+
+  .code li.run {
+    background: var(--ide-accent-soft);
+    box-shadow: inset 3px 0 0 var(--ide-accent);
+  }
+
+  .code li.run::before {
+    content: '▶';
+    color: var(--ide-accent);
+  }
+
+  .code li.done {
+    opacity: 0.55;
+  }
+
+  .tok-keyword {
+    color: var(--ide-keyword);
+  }
+
+  .tok-string {
+    color: var(--ide-string);
+  }
+
+  .tok-type {
+    color: var(--ide-type);
+  }
+
+  /* ---------- panes ---------- */
+  .panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 190px;
+    border-top: 1px solid var(--ide-hairline);
+  }
+
+  .pane {
+    padding: 10px 14px;
+  }
+
+  .pane + .pane {
+    border-left: 1px solid var(--ide-hairline);
+  }
+
+  .pane-h {
+    margin-bottom: 6px;
+    color: var(--ide-label);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .vars {
+    display: none;
+    grid-template-columns: auto 1fr;
+    align-content: end;
+    gap: 2px 10px;
+    max-height: 168px;
+    margin: 0;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+
+  .vars.on {
+    display: grid;
+  }
+
+  .vars dt {
+    color: var(--ide-type);
+  }
+
+  .vars dd {
+    margin: 0;
+    color: var(--ide-string);
+    overflow-wrap: anywhere;
+  }
+
+  .dbg-wrap[data-enhanced] .vars .new {
+    animation: flash 1s var(--ease-out);
+  }
+
+  @keyframes flash {
+    from {
+      background: var(--ide-flash);
+    }
+
+    to {
+      background: transparent;
+    }
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* ---------- small screens ---------- */
+  @media (max-width: 860px) {
+    .dbg-sticky {
+      padding-block: 96px 64px;
+    }
+
+    .dbg-wrap[data-enhanced] .dbg-sticky {
+      align-items: flex-start;
+      padding-block: 72px 0;
+    }
+
+    .captions {
+      margin-top: 8px;
+    }
+
+    .cap {
+      font-size: 20px;
+    }
+
+    .dbg-wrap[data-enhanced] .captions {
+      min-height: 120px;
+    }
+
+    .ide {
+      font-size: 11.5px;
+    }
+
+    .code li {
+      padding-left: 44px;
+    }
+
+    .code li::before {
+      width: 24px;
+    }
+
+    .code li::after {
+      left: 30px;
+    }
+
+    .panes {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    /* No room for the Variables pane next to the code on a phone. */
+    .pane:first-child {
+      display: none;
+    }
+
+    .pane + .pane {
+      border-left: 0;
+    }
+  }
+</style>
