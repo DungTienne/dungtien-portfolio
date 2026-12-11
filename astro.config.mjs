@@ -1,4 +1,6 @@
 // @ts-check
+import { rename, rmdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
@@ -9,6 +11,24 @@ import { loadEnv } from 'vite';
 // astro.config runs before Vite exposes env, so read PUBLIC_SITE_URL explicitly.
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 const site = (process.env.PUBLIC_SITE_URL ?? env.PUBLIC_SITE_URL) || 'https://dungtienne.id.vn';
+
+/**
+ * Workers Static Assets (`not_found_handling: "404-page"`) looks for `<dir>/404.html`, but Astro
+ * emits `en/404/index.html` for every page except the root one. Flatten it so /en/* gets the
+ * English 404 page. Runs after the build, on the final client output.
+ * @type {import('astro').AstroIntegration}
+ */
+const flatEnglish404 = {
+  name: 'flat-english-404',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      const from = fileURLToPath(new URL('en/404/index.html', dir));
+      const to = fileURLToPath(new URL('en/404.html', dir));
+      await rename(from, to);
+      await rmdir(fileURLToPath(new URL('en/404/', dir)));
+    },
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -60,7 +80,8 @@ export default defineConfig({
       fallbacks: ['cursive'],
     },
   ],
-  integrations: [react(), sitemap()],
+  // The 404 pages are served for unknown URLs and are noindex, so they stay out of the sitemap.
+  integrations: [react(), sitemap({ filter: (page) => !/\/404\/?$/.test(page) }), flatEnglish404],
   i18n: {
     defaultLocale: 'vi',
     locales: ['vi', 'en'],

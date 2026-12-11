@@ -1,0 +1,222 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  title: string;
+  summary: string;
+  version?: string;
+  os?: string;
+  /** Printed on the back of the box, in content order. */
+  specs: Project['data']['specs'];
+  lang: Lang;
+}
+
+const { title, summary, version, os, specs, lang } = Astro.props;
+const t = useTranslations(lang);
+const backSpecs = specs.slice(0, 4);
+---
+
+{/*
+  Decorative: every fact on the box is also on the page as text (meta line, spec table).
+  The product colour (--c) comes from the page wrapper. Six real faces; the back one shows specs.
+*/}
+<div class="stage" aria-hidden="true">
+  <div class="big">
+    <div class="face front">
+      <div class="stripe"></div>
+      <p class="name">{title}</p>
+      <p class="sum">{summary}</p>
+      <p class="ver">
+        <span>{version}</span>
+        <span>{os}</span>
+      </p>
+    </div>
+    <div class="face back">
+      {backSpecs.map((spec) => (
+        <p>
+          <b>{spec.label}</b>
+          <br />
+          {spec.value}
+        </p>
+      ))}
+      <p class="barcode">▮▮▮ ▮ ▮▮ ▮▮▮▮ ▮ ▮▮</p>
+    </div>
+    <div class="face left">
+      <span>{title}</span>
+    </div>
+    <div class="face right"></div>
+    <div class="face top"></div>
+    <div class="face bottom"></div>
+  </div>
+  <p class="note">{t('project.stageNote')}</p>
+</div>
+
+<style>
+  .stage {
+    display: grid;
+    place-items: center;
+    padding: 48px 0;
+    perspective: 1400px;
+  }
+
+  /* Sizes derive from one width so the side faces always meet the front/back faces. */
+  .big {
+    --w: min(320px, 70vw);
+    --h: calc(var(--w) * 4 / 3);
+    --d: 90px;
+    position: relative;
+    width: var(--w);
+    aspect-ratio: 3 / 4;
+    transform: rotateY(-24deg) rotateX(6deg);
+    transform-style: preserve-3d;
+    animation: turn 12s var(--ease-in-out) infinite;
+  }
+
+  .face {
+    position: absolute;
+    border: 1.5px solid var(--color-ink);
+    color: #f6f0e3;
+  }
+
+  /* The box is a physical object: its print colours stay the same in light and dark. */
+  .front {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    background: var(--c);
+    transform: translateZ(calc(var(--d) / 2));
+    inset: 0;
+  }
+
+  .back {
+    inset: 0;
+    padding: 24px;
+    background: color-mix(in srgb, var(--c) 82%, #000);
+    font: 400 12px / 1.5 var(--font-mono);
+    transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+  }
+
+  .back p {
+    margin-bottom: 12px;
+  }
+
+  .back b {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .back .barcode {
+    margin-top: 16px;
+    letter-spacing: 0.1em;
+  }
+
+  .left,
+  .right {
+    top: 0;
+    bottom: 0;
+    left: calc(50% - var(--d) / 2);
+    width: var(--d);
+    background: color-mix(in srgb, var(--c) 65%, #000);
+  }
+
+  .left {
+    display: grid;
+    place-items: center;
+    transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+  }
+
+  .left span {
+    font: 800 20px / 1 var(--font-display);
+    letter-spacing: 0.02em;
+    writing-mode: vertical-rl;
+  }
+
+  .right {
+    transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+  }
+
+  .top,
+  .bottom {
+    right: 0;
+    left: 0;
+    top: calc(50% - var(--d) / 2);
+    height: var(--d);
+  }
+
+  .top {
+    background: color-mix(in srgb, var(--c) 90%, #fff);
+    transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+  }
+
+  .bottom {
+    background: color-mix(in srgb, var(--c) 55%, #000);
+    transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+  }
+
+  .stripe {
+    width: 40%;
+    height: 10px;
+    background: #f6f0e3;
+  }
+
+  .name {
+    margin-top: auto;
+    font: 800 calc(var(--w) * 0.125) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .sum {
+    margin-top: 8px;
+    font: 600 15px / 1.4 var(--font-body);
+  }
+
+  .ver {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 32px;
+    font: 700 12px / 1 var(--font-mono);
+  }
+
+  .note {
+    margin-top: 24px;
+    color: var(--color-muted);
+    font: 400 var(--text-xs) / 1 var(--font-mono);
+  }
+
+  /* Rests on an angled view that shows the front; the back is still readable as page text. */
+  @keyframes turn {
+    0%,
+    30% {
+      transform: rotateY(-24deg) rotateX(6deg);
+    }
+
+    50%,
+    70% {
+      transform: rotateY(-204deg) rotateX(6deg);
+    }
+
+    100% {
+      transform: rotateY(-384deg) rotateX(6deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .big {
+      animation: none;
+    }
+
+    .note {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .stage {
+      padding: 32px 0;
+    }
+  }
+</style>

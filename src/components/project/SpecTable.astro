@@ -1,0 +1,53 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  specs: Project['data']['specs'];
+  tech: Project['data']['tech'];
+  lang: Lang;
+}
+
+const { specs, tech, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{(specs.length > 0 || tech.length > 0) && (
+  <section
+    aria-labelledby="specs-title"
+    class="grid grid-cols-[0.8fr_1.2fr] items-start gap-16 border-t border-line py-24 max-[860px]:grid-cols-1 max-[860px]:gap-8"
+  >
+    <div>
+      <SectionHead
+        eyebrow={t('project.specs.eyebrow')}
+        title={t('project.specs.title')}
+        titleId="specs-title"
+      />
+      {tech.length > 0 && (
+        <>
+          <p class="mt-4 text-lg text-muted">{t('project.specs.built')}</p>
+          <ul class="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
+            {tech.map((item) => (
+              <li class="border-[1.5px] border-ink bg-surface px-[11px] pt-[9px] pb-[11px] text-sm leading-none font-semibold shadow-[0_3px_0_var(--color-ink)]">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+    {specs.length > 0 && (
+      <dl class="m-0 border-[1.5px] border-ink">
+        {specs.map((spec) => (
+          <div class="grid grid-cols-[200px_1fr] border-b border-line last:border-b-0 max-[600px]:grid-cols-1">
+            <dt class="m-0 border-r border-line bg-surface px-[18px] py-3.5 font-mono text-sm leading-[1.4] font-bold max-[600px]:border-r-0">
+              {spec.label}
+            </dt>
+            <dd class="m-0 px-[18px] py-3.5">{spec.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </section>
+)}

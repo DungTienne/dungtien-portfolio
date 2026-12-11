@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCount, formatFollowers, formatViews } from './format';
+import { formatCount, formatFollowers, formatReleaseDate, formatViews } from './format';
 
 describe('formatFollowers', () => {
   it('floors to the nearest thousand and appends "+"', () => {
@@ -53,5 +53,18 @@ describe('formatCount', () => {
     expect(formatCount(1234, 'en')).toBe('1,234');
     expect(formatCount(41.9, 'en')).toBe('41');
     expect(formatCount(-3, 'en')).toBe('0');
+  });
+});
+
+describe('formatReleaseDate', () => {
+  const date = new Date('2026-12-02');
+
+  it('uses day/month/year in Vietnamese and a short month in English', () => {
+    expect(formatReleaseDate(date, 'vi')).toBe('02/12/2026');
+    expect(formatReleaseDate(date, 'en')).toBe('Dec 2, 2026');
+  });
+
+  it('does not shift the day with the local time zone', () => {
+    expect(formatReleaseDate(new Date('2026-01-01'), 'vi')).toBe('01/01/2026');
   });
 });

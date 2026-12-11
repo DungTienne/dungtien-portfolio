@@ -106,6 +106,8 @@ Trang `vi` và `en` dùng chung component trang; file trong `pages/en/` chỉ tr
 - i18n: `src/i18n/ui.ts` (từ điển, `en` có kiểu `Record<UiKey, string>` nên thiếu key là lỗi TS) + `src/i18n/utils.ts` (`getLangFromUrl`, `useTranslations` có thay `{tham_số}`, `localizePath`, `getAlternatePath`). Tạo sớm ở phần 02; phần 04 chỉ thêm key/nội dung.
 - Cảnh 3D: `src/scripts/three/room.ts` (`mountRoom(el, data)` trả hàm dọn), `textures.ts`, `css.ts` (đọc token/font từ CSS variable – Fonts API đặt tên family có hậu tố băm). Dữ liệu cảnh dựng ở server bằng `src/lib/roomData.ts`, truyền qua `data-room`. Nạp lười bằng `src/scripts/lazy.ts` (`whenVisible` + `whenIdle`). Mê cung: thuật toán thuần ở `src/lib/maze.ts` (có seed, có test), vẽ ở `src/scripts/three/maze.ts`; `dispose.ts` dọn scene dùng chung; `three` nằm trong một chunk chung cho cả 2 cảnh.
 - Player TikTok: `TikTokPlayer.astro` (một `<dialog>`/trang), iframe `https://www.tiktok.com/player/v1/<id>` chỉ tạo khi mở; id lấy bằng `getTikTokVideoId` (`src/lib/tiktok.ts`).
+- 404: `src/pages/404.astro` + `src/pages/en/404.astro`; integration `flatEnglish404` (astro.config.mjs) đổi `en/404/index.html` → `en/404.html`; `wrangler.jsonc` `assets.not_found_handling: "404-page"` (Workers phục vụ 404.html gần nhất theo thư mục).
+- SEO có cấu trúc: `BaseLayout` prop `jsonLd`, dựng bằng `src/lib/seo.ts`.
 - Brief dịch vụ → form: `ServicePipeline` ghi `sessionStorage.contactBrief = {service, scale}` và phát `window` event `contactprefill` (hằng ở `src/lib/pipeline.ts`); form liên hệ (phần 10) đọc/nghe để điền sẵn.
 - Gợi ý ngôn ngữ: `localStorage.langHintDismissed = '1'` khi người xem đóng dải gợi ý.
 

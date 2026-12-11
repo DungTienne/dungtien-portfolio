@@ -37,3 +37,15 @@ export function formatViews(count: number, lang: Lang): string {
 export function formatCount(count: number, lang: Lang): string {
   return numberFormat(lang).format(Math.max(0, Math.trunc(count)));
 }
+
+/**
+ * Release date as written in the changelog: "02/12/2026" (vi) / "Dec 2, 2026" (en).
+ * Dates in content are UTC midnight (`2026-12-02`), so format in UTC to avoid a day shift.
+ */
+export function formatReleaseDate(date: Date, lang: Lang): string {
+  const options: Intl.DateTimeFormatOptions =
+    lang === 'vi'
+      ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }
+      : { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
+  return new Intl.DateTimeFormat(LOCALES[lang], options).format(date);
+}

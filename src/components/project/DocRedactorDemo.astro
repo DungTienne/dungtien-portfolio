@@ -1,0 +1,247 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { countRedactions, parseRedactions } from '../../lib/redactor';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const lineKeys = [
+  'redactor.doc.line1',
+  'redactor.doc.line2',
+  'redactor.doc.line3',
+  'redactor.doc.line4',
+  'redactor.doc.line5',
+] as const;
+const lines = lineKeys.map((key) => t(key));
+const count = countRedactions(lines);
+const done = t('redactor.done', { n: count });
+---
+
+{/*
+  Progressive: the server renders the finished state (every sensitive part already blacked out),
+  which is also what reduced-motion visitors and no-JS visitors see. The script resets it and
+  replays the scan line when the document scrolls into view.
+*/}
+<section
+  aria-labelledby="demo-title"
+  class="grid grid-cols-[0.8fr_1.2fr] items-start gap-16 border-t border-line py-24 max-[860px]:grid-cols-1 max-[860px]:gap-8"
+  data-redactor
+  data-label-scanning={t('redactor.scanning', { n: '{n}' })}
+  data-label-done={t('redactor.done', { n: '{n}' })}
+  data-label-ready={t('redactor.ready')}
+>
+  <SectionHead
+    eyebrow={t('redactor.eyebrow')}
+    title={t('redactor.title')}
+    titleId="demo-title"
+    lead={t('redactor.lead')}
+  />
+  <div>
+    <div class="doc" role="img" aria-label={t('redactor.docLabel')} data-doc>
+      <span class="scan" data-scan aria-hidden="true"></span>
+      <div aria-hidden="true">
+        <h3>{t('redactor.doc.title')}</h3>
+        {lines.map((line) => (
+          <p>
+            {parseRedactions(line).map((segment) =>
+              segment.pii ? <span class="pii hit">{segment.text}</span> : segment.text,
+            )}
+          </p>
+        ))}
+      </div>
+    </div>
+    <div class="bar">
+      <span class="found" aria-hidden="true" data-found>
+        {done}
+      </span>
+      <p class="sr-only" role="status" data-status>
+        {done}
+      </p>
+      <button
+        type="button"
+        hidden
+        data-rescan
+        class="inline-flex cursor-pointer items-center gap-2 border-[1.5px] border-ink bg-transparent px-[18px] py-[14px] font-mono text-sm leading-none font-bold text-ink transition-[transform,box-shadow,background-color,color] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-accent hover:text-on-accent hover:shadow-hard active:translate-none active:shadow-none"
+      >
+        {t('redactor.rescan')}
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-redactor]');
+  const doc = root?.querySelector<HTMLElement>('[data-doc]');
+  const scan = root?.querySelector<HTMLElement>('[data-scan]');
+  const found = root?.querySelector<HTMLElement>('[data-found]');
+  const status = root?.querySelector<HTMLElement>('[data-status]');
+  const rescan = root?.querySelector<HTMLButtonElement>('[data-rescan]');
+
+  if (root && doc && scan && found && status && rescan) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const parts = [...doc.querySelectorAll<HTMLElement>('.pii')];
+    const labels = {
+      scanning: root.dataset.labelScanning ?? '',
+      done: root.dataset.labelDone ?? '',
+      ready: root.dataset.labelReady ?? '',
+    };
+    const DURATION = 2600;
+    let frame = 0;
+    let running = false;
+    let played = false;
+
+    // "{n}" becomes a bold number; the text around it stays plain text.
+    const fill = (template: string, n: number) => {
+      const [before = '', after = ''] = template.split('{n}');
+      const bold = document.createElement('b');
+      bold.textContent = String(n);
+      found.replaceChildren(before, bold, after);
+    };
+
+    const finish = (n: number) => {
+      scan.style.opacity = '0';
+      fill(labels.done, n);
+      status.textContent = labels.done.replace('{n}', String(n));
+      running = false;
+    };
+
+    const run = () => {
+      cancelAnimationFrame(frame);
+      running = true;
+      played = true;
+      for (const part of parts) part.classList.remove('hit', 'flash');
+      if (reduceMotion.matches) {
+        for (const part of parts) part.classList.add('hit');
+        finish(parts.length);
+        return;
+      }
+      const height = doc.offsetHeight;
+      const start = performance.now();
+      let hits = 0;
+      scan.style.opacity = '1';
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - start) / DURATION);
+        const y = progress * height;
+        scan.style.top = `${y}px`;
+        for (const part of parts) {
+          if (part.classList.contains('flash')) continue;
+          if (part.offsetTop + part.offsetHeight / 2 <= y) {
+            part.classList.add('flash');
+            hits += 1;
+            setTimeout(() => part.classList.add('hit'), 220);
+          }
+        }
+        fill(labels.scanning, hits);
+        if (progress < 1) frame = requestAnimationFrame(step);
+        else finish(hits);
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    const arm = () => {
+      rescan.hidden = reduceMotion.matches;
+      if (reduceMotion.matches) return;
+      // With motion allowed the document starts clean and is scanned when it comes into view.
+      for (const part of parts) part.classList.remove('hit', 'flash');
+      found.textContent = labels.ready;
+    };
+
+    arm();
+    rescan.addEventListener('click', run);
+    reduceMotion.addEventListener('change', () => {
+      cancelAnimationFrame(frame);
+      running = false;
+      if (reduceMotion.matches) {
+        for (const part of parts) part.classList.add('hit');
+        scan.style.opacity = '0';
+        fill(labels.done, parts.length);
+        rescan.hidden = true;
+      } else {
+        played = false;
+        arm();
+      }
+    });
+    new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting && !running && !played && !reduceMotion.matches) run();
+      },
+      { threshold: 0.5 },
+    ).observe(doc);
+  }
+</script>
+
+<style>
+  /* The sample page is paper: it keeps its colours in dark mode, like the product box. */
+  .doc {
+    position: relative;
+    padding: 32px;
+    border: 1.5px solid #1d1b16;
+    background: #fbf8f1;
+    box-shadow: 4px 4px 0 var(--color-ink);
+    color: #1d1b16;
+    font: 400 15px / 1.9 var(--font-body);
+    overflow: hidden;
+  }
+
+  .doc h3 {
+    margin-bottom: 16px;
+    font: 700 13px / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  /*
+    The black bar is a background that grows left to right, so a part that wraps onto two lines
+    is covered on both lines (`box-decoration-break: clone`).
+  */
+  .pii {
+    padding: 0 3px;
+    margin: 0 -3px;
+    background: linear-gradient(#1d1b16, #1d1b16) left center / 0% 100% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 260ms var(--ease-in-out);
+  }
+
+  .pii.hit {
+    background-size: 100% 100%;
+  }
+
+  .pii.flash:not(.hit) {
+    background-color: #e2552f55;
+  }
+
+  .scan {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: #e2552f;
+    box-shadow: 0 0 0 1px #e2552f33;
+    opacity: 0;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .found {
+    color: var(--color-muted);
+    font: 400 var(--text-sm) / 1.4 var(--font-mono);
+  }
+
+  .found :global(b) {
+    color: var(--color-accent-text);
+  }
+</style>

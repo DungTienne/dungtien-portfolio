@@ -1,0 +1,54 @@
+---
+import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{/* Bridges the product to the freelance service: an inverted ink block with one link. */}
+<section
+  aria-labelledby="custom-title"
+  class="flex flex-wrap items-center justify-between gap-8 bg-ink px-12 py-16 text-bg max-[700px]:px-6 max-[700px]:py-8"
+>
+  <div>
+    <h2
+      id="custom-title"
+      class="max-w-[18ch] font-display text-2xl font-extrabold tracking-[-0.03em]"
+    >
+      {t('project.custom.title')}
+    </h2>
+    <p class="mt-3 max-w-[46ch] opacity-75">{t('project.custom.desc')}</p>
+  </div>
+  <a href={localizePath('/#lien-he', lang)} class="cta">
+    {t('project.custom.cta')}
+  </a>
+</section>
+
+<style>
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 14px 18px;
+    border: 1.5px solid var(--color-bg);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font: 700 var(--text-sm) / 1 var(--font-mono);
+    text-decoration: none;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      background var(--duration-fast);
+  }
+
+  .cta:hover,
+  .cta:focus-visible {
+    background: var(--color-accent);
+    box-shadow: 4px 4px 0 var(--color-bg);
+    color: var(--color-on-accent);
+    transform: translate(-2px, -2px);
+  }
+</style>

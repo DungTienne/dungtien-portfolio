@@ -5,6 +5,12 @@ export function isExternalUrl(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
+/** True for the "#" (or empty) placeholder the owner has not replaced with a real URL yet. */
+export function isPlaceholderUrl(url: string): boolean {
+  const trimmed = url.trim();
+  return trimmed === '' || trimmed === '#';
+}
+
 export type ProductLinkType = 'demo' | 'download' | 'github';
 
 /**

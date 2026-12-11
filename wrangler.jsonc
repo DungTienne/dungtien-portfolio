@@ -3,7 +3,9 @@
   "name": "portfolio",
   // Must not be later than the workerd bundled with the installed wrangler.
   "compatibility_date": "2026-12-01",
-  // The adapter generates `main` and `assets` (dist/client) at build time.
+  // The adapter generates `main` and `assets.directory` (dist/client) at build time and merges the rest.
+  // Unknown URLs get the nearest 404 page up the tree: /en/* gets en/404, everything else 404.html.
+  "assets": { "not_found_handling": "404-page" },
   // *.workers.dev URL + per-version preview URLs for non-main branches (docs/deploy.md).
   "workers_dev": true,
   "preview_urls": true,

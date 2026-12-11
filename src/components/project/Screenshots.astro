@@ -1,0 +1,58 @@
+---
+/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex -- the scrollable gallery must take focus so keyboard users can scroll it */
+import { Image } from 'astro:assets';
+import SectionHead from '../ui/SectionHead.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  screenshots: Project['data']['screenshots'];
+  lang: Lang;
+}
+
+const { screenshots, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{/* Rendered only when the content has screenshots; there is no empty placeholder frame. */}
+{screenshots.length > 0 && (
+  <section aria-labelledby="screenshots-title" class="border-t border-line py-24">
+    <SectionHead
+      class="mb-8"
+      eyebrow={t('project.screenshots.eyebrow')}
+      title={t('project.screenshots.title')}
+      titleId="screenshots-title"
+    />
+    {/* Scrollable region: focusable so keyboard users can scroll it sideways. */}
+    <div
+      role="region"
+      aria-label={t('project.screenshots.label')}
+      tabindex="0"
+      class="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4"
+    >
+      {screenshots.map((shot) => (
+        <figure class="m-0 flex-[0_0_min(640px,85%)] snap-start">
+          <div class="border-[1.5px] border-ink bg-surface">
+            <div
+              class="flex h-7 items-center gap-1.5 border-b-[1.5px] border-ink px-2.5"
+              aria-hidden="true"
+            >
+              <i class="size-[9px] rounded-full border-[1.5px] border-ink"></i>
+              <i class="size-[9px] rounded-full border-[1.5px] border-ink"></i>
+              <i class="size-[9px] rounded-full border-[1.5px] border-ink"></i>
+            </div>
+            <Image
+              src={shot.src}
+              alt={shot.alt}
+              widths={[640, 1280]}
+              sizes="(min-width: 860px) 640px, 85vw"
+              loading="lazy"
+              class="block aspect-16/10 h-auto w-full object-cover"
+            />
+          </div>
+          <figcaption class="mt-3 text-sm text-muted">{shot.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+)}

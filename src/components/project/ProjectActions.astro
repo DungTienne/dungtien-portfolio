@@ -1,0 +1,54 @@
+---
+import Button from '../ui/Button.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { isExternalUrl, isPlaceholderUrl } from '../../lib/links';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  links: Project['data']['links'];
+  lang: Lang;
+}
+
+const { links, lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Links keep their content order; their kind decides the look (download/demo solid, source ghost).
+const actions = links.map((link) => ({
+  ...link,
+  text: link.label ?? t(`project.action.${link.type}`),
+  variant: link.type === 'github' ? ('ghost' as const) : ('solid' as const),
+  soon: isPlaceholderUrl(link.url),
+  external: isExternalUrl(link.url),
+}));
+
+const soonClass =
+  'inline-flex cursor-not-allowed items-center gap-2 border-[1.5px] border-dashed border-muted bg-transparent px-[18px] py-[14px] font-mono text-sm leading-none font-bold text-muted';
+---
+
+{actions.length > 0 && (
+  <ul class="m-0 mt-8 flex list-none flex-wrap gap-2 p-0" aria-label={t('project.actionsLabel')}>
+    {actions.map((action) => (
+      <li>
+        {action.soon ? (
+          // Not a link: "#" means the file or page does not exist yet (decision 2 of plan 09).
+          <button type="button" aria-disabled="true" class={soonClass}>
+            <span>{action.text}</span>
+            <span class="text-xs font-normal">· {t('project.comingSoon')}</span>
+          </button>
+        ) : (
+          <Button
+            href={action.url}
+            variant={action.variant}
+            target={action.external ? '_blank' : undefined}
+            rel={action.external ? 'noopener' : undefined}
+          >
+            {action.type === 'download' && <span aria-hidden="true">↓</span>}
+            <span>{action.text}</span>
+            {action.external && action.type !== 'download' && <span aria-hidden="true">↗</span>}
+            {action.external && <span class="sr-only">{t('a11y.newTab')}</span>}
+          </Button>
+        )}
+      </li>
+    ))}
+  </ul>
+)}

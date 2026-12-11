@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import LangHint from '../components/LangHint.astro';
 import { getAlternatePath, useTranslations, type Lang } from '../i18n/utils';
+import { serializeJsonLd, type JsonLd } from '../lib/seo';
 import { getSiteUrl } from '../lib/site';
 
 interface Props {
@@ -16,9 +17,19 @@ interface Props {
   noindex?: boolean;
   /** Header sits transparent over a full-screen hero (home page). */
   overlay?: boolean;
+  /** Schema.org objects, each emitted as its own JSON-LD script (escaped by `serializeJsonLd`). */
+  jsonLd?: readonly JsonLd[];
 }
 
-const { title, description, lang, ogImage, noindex = false, overlay = false } = Astro.props;
+const {
+  title,
+  description,
+  lang,
+  ogImage,
+  noindex = false,
+  overlay = false,
+  jsonLd = [],
+} = Astro.props;
 const t = useTranslations(lang);
 
 const siteUrl = getSiteUrl();
@@ -66,6 +77,10 @@ const bodyPreload = preloadSubsets.map((subset) => ({ subset, weight: 400 }));
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#EFE7D8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151417" media="(prefers-color-scheme: dark)" />
+
+    {jsonLd.map((data) => (
+      <script type="application/ld+json" set:html={serializeJsonLd(data)} />
+    ))}
 
     <Font cssVariable="--font-bricolage" preload={displayPreload} />
     <Font cssVariable="--font-be-vietnam" preload={bodyPreload} />

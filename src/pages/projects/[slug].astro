@@ -1,0 +1,13 @@
+---
+import ProjectPage from '../../components/pages/ProjectPage.astro';
+import { getProjectSlugs } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const slugs = await getProjectSlugs();
+  return slugs.map((slug) => ({ params: { slug }, props: { slug } }));
+}
+
+const { slug } = Astro.props;
+---
+
+<ProjectPage lang="vi" slug={slug} />

@@ -1,0 +1,47 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
+import type { Project } from '../../lib/content';
+import { projectPath } from '../../lib/siteRoutes';
+
+interface Props {
+  projects: readonly Project[];
+  lang: Lang;
+}
+
+const { projects, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{projects.length > 0 && (
+  <section aria-labelledby="others-title" class="pt-24">
+    <SectionHead
+      class="mb-8"
+      eyebrow={t('project.others.eyebrow')}
+      title={t('project.others.title')}
+      titleId="others-title"
+    />
+    <ul class="m-0 grid list-none grid-cols-2 gap-6 p-0 max-[700px]:grid-cols-1">
+      {projects.map((other) => (
+        <li>
+          <a
+            href={localizePath(projectPath(other.slug), lang)}
+            style={`--oc:${other.data.color}`}
+            class="grid grid-cols-[72px_1fr_auto] items-center gap-4 border-[1.5px] border-ink p-4 no-underline transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard focus-visible:-translate-x-0.5 focus-visible:-translate-y-0.5 focus-visible:shadow-hard"
+          >
+            <span class="aspect-3/4 border-[1.5px] border-ink bg-(--oc)" aria-hidden="true"></span>
+            <span>
+              <b class="block font-display text-lg leading-[1.2] font-extrabold">
+                {other.data.title}
+              </b>
+              <span class="text-sm text-muted">{other.data.summary}</span>
+            </span>
+            <span class="font-mono text-lg leading-none font-bold" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

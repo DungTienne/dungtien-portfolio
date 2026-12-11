@@ -1,0 +1,18 @@
+---
+interface Props {
+  text: string;
+  /** Solid border for a note that is part of a block (e.g. under a demo), dashed by default. */
+  class?: string;
+}
+
+const { text, class: className } = Astro.props;
+---
+
+<p
+  class:list={[
+    'mt-6 max-w-[60ch] border border-dashed border-muted px-4 py-3 text-sm leading-normal text-muted',
+    className,
+  ]}
+>
+  {text}
+</p>

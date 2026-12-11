@@ -3,6 +3,7 @@ import ThemeToggle from './islands/ThemeToggle';
 import Chip from './ui/Chip.astro';
 import { LANGS, getAlternatePath, localizePath, useTranslations, type Lang } from '../i18n/utils';
 import { getProfile } from '../lib/content';
+import { HOME_SECTIONS } from '../lib/siteRoutes';
 
 interface Props {
   lang: Lang;
@@ -13,16 +14,6 @@ interface Props {
 const { lang, overlay = false } = Astro.props;
 const t = useTranslations(lang);
 const { name } = await getProfile();
-
-// Section ids are Vietnamese in both languages so anchors stay stable across /vi and /en.
-const navItems = [
-  { id: 'gioi-thieu', key: 'nav.about' },
-  { id: 'kinh-nghiem', key: 'nav.experience' },
-  { id: 'san-pham', key: 'nav.products' },
-  { id: 'dich-vu', key: 'nav.services' },
-  { id: 'tiktok', key: 'nav.tiktok' },
-  { id: 'lien-he', key: 'nav.contact' },
-] as const;
 ---
 
 <header
@@ -43,7 +34,7 @@ const navItems = [
     aria-label={t('nav.label')}
     class="flex gap-6 font-body text-sm leading-none font-medium max-[860px]:hidden"
   >
-    {navItems.map(({ id, key }) => (
+    {HOME_SECTIONS.map(({ id, key }) => (
       <a
         href={localizePath(`/#${id}`, lang)}
         class="relative no-underline after:absolute after:right-full after:-bottom-[5px] after:left-0 after:h-0.5 after:bg-accent after:transition-[right] after:duration-350 after:ease-out hover:after:right-0 focus-visible:after:right-0"

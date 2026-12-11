@@ -1,0 +1,257 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+
+interface Props {
+  /** Real routes of this language, already sorted (see `buildSiteRoutes`). */
+  routes: readonly string[];
+  lang: Lang;
+}
+
+const { routes, lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Templates keep their {placeholders}; the script fills them with the live values.
+const labels = {
+  call: t('notFound.call'),
+  step: t('notFound.step'),
+  smaller: t('notFound.smaller'),
+  larger: t('notFound.larger'),
+  hit: t('notFound.hit'),
+  miss: t('notFound.miss'),
+  result: t('notFound.result'),
+};
+---
+
+{/*
+  The animation is decoration (aria-hidden); a screen reader hears only the final result.
+  Without JS the sorted route array is still shown, just not searched.
+*/}
+<div data-bs404 data-labels={JSON.stringify(labels)} style={`--cols:${routes.length}`}>
+  <div class="arr" data-arr aria-hidden="true">
+    {routes.map((route, index) => (
+      <div class="cell" data-route={route}>
+        <small>[{index}]</small>
+        {route}
+      </div>
+    ))}
+    <span class="ptr lo" data-ptr="lo">
+      lo
+    </span>
+    <span class="ptr hi" data-ptr="hi">
+      hi
+    </span>
+    <span class="ptr m" data-ptr="m">
+      mid
+    </span>
+  </div>
+  <p class="log" aria-hidden="true" data-log></p>
+  <p class="sr-only" role="status" data-status></p>
+</div>
+
+<script>
+  import { binarySearchSteps, normalizeQuery } from '../../lib/binarySearch';
+
+  const root = document.querySelector<HTMLElement>('[data-bs404]');
+  const arr = root?.querySelector<HTMLElement>('[data-arr]');
+  const log = root?.querySelector<HTMLElement>('[data-log]');
+  const status = root?.querySelector<HTMLElement>('[data-status]');
+  // The button lives in the page's action row, next to the navigation links.
+  const again = document.querySelector<HTMLButtonElement>('[data-again]');
+
+  if (root && arr && log && status && again) {
+    const labels = JSON.parse(root.dataset.labels ?? '{}') as Record<string, string>;
+    const cells = [...arr.querySelectorAll<HTMLElement>('.cell')];
+    const routes = cells.map((cell) => cell.dataset.route ?? '');
+    const pointer = (name: string) => arr.querySelector<HTMLElement>(`[data-ptr="${name}"]`);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const query = normalizeQuery(location.pathname);
+    const quoted = `"${query}"`;
+    const BOLD = new Set(['query', 'route', 'ret']);
+
+    // Fills {placeholders} with text nodes (never HTML); the values listed in BOLD are emphasised.
+    const render = (template: string, params: Record<string, string | number>) => {
+      const nodes: (string | Node)[] = [];
+      for (const [index, piece] of template.split(/\{(\w+)\}/).entries()) {
+        if (index % 2 === 0) {
+          if (piece) nodes.push(piece);
+          continue;
+        }
+        const value = String(params[piece] ?? '');
+        if (BOLD.has(piece)) {
+          const strong = document.createElement('b');
+          strong.textContent = value;
+          nodes.push(strong);
+        } else {
+          nodes.push(value);
+        }
+      }
+      log.replaceChildren(...nodes);
+    };
+
+    const place = (name: string, index: number) => {
+      const el = pointer(name);
+      const cell = cells[index];
+      if (!el) return;
+      if (!cell) {
+        el.style.opacity = '0';
+        return;
+      }
+      el.style.opacity = '1';
+      el.style.left = `${cell.offsetLeft + cell.offsetWidth / 2}px`;
+    };
+
+    let view = { lo: 0, hi: routes.length - 1, mid: -1 };
+    const showPointers = () => {
+      place('lo', view.lo);
+      place('hi', view.lo === view.hi ? -1 : view.hi);
+      place('m', view.mid);
+      const lo = pointer('lo');
+      if (lo) lo.textContent = view.lo === view.hi ? 'lo = hi' : 'lo';
+    };
+
+    const sleep = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, reduceMotion.matches ? 0 : ms));
+    let token = 0;
+
+    const search = async () => {
+      const mine = ++token;
+      for (const cell of cells) cell.classList.remove('out', 'mid');
+      const { steps, index } = binarySearchSteps(routes, query);
+      render(labels.call ?? '', { query: quoted });
+      for (const [number, step] of steps.entries()) {
+        if (mine !== token) return;
+        view = { lo: step.lo, hi: step.hi, mid: step.mid };
+        showPointers();
+        for (const [i, cell] of cells.entries()) {
+          cell.classList.toggle('out', i < step.lo || i > step.hi);
+          cell.classList.toggle('mid', i === step.mid);
+        }
+        const route = routes[step.mid] ?? '';
+        if (step.cmp === 0) {
+          render(labels.hit ?? '', { mid: step.mid, route: `"${route}"` });
+        } else {
+          render(labels.step ?? '', {
+            step: number + 1,
+            query: quoted,
+            mid: step.mid,
+            route: `"${route}"`,
+            direction: (step.cmp < 0 ? labels.smaller : labels.larger) ?? '',
+          });
+        }
+        await sleep(1100);
+      }
+      if (mine !== token) return;
+      if (index === -1) {
+        view = { ...view, mid: -1 };
+        showPointers();
+        for (const cell of cells) {
+          cell.classList.add('out');
+          cell.classList.remove('mid');
+        }
+        render(labels.miss ?? '', { steps: steps.length, ret: 'return -1' });
+      }
+      status.textContent = (labels.result ?? '')
+        .replace('{query}', quoted)
+        .replace('{steps}', String(steps.length));
+    };
+
+    again.hidden = false;
+    again.addEventListener('click', () => void search());
+    window.addEventListener('resize', showPointers);
+    void search();
+  }
+</script>
+
+<style>
+  /* One row on wide screens so the lo/hi/mid pointers can sit above and below it. */
+  .arr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 6px;
+    padding: 34px 0;
+  }
+
+  .cell {
+    padding: 12px 8px;
+    border: 1.5px solid var(--color-ink);
+    background: var(--color-surface);
+    font: 400 12px / 1.3 var(--font-mono);
+    overflow-wrap: anywhere;
+    text-align: center;
+    transition:
+      opacity var(--duration-base),
+      background var(--duration-base),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .cell small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-muted);
+    font-size: 10px;
+  }
+
+  .cell.out {
+    opacity: 0.28;
+  }
+
+  .cell.mid {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    transform: translateY(-6px);
+  }
+
+  .cell.mid small {
+    color: inherit;
+  }
+
+  .ptr {
+    position: absolute;
+    font: 700 12px / 1 var(--font-mono);
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: left var(--duration-base) var(--ease-out);
+    white-space: nowrap;
+  }
+
+  .ptr.lo,
+  .ptr.hi {
+    bottom: 0;
+  }
+
+  .ptr.m {
+    top: 0;
+    color: var(--color-accent-text);
+  }
+
+  .ptr.lo::before,
+  .ptr.hi::before {
+    content: '▲';
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10px;
+    text-align: center;
+  }
+
+  .log {
+    min-height: 3.4em;
+    color: var(--color-muted);
+    font: 400 var(--text-sm) / 1.7 var(--font-mono);
+  }
+
+  .log :global(b) {
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 860px) {
+    .arr {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding-top: 8px;
+    }
+
+    .ptr {
+      display: none;
+    }
+  }
+</style>
