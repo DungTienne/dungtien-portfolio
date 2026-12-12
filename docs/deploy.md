@@ -58,7 +58,7 @@ Code đã có header bảo mật, kiểm tra Origin, kiểm hostname Turnstile, 
 
 **GitHub** (repo `DungTienne/dungtien-portfolio` → Settings):
 - [ ] **Advanced Security** (hoặc *Code security*): bật **Secret scanning**, **Push protection**, **Dependabot alerts**, **Dependabot security updates**, **CodeQL analysis → Default**.
-- [ ] **Rules → Rulesets → New branch ruleset**: target `main`, bật *Restrict deletions*, *Block force pushes*, *Require status checks to pass* với check `quality`. **Không** bật *Require a pull request* (repo một người, sẽ tự khóa mình).
+- [ ] **Rules → Rulesets → New branch ruleset**: target `main`, chỉ bật *Restrict deletions* và *Block force pushes*. **Không** bật *Require status checks* hay *Require a pull request*: quy trình hiện tại push thẳng lên `main`, bật hai mục đó sẽ chặn push (CI vẫn chạy sau mỗi push, báo đỏ qua email).
 - [ ] **Settings cá nhân → Applications → Installed GitHub Apps → Cloudflare Workers and Pages**: chỉ cấp quyền vào repo này.
 
 **Tài khoản**: bật **2FA** (passkey hoặc app TOTP, không dùng SMS) cho GitHub, Cloudflare và Resend. API key Resend loại **Sending access**, giới hạn domain `dungtienne.id.vn`.
