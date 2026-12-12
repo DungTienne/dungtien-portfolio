@@ -2,6 +2,7 @@
 import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
 import type { Project } from '../../lib/content';
 import { getProductActionKey } from '../../lib/links';
+import { projectPath } from '../../lib/siteRoutes';
 
 interface Props {
   project: Project;
@@ -25,7 +26,7 @@ const moreId = `box-${project.slug}-more`;
   and the hook is the description.
 */}
 <a
-  href={localizePath(`/projects/${project.slug}`, lang)}
+  href={localizePath(projectPath(project.slug), lang)}
   class="sbox"
   style={`--c:${color}`}
   data-sbox

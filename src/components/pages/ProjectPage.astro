@@ -41,7 +41,7 @@ const { links, features, specs, releases, screenshots, demo, disclaimer } = proj
 const siteUrl = getSiteUrl();
 const absolute = (path: string) => `${siteUrl}${localizePath(path, lang)}`;
 // Trailing slash matches the canonical URL that BaseLayout derives from the built path.
-const productUrl = `${absolute(projectPath(slug))}/`;
+const productUrl = absolute(projectPath(slug));
 const jsonLd = [
   buildSoftwareApplicationJsonLd({
     name: title,

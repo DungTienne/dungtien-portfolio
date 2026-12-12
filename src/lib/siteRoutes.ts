@@ -11,9 +11,9 @@ export const HOME_SECTIONS = [
   { id: 'lien-he', key: 'nav.contact' },
 ] as const satisfies readonly { id: string; key: UiKey }[];
 
-/** Path of a product detail page, before localization. */
+/** Path of a product detail page, before localization. Ends with `/` like the served URL (no redirect). */
 export function projectPath(slug: string): string {
-  return `/projects/${slug}`;
+  return `/projects/${slug}/`;
 }
 
 /**
