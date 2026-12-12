@@ -2,35 +2,40 @@
   {
     "id": "e91c2a4",
     "lane": 0,
-    "ref": { "type": "head", "label": "HEAD → main" },
-    "message": {
-      "vi": "feat: Software Engineer @ [Tên công ty]",
-      "en": "feat: Software Engineer @ [Tên công ty]"
+    "ref": {
+      "type": "head",
+      "label": "HEAD → main"
     },
-    "when": { "vi": "2023 – nay", "en": "2023 – present" },
+    "message": {
+      "vi": "feat: Software Engineer @ CMC Tech & Solution",
+      "en": "feat: Software Engineer @ CMC Tech & Solution"
+    },
+    "when": {
+      "vi": "07/2026 – nay",
+      "en": "Jul 2026 – present"
+    },
     "diff": [
       {
         "sign": "+",
         "text": {
-          "vi": "thiết kế API cho hệ thống quy mô lớn",
-          "en": "designed APIs for large-scale systems"
+          "vi": "phát triển backend, API và database cho dự án doanh nghiệp",
+          "en": "building backends, APIs and databases for enterprise projects"
         }
       },
       {
         "sign": "+",
         "text": {
-          "vi": "tối ưu truy vấn, giảm thời gian báo cáo",
-          "en": "optimised queries and cut report times"
+          "vi": "làm việc theo quy trình Agile cùng team",
+          "en": "working in an Agile team"
         }
       },
       {
-        "sign": "+",
+        "sign": "-",
         "text": {
-          "vi": "review code, hướng dẫn thực tập sinh",
-          "en": "reviewed code and mentored interns"
+          "vi": "ngủ đủ 8 tiếng",
+          "en": "a full 8 hours of sleep"
         }
-      },
-      { "sign": "-", "text": { "vi": "ngủ đủ 8 tiếng", "en": "a full 8 hours of sleep" } }
+      }
     ]
   },
   {
@@ -38,8 +43,14 @@
     "lane": 0,
     "from": 2,
     "kind": "merge",
-    "message": { "vi": "merge: side-projects → main", "en": "merge: side-projects → main" },
-    "when": { "vi": "2026", "en": "2026" },
+    "message": {
+      "vi": "merge: side-projects → main",
+      "en": "merge: side-projects → main"
+    },
+    "when": {
+      "vi": "2026",
+      "en": "2026"
+    },
     "diff": [
       {
         "sign": "+",
@@ -60,8 +71,14 @@
   {
     "id": "c40a9e7",
     "lane": 2,
-    "message": { "vi": "feat: DocRedactor v1.0", "en": "feat: DocRedactor v1.0" },
-    "when": { "vi": "2026", "en": "2026" },
+    "message": {
+      "vi": "feat: DocRedactor v1.0",
+      "en": "feat: DocRedactor v1.0"
+    },
+    "when": {
+      "vi": "2026",
+      "en": "2026"
+    },
     "diff": [
       {
         "sign": "+",
@@ -73,29 +90,20 @@
     ]
   },
   {
-    "id": "58d1b22",
-    "lane": 2,
-    "message": { "vi": "feat: DubFlow v1.0", "en": "feat: DubFlow v1.0" },
-    "when": { "vi": "2025", "en": "2025" },
-    "diff": [
-      {
-        "sign": "+",
-        "text": {
-          "vi": "dịch + lồng tiếng tự động cho video Douyin",
-          "en": "automatic translation + dubbing for Douyin videos"
-        }
-      }
-    ]
-  },
-  {
     "id": "1e0f6aa",
     "lane": 1,
-    "ref": { "type": "tag", "label": "tag: 1k-followers" },
+    "ref": {
+      "type": "tag",
+      "label": "tag: 1k-followers"
+    },
     "message": {
       "vi": "chore: cán mốc 1.000 người theo dõi",
       "en": "chore: reached 1,000 followers"
     },
-    "when": { "vi": "2026", "en": "2026" },
+    "when": {
+      "vi": "2026",
+      "en": "2026"
+    },
     "diff": [
       {
         "sign": "+",
@@ -107,11 +115,66 @@
     ]
   },
   {
+    "id": "a5c3e10",
+    "lane": 0,
+    "message": {
+      "vi": "feat: Software Engineer @ BKAV",
+      "en": "feat: Software Engineer @ BKAV"
+    },
+    "when": {
+      "vi": "01/2026 – 07/2026",
+      "en": "Jan 2026 – Jul 2026"
+    },
+    "diff": [
+      {
+        "sign": "+",
+        "text": {
+          "vi": "phát triển tính năng backend cho sản phẩm của công ty",
+          "en": "built backend features for the company's products"
+        }
+      },
+      {
+        "sign": "+",
+        "text": {
+          "vi": "viết test, review code cùng team",
+          "en": "wrote tests and reviewed code with the team"
+        }
+      }
+    ]
+  },
+  {
+    "id": "58d1b22",
+    "lane": 2,
+    "message": {
+      "vi": "feat: DubFlow v1.0",
+      "en": "feat: DubFlow v1.0"
+    },
+    "when": {
+      "vi": "2025",
+      "en": "2025"
+    },
+    "diff": [
+      {
+        "sign": "+",
+        "text": {
+          "vi": "dịch + lồng tiếng tự động cho video Douyin",
+          "en": "automatic translation + dubbing for Douyin videos"
+        }
+      }
+    ]
+  },
+  {
     "id": "9aa4e31",
     "lane": 2,
     "from": 0,
-    "message": { "vi": "feat: landing page Bức Tường", "en": "feat: Bức Tường landing page" },
-    "when": { "vi": "2025", "en": "2025" },
+    "message": {
+      "vi": "feat: landing page Bức Tường",
+      "en": "feat: Bức Tường landing page"
+    },
+    "when": {
+      "vi": "2025",
+      "en": "2025"
+    },
     "diff": [
       {
         "sign": "+",
@@ -130,7 +193,10 @@
       "vi": "feat(tiktok): mở kênh \"Intern mới học giải thuật\"",
       "en": "feat(tiktok): launch the \"Intern mới học giải thuật\" channel"
     },
-    "when": { "vi": "2025", "en": "2025" },
+    "when": {
+      "vi": "2025",
+      "en": "2025"
+    },
     "diff": [
       {
         "sign": "+",
@@ -142,47 +208,32 @@
     ]
   },
   {
-    "id": "3d9e5c8",
+    "id": "0000001",
     "lane": 0,
     "message": {
-      "vi": "feat: Thực tập sinh @ [Tên công ty]",
-      "en": "feat: Intern @ [Tên công ty]"
+      "vi": "init: Thực tập sinh @ BKAV",
+      "en": "init: Intern @ BKAV"
     },
-    "when": { "vi": "2022 – 2023", "en": "2022 – 2023" },
+    "when": {
+      "vi": "05/2025 – 12/2025",
+      "en": "May 2025 – Dec 2025"
+    },
     "diff": [
       {
         "sign": "+",
         "text": {
-          "vi": "tính năng web nội bộ, viết test",
-          "en": "internal web features, wrote tests"
+          "vi": "những tính năng đầu tiên trong một codebase thật",
+          "en": "first features in a real codebase"
         }
       },
       {
         "sign": "+",
         "text": {
           "vi": "quy trình làm phần mềm chuyên nghiệp",
-          "en": "professional software development workflow"
+          "en": "a professional software development workflow"
         }
       }
-    ]
-  },
-  {
-    "id": "0000001",
-    "lane": 0,
-    "kind": "root",
-    "message": {
-      "vi": "init: Cử nhân CNTT @ [Tên trường]",
-      "en": "init: BSc in Information Technology @ [Tên trường]"
-    },
-    "when": { "vi": "2018 – 2022", "en": "2018 – 2022" },
-    "diff": [
-      {
-        "sign": "+",
-        "text": {
-          "vi": "mê giải thuật từ các kỳ thi lập trình",
-          "en": "fell for algorithms through programming contests"
-        }
-      }
-    ]
+    ],
+    "kind": "root"
   }
 ]

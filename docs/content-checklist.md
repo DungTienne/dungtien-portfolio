@@ -4,13 +4,13 @@
 > Thiếu bản dịch hoặc sai định dạng thì build sẽ báo lỗi, nên không lo lọt nội dung hỏng ra site.
 
 ## 1. Thông tin cá nhân · `src/content/data/profile.json`
-- [ ] Họ tên đầy đủ (đang là "Họ Tên"). Favicon "H." sẽ đổi theo chữ cái đầu tên thật.
-- [ ] Chức danh hiển thị (đang là "Software Engineer").
-- [ ] Câu giới thiệu ngắn (Claude viết tạm, cần bạn soát).
-- [ ] Tên công ty hiện tại (đang là "[Tên công ty]"). Chỉ nêu tên, mô tả dự án chung chung vì NDA.
-- [ ] Thành phố (đang là "[Thành phố]").
-- [ ] Email nhận liên hệ công khai trên site (đang là `hello@dungtienne.id.vn`). Email này cần có hộp thư thật, hoặc chuyển tiếp qua Cloudflare Email Routing.
-- [ ] Số follower TikTok hiện tại (đang là 1000; site hiển thị "1.000+").
+- [x] Họ tên: Lê Dũng Tiến (2026-12-12). Favicon đổi sang "T." (chữ cái đầu tên gọi, Claude tự quyết theo ủy quyền).
+- [x] Chức danh: Software Engineer.
+- [x] Câu giới thiệu: Claude viết theo yêu cầu (2026-12-12), người dùng có thể soát lại.
+- [x] Công ty hiện tại: CMC Tech & Solution (mô tả chung chung vì NDA).
+- [x] Thành phố: Hà Nội.
+- [x] Email công khai: email Gmail người dùng cung cấp (profile.json, socials.json).
+- [x] Follower TikTok: 1213 (site hiển thị "1.000+"). Cập nhật tay khi tăng.
 
 ## 2. File CV · `public/cv/`
 - [ ] CV PDF tiếng Việt và tiếng Anh (hoặc một bản dùng chung). Nút "Tải CV" đang ẩn cho tới khi có file.
@@ -19,8 +19,8 @@
 - [ ] GitHub, LinkedIn, Zalo (hoặc bỏ mục nào không muốn công khai), và mạng khác nếu có.
 
 ## 4. Kinh nghiệm (git graph) · `src/content/data/experience.json`
-- [ ] Các mốc: trường (tên, năm), thực tập (công ty, năm), công việc hiện tại (năm bắt đầu). Mỗi mốc 2-4 dòng "diff" mô tả việc đã làm.
-- [ ] Mốc ra mắt từng sản phẩm và kênh TikTok (năm/tháng thật).
+- [x] Mốc công việc (2026-12-12): Thực tập sinh BKAV 05/2025–12/2025 (commit gốc), Software Engineer BKAV 01/2026–07/2026, Software Engineer CMC Tech & Solution 07/2026–nay. Dòng "diff" do Claude viết chung chung (NDA), người dùng có thể soát. Bỏ mốc trường học (chưa có thông tin; gửi nếu muốn thêm).
+- [ ] Mốc ra mắt từng sản phẩm, ngày mở kênh TikTok và mốc 1k follower (năm/tháng thật; đang là năm tạm 2025/2026).
 
 ## 5. Đoạn code debugger · `src/content/data/debugger.json`
 - [ ] Soát 7 câu caption (đang mô tả: ban ngày làm backend, buổi tối làm TikTok, cuối tuần làm phần mềm…). Tên tự lấy từ profile.

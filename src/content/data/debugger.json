@@ -27,11 +27,11 @@
     "breakpoint": true,
     "vars": [
       { "name": "me.role", "value": "\"Software Engineer\"" },
-      { "name": "me.company", "value": "\"[Tên công ty]\"" }
+      { "name": "me.company", "value": "\"CMC Tech & Solution\"" }
     ],
     "caption": {
-      "vi": "Mình là Software Engineer tại [Tên công ty].",
-      "en": "I'm a Software Engineer at [Tên công ty]."
+      "vi": "Mình là Software Engineer tại CMC Tech & Solution.",
+      "en": "I'm a Software Engineer at CMC Tech & Solution."
     },
     "highlight": { "vi": "Software Engineer", "en": "Software Engineer" }
   },

@@ -1,17 +1,17 @@
 [
   {
     "id": "main",
-    "name": "Họ Tên",
+    "name": "Lê Dũng Tiến",
     "role": { "vi": "Software Engineer", "en": "Software Engineer" },
     "intro": {
-      "vi": "Ban ngày mình làm backend, API và database. Buổi tối mình giải thích thuật toán trong 60 giây trên TikTok. Cuối tuần mình làm phần mềm nhỏ mà có ích.",
-      "en": "By day I build backend, APIs and databases. In the evening I explain algorithms in 60 seconds on TikTok. On weekends I build small software that is actually useful."
+      "vi": "Mình là Software Engineer ở Hà Nội, làm backend, API và database cho các hệ thống doanh nghiệp. Buổi tối mình giải thích thuật toán ngắn gọn trên kênh TikTok \"Intern mới học giải thuật\". Cuối tuần mình nhận dự án freelance và tự làm những phần mềm nhỏ mà có ích.",
+      "en": "I'm a Software Engineer in Hanoi, building backends, APIs and databases for business systems. In the evening I explain algorithms in short videos on my TikTok channel \"Intern mới học giải thuật\". On weekends I take freelance projects and build small software that is actually useful."
     },
-    "company": "[Tên công ty]",
-    "location": { "vi": "[Thành phố]", "en": "[City]" },
+    "company": "CMC Tech & Solution",
+    "location": { "vi": "Hà Nội", "en": "Hanoi" },
     "cvUrl": { "vi": "#", "en": "#" },
-    "followers": 1000,
+    "followers": 1213,
     "tiktokHandle": "@intern-moi-hoc-giai-thuat",
-    "email": "hello@dungtienne.id.vn"
+    "email": "ldtien.210804@gmail.com"
   }
 ]
