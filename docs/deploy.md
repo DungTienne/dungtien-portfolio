@@ -19,7 +19,7 @@
   | Project name | `portfolio` (phải trùng `name` trong `wrangler.jsonc`) |
   | Build command | `npm run build` |
   | Deploy command | `npx wrangler deploy` |
-  | Non-production branch deploy command | `npx wrangler versions upload` |
+  | Preview command (non-production branch) | `npx wrangler preview` (mặc định mới của Cloudflare, wrangler ≥ 4.173; bản cũ: `npx wrangler versions upload`) |
   | Root directory | `/` |
 - [ ] **Settings → Variables and Secrets → Build variables**: `NODE_VERSION = 24`, `PUBLIC_SITE_URL = https://dungtienne.id.vn`.
 - [ ] Bấm deploy lần đầu, mở link `portfolio.<tài-khoản>.workers.dev` để kiểm tra.
