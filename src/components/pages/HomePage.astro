@@ -29,7 +29,17 @@ const { name, role } = await getProfile();
   ogImageAlt={ogImageAlt({ title: name, subtitle: t('site.description') })}
   overlay
 >
-  <section aria-labelledby="hero-title" class="relative h-svh min-h-[560px] overflow-hidden">
+  {/*
+    --hero-side: desktop margin left of the text and right of the 3D room. The free width is split
+    in three equal parts (left margin, gap, right margin), never under 24px. 520px is the text's
+    max width; 0.856 × height is the room's on-screen width at its largest zoom (ROOM_SPAN.width /
+    (2 × VIEW_HALF_HEIGHT) × BASE_ZOOM.desktop in src/scripts/three/room.ts). Pure CSS, so the text
+    is placed before the scene loads (no layout shift).
+  */}
+  <section
+    aria-labelledby="hero-title"
+    class="relative h-svh min-h-[560px] overflow-hidden [--hero-side:max(1.5rem,calc((100%-520px-max(100svh,560px)*0.856)/3))]"
+  >
     <HeroRoom lang={lang} />
     <HeroCopy lang={lang} />
   </section>

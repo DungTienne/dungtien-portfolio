@@ -56,7 +56,7 @@ const chips = [
     hidden
     data-room-chips
     aria-label={t('room.chipsLabel')}
-    class="absolute bottom-6 left-6 z-[2] m-0 flex list-none flex-wrap gap-2 p-0 min-[861px]:right-6 min-[861px]:left-auto min-[861px]:justify-end max-[860px]:right-6 max-[860px]:bottom-4 max-[860px]:group-data-[card-open]/room:invisible"
+    class="absolute bottom-6 left-6 z-[2] m-0 flex list-none flex-wrap gap-2 p-0 min-[861px]:right-(--hero-side) min-[861px]:left-auto min-[861px]:justify-end max-[860px]:right-6 max-[860px]:bottom-4 max-[860px]:group-data-[card-open]/room:invisible"
   >
     {chips.map(({ key, label }) => (
       <li>
@@ -78,7 +78,7 @@ const chips = [
     role="region"
     aria-live="polite"
     aria-labelledby="room-card-title"
-    class="pointer-events-none absolute top-1/2 right-6 z-[3] w-[min(400px,calc(100%-48px))] -translate-y-[46%] border-[1.5px] border-ink bg-surface p-6 opacity-0 shadow-hard transition-[opacity,translate] duration-350 ease-out data-[open]:pointer-events-auto data-[open]:-translate-y-1/2 data-[open]:opacity-100 max-[860px]:top-auto max-[860px]:bottom-4 max-[860px]:translate-y-2 max-[860px]:data-[open]:translate-y-0"
+    class="pointer-events-none absolute top-1/2 right-6 z-[3] min-[861px]:right-(--hero-side) w-[min(400px,calc(100%-48px))] -translate-y-[46%] border-[1.5px] border-ink bg-surface p-6 opacity-0 shadow-hard transition-[opacity,translate] duration-350 ease-out data-[open]:pointer-events-auto data-[open]:-translate-y-1/2 data-[open]:opacity-100 max-[860px]:top-auto max-[860px]:bottom-4 max-[860px]:translate-y-2 max-[860px]:data-[open]:translate-y-0"
   >
     <Eyebrow>
       <span data-card-kicker></span>

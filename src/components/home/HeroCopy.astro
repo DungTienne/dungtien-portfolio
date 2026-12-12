@@ -14,7 +14,7 @@ const t = useTranslations(lang);
 <!-- Positioned by the hero section; the pointer-events split lets the 3D room (HeroRoom) stay draggable behind the text. -->
 <div
   data-hero-copy
-  class="pointer-events-none absolute top-[max(88px,16svh)] left-6 z-[2] max-w-[520px] transition-opacity duration-350 max-[860px]:top-[84px] max-[860px]:right-6 min-[861px]:[section:has([data-card-open])_&]:opacity-15"
+  class="pointer-events-none absolute top-[max(88px,16svh)] left-6 z-[2] max-w-[520px] transition-opacity duration-350 max-[860px]:top-[84px] max-[860px]:right-6 min-[861px]:left-(--hero-side) min-[861px]:[section:has([data-card-open])_&]:opacity-15"
 >
   <Eyebrow>{t('hero.eyebrow')}</Eyebrow>
   <h1

@@ -419,7 +419,11 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
   const targetShift = () => {
     const width = canvas.clientWidth;
     if (mobile || width === 0) return 0;
-    if (focus) return -(card.offsetWidth + 24) / 2; // card sits 24px from the right edge
+    if (focus) {
+      // Centre the object in the space left of the card.
+      const cardLeft = card.getBoundingClientRect().left - canvas.getBoundingClientRect().left;
+      return cardLeft / 2 - width / 2;
+    }
     const half = roomWidthPx(zoomTarget) / 2;
     // Right edge on the mirrored margin, but never over the text.
     const centre = Math.max(width - sideMargin() - half, freeLeft() + half);
