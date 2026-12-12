@@ -15,6 +15,11 @@ export interface VerifyTurnstileOptions {
   /** The visitor's IP (`CF-Connecting-IP`); optional extra signal for Cloudflare. */
   remoteIp?: string | null;
   fetchImpl?: typeof fetch;
+  /**
+   * The hostname the widget must have been solved on. When set, a successful check whose response
+   * `hostname` differs (or is missing) is `rejected`, so a token minted on another site is useless.
+   */
+  expectedHostname?: string;
 }
 
 /** Cloudflare error codes that mean our secret or request is wrong, not that the visitor failed. */
@@ -25,6 +30,7 @@ export async function verifyTurnstile({
   secret,
   remoteIp,
   fetchImpl = fetch,
+  expectedHostname,
 }: VerifyTurnstileOptions): Promise<TurnstileResult> {
   const body: Record<string, string> = { secret, response: token };
   if (remoteIp) body.remoteip = remoteIp;
@@ -38,7 +44,10 @@ export async function verifyTurnstile({
     if (!response.ok) return 'unavailable';
     const result: unknown = await response.json();
     if (typeof result !== 'object' || result === null) return 'unavailable';
-    if (Reflect.get(result, 'success') === true) return 'passed';
+    if (Reflect.get(result, 'success') === true) {
+      if (expectedHostname === undefined) return 'passed';
+      return Reflect.get(result, 'hostname') === expectedHostname ? 'passed' : 'rejected';
+    }
     const codes: unknown = Reflect.get(result, 'error-codes');
     if (Array.isArray(codes) && codes.some((code) => CONFIG_ERRORS.has(String(code)))) {
       return 'unavailable';

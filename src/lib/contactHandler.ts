@@ -9,7 +9,15 @@ import { verifyTurnstile } from './turnstile';
 export const MAX_BODY_BYTES = 16 * 1024;
 
 export type ContactErrorCode =
-  'VALIDATION_ERROR' | 'CAPTCHA_FAILED' | 'METHOD_NOT_ALLOWED' | 'SEND_FAILED' | 'INTERNAL_ERROR';
+  | 'VALIDATION_ERROR'
+  | 'CAPTCHA_FAILED'
+  | 'FORBIDDEN'
+  | 'METHOD_NOT_ALLOWED'
+  | 'SEND_FAILED'
+  | 'INTERNAL_ERROR';
+
+/** Cloudflare's documented always-pass Turnstile secret; its dummy response hostname is not ours. */
+export const TURNSTILE_TEST_SECRET_PASS = '1x0000000000000000000000000000000AA';
 
 /** The bindings the endpoint reads; every one can be missing in a half-configured environment. */
 export interface ContactEnv {
@@ -53,7 +61,15 @@ export function readContactEnv(raw: object): ContactEnv {
   };
 }
 
-const JSON_HEADERS = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+// `_headers` does not apply to responses the Worker builds, so the API sets its own security headers.
+const JSON_HEADERS = {
+  'content-type': 'application/json',
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+  'referrer-policy': 'no-referrer',
+  'cross-origin-resource-policy': 'same-origin',
+};
 
 function json(body: unknown, status: number, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(body), {
@@ -81,6 +97,16 @@ function byteLength(text: string): number {
   return new TextEncoder().encode(text).length;
 }
 
+/**
+ * Blocks requests that a browser marks as cross-site, or that name another origin. Requests with
+ * neither header (curl, server-to-server) pass: they are no CSRF risk and Turnstile still guards them.
+ */
+function isCrossOrigin(request: Request): boolean {
+  if (request.headers.get('sec-fetch-site') === 'cross-site') return true;
+  const origin = request.headers.get('origin');
+  return origin !== null && origin !== new URL(request.url).origin;
+}
+
 async function readJsonBody(request: Request): Promise<{ ok: true; value: unknown } | Response> {
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
@@ -106,6 +132,7 @@ export async function handleContact(
     if (request.method !== 'POST') {
       return fail('METHOD_NOT_ALLOWED', 405, { headers: { allow: 'POST' } });
     }
+    if (isCrossOrigin(request)) return fail('FORBIDDEN', 403, { reason: 'cross-origin request' });
     const contentType = request.headers.get('content-type') ?? '';
     if (!contentType.toLowerCase().includes('application/json')) {
       return fail('VALIDATION_ERROR', 400, { reason: 'content type' });
@@ -132,6 +159,11 @@ export async function handleContact(
       secret: env.TURNSTILE_SECRET_KEY,
       remoteIp: request.headers.get('cf-connecting-ip'),
       fetchImpl: deps.fetch,
+      // The always-pass test secret answers with a dummy hostname, so skip the check for it only.
+      expectedHostname:
+        env.TURNSTILE_SECRET_KEY === TURNSTILE_TEST_SECRET_PASS
+          ? undefined
+          : new URL(request.url).hostname,
     });
     if (captcha === 'rejected') return fail('CAPTCHA_FAILED', 403);
     if (captcha === 'unavailable') {

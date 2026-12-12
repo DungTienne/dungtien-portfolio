@@ -45,6 +45,26 @@
 - [ ] Có thể thử form ngay không cần tài khoản: `.dev.vars.example` / `.env.example` đã ghi sẵn khóa test chính thức của Turnstile (luôn pass); thiếu `RESEND_API_KEY` thì `/api/contact` trả `SEND_FAILED`. Khóa test chỉ dùng khi phát triển, không dùng ở production.
 - [ ] Để chạy thử trên máy: chép `.dev.vars.example` → `.dev.vars`, `.env.example` → `.env` và điền giá trị (hai file này đã nằm trong `.gitignore`).
 
+## Bước 5 · Bảo mật trên dashboard (phần 13, làm 1 lần)
+Code đã có header bảo mật, kiểm tra Origin, kiểm hostname Turnstile, `security.txt`, CI quyền tối thiểu và Dependabot. Các việc dưới đây chỉ làm được trên dashboard:
+
+**Cloudflare** (vào tên miền `dungtienne.id.vn`):
+- [ ] **SSL/TLS → Edge Certificates → HTTP Strict Transport Security (HSTS) → Enable**: Max Age **6 months**, *Apply to subdomains* **tắt**, *Preload* **tắt**, *No-Sniff* bật. Sau vài tháng ổn định có thể tăng lên 12 tháng.
+- [ ] Cùng trang: **Minimum TLS Version = TLS 1.2**, **TLS 1.3 = On**.
+- [ ] **Security → WAF → Rate limiting rules → Create rule**: tên `contact-form`, *Custom expression* `(http.request.method eq "POST" and http.request.uri.path eq "/api/contact")`, theo **IP**, **5 requests / 10 seconds**, action **Block**, thời gian chặn 10 giây. Gói Free chỉ có 1 rule, dùng cho form.
+- [ ] Giữ **tắt**: Rocket Loader, Auto Minify JavaScript, Email Obfuscation (Scrape Shield), Bot Fight Mode. Mấy tính năng này sửa script hoặc chặn API, làm hỏng CSP hoặc form.
+- [ ] **DNS → Records → Add**: `TXT` tên `_dmarc`, nội dung `v=DMARC1; p=none; rua=mailto:<email của bạn>`. Sau khoảng 2 tuần, nếu email gửi đi vẫn ổn thì đổi `p=none` thành `p=quarantine`.
+- [ ] (Tùy chọn) **DNS → Settings → DNSSEC → Enable**, rồi thêm bản ghi DS ở nhà đăng ký `.id.vn` **chỉ khi** họ hỗ trợ. Không hỗ trợ thì bỏ qua.
+
+**GitHub** (repo `DungTienne/dungtien-portfolio` → Settings):
+- [ ] **Advanced Security** (hoặc *Code security*): bật **Secret scanning**, **Push protection**, **Dependabot alerts**, **Dependabot security updates**, **CodeQL analysis → Default**.
+- [ ] **Rules → Rulesets → New branch ruleset**: target `main`, bật *Restrict deletions*, *Block force pushes*, *Require status checks to pass* với check `quality`. **Không** bật *Require a pull request* (repo một người, sẽ tự khóa mình).
+- [ ] **Settings cá nhân → Applications → Installed GitHub Apps → Cloudflare Workers and Pages**: chỉ cấp quyền vào repo này.
+
+**Tài khoản**: bật **2FA** (passkey hoặc app TOTP, không dùng SMS) cho GitHub, Cloudflare và Resend. API key Resend loại **Sending access**, giới hạn domain `dungtienne.id.vn`.
+
+**Định kỳ**: gia hạn `public/.well-known/security.txt` (dòng `Expires`) trước 2027-12-12. Mỗi tuần duyệt PR Dependabot (CI xanh thì merge).
+
 ## Khi cần đăng nhập wrangler trên máy
 ```bash
 npx wrangler login

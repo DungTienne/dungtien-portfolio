@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MAX_BODY_BYTES,
+  TURNSTILE_TEST_SECRET_PASS,
   handleContact,
   readContactEnv,
   type ContactDeps,
@@ -38,7 +39,10 @@ function mocks(options?: {
   sendResult?: { error: { name?: string; message?: string } | null };
 }): Mocks {
   const fetchMock = vi.fn(
-    async () => new Response(JSON.stringify(options?.turnstile ?? { success: true })),
+    async () =>
+      new Response(
+        JSON.stringify(options?.turnstile ?? { success: true, hostname: 'example.com' }),
+      ),
   );
   const send = vi.fn<EmailClient['emails']['send']>(
     async () => options?.sendResult ?? { error: null },
@@ -188,6 +192,81 @@ describe('handleContact', () => {
     expect(response.status).toBe(403);
     expect(await read(response)).toEqual({ ok: false, error: { code: 'CAPTCHA_FAILED' } });
     expect(m.send).not.toHaveBeenCalled();
+  });
+
+  it('403: Turnstile passes but for a different hostname', async () => {
+    const m = mocks({ turnstile: { success: true, hostname: 'evil.example' } });
+    const response = await handleContact(post(body), env, m.deps);
+    expect(response.status).toBe(403);
+    expect(await read(response)).toEqual({ ok: false, error: { code: 'CAPTCHA_FAILED' } });
+    expect(m.send).not.toHaveBeenCalled();
+  });
+
+  it('skips the hostname check for the always-pass test secret only', async () => {
+    const testEnv = { ...env, TURNSTILE_SECRET_KEY: TURNSTILE_TEST_SECRET_PASS };
+    const dummy = mocks({ turnstile: { success: true, hostname: 'dummy-hostname' } });
+    expect((await handleContact(post(body), testEnv, dummy.deps)).status).toBe(200);
+    const other = mocks({ turnstile: { success: true, hostname: 'dummy-hostname' } });
+    expect((await handleContact(post(body), env, other.deps)).status).toBe(403);
+  });
+
+  describe('cross-origin guard', () => {
+    it('403 FORBIDDEN: Sec-Fetch-Site is cross-site', async () => {
+      const m = mocks();
+      const response = await handleContact(
+        post(body, { 'sec-fetch-site': 'cross-site' }),
+        env,
+        m.deps,
+      );
+      expect(response.status).toBe(403);
+      expect(await read(response)).toEqual({ ok: false, error: { code: 'FORBIDDEN' } });
+      expect(m.fetch).not.toHaveBeenCalled();
+      expect(m.send).not.toHaveBeenCalled();
+    });
+
+    it('403 FORBIDDEN: Origin differs from the request origin, even with a bad body', async () => {
+      const m = mocks();
+      for (const origin of ['https://evil.example', 'http://example.com', 'null']) {
+        const response = await handleContact(post('{not json', { origin }), env, m.deps);
+        expect(response.status).toBe(403);
+        expect(await read(response)).toEqual({ ok: false, error: { code: 'FORBIDDEN' } });
+      }
+      expect(m.send).not.toHaveBeenCalled();
+    });
+
+    it('allows same-origin, same-site and header-less requests', async () => {
+      const cases: Record<string, string>[] = [
+        { origin: 'https://example.com', 'sec-fetch-site': 'same-origin' },
+        { 'sec-fetch-site': 'same-site' },
+        { 'sec-fetch-site': 'none' },
+        {},
+      ];
+      for (const headers of cases) {
+        const m = mocks();
+        const response = await handleContact(post(body, headers), env, m.deps);
+        expect(response.status).toBe(200);
+      }
+    });
+  });
+
+  it('sets security headers on success and error JSON responses', async () => {
+    const m = mocks();
+    const responses = [
+      await handleContact(post(body), env, m.deps),
+      await handleContact(post('{not json'), env, m.deps),
+      await handleContact(post(body, { origin: 'https://evil.example' }), env, m.deps),
+      await handleContact(new Request('https://example.com/api/contact'), env, m.deps),
+    ];
+    for (const response of responses) {
+      expect(response.headers.get('content-type')).toBe('application/json');
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(response.headers.get('content-security-policy')).toBe(
+        "default-src 'none'; frame-ancestors 'none'",
+      );
+      expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(response.headers.get('cross-origin-resource-policy')).toBe('same-origin');
+    }
   });
 
   it('500: Turnstile cannot be reached or the secret is missing', async () => {

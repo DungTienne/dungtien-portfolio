@@ -1,0 +1,4 @@
+Contact: mailto:ldtien.210804@gmail.com
+Expires: 2027-12-12T00:00:00.000Z
+Canonical: https://dungtienne.id.vn/.well-known/security.txt
+Preferred-Languages: vi, en

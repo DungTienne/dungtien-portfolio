@@ -73,4 +73,37 @@ describe('verifyTurnstile', () => {
       'unavailable',
     );
   });
+
+  describe('expectedHostname', () => {
+    it('passes when the response hostname matches', async () => {
+      const result = await verifyTurnstile({
+        token: 't',
+        secret: 's',
+        expectedHostname: 'dungtienne.id.vn',
+        fetchImpl: reply({ success: true, hostname: 'dungtienne.id.vn' }),
+      });
+      expect(result).toBe('passed');
+    });
+
+    it('rejects a token solved on another hostname, or with no hostname at all', async () => {
+      for (const body of [{ success: true, hostname: 'evil.example' }, { success: true }]) {
+        const result = await verifyTurnstile({
+          token: 't',
+          secret: 's',
+          expectedHostname: 'dungtienne.id.vn',
+          fetchImpl: reply(body),
+        });
+        expect(result).toBe('rejected');
+      }
+    });
+
+    it('skips the check when no hostname is expected', async () => {
+      const result = await verifyTurnstile({
+        token: 't',
+        secret: 's',
+        fetchImpl: reply({ success: true, hostname: 'anything.example' }),
+      });
+      expect(result).toBe('passed');
+    });
+  });
 });

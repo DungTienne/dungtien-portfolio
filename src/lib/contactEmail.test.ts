@@ -14,6 +14,11 @@ describe('singleLine', () => {
     expect(singleLine('a\r\nBcc: x@evil.com')).toBe('a Bcc: x@evil.com');
     expect(singleLine('  a\u0000b\u2028c  ')).toBe('a b c');
   });
+
+  it('strips bidi controls and zero-width characters', () => {
+    expect(singleLine('a\u202Eb\u2066c\u2069d')).toBe('a b c d');
+    expect(singleLine('a\u200Bb\u200Fc\uFEFFd')).toBe('a b c d');
+  });
 });
 
 describe('buildContactEmail', () => {
@@ -35,6 +40,13 @@ describe('buildContactEmail', () => {
   it('keeps header injection out of the subject', () => {
     const { subject } = buildContactEmail({ ...data, name: 'Evil\r\nBcc: x@evil.com' });
     expect(subject).not.toMatch(/[\r\n]/);
+  });
+
+  it('keeps bidi overrides out of the name in the subject and body', () => {
+    const { subject, text } = buildContactEmail({ ...data, name: 'exe\u202Efdp.txt' });
+    expect(subject).not.toContain('\u202E');
+    expect(text).not.toContain('\u202E');
+    expect(subject).toBe('[Portfolio] Thuê làm dự án – exe fdp.txt');
   });
 
   it('shortens very long names in the subject only', () => {

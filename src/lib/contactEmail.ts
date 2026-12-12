@@ -10,9 +10,17 @@ const NEED_LABELS: Record<ContactNeed, string> = {
 
 const SUBJECT_NAME_MAX = 60;
 
+/**
+ * Control characters, line separators, bidi overrides/isolates (U+202A-202E, U+2066-2069) and
+ * zero-width characters (U+200B-200F, U+FEFF). The last two groups can make a name or subject
+ * display as something else in the owner's mail client.
+ */
+const UNSAFE_HEADER_CHARS =
+  /[\u0000-\u001f\u007f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g;
+
 /** Header values must be a single line, or a crafted name could inject extra headers. */
 export function singleLine(value: string): string {
-  return value.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim();
+  return value.replace(UNSAFE_HEADER_CHARS, ' ').trim();
 }
 
 export interface ContactEmail {

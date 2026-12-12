@@ -25,6 +25,8 @@
 | 10 | Form liên hệ: island `ContactForm` + schema Zod dùng chung + Turnstile + `/api/contact` (Resend, honeypot, bảng mã lỗi) + test đủ nhánh lỗi (cần tài khoản Resend, verify tên miền) | F05 | M1 | 03, 06 | Đã xong (2026-12-12); chờ người dùng điền khóa thật (`docs/deploy.md` bước 4) để gửi mail thật | [plan](plans/10-contact-form-api.md) |
 | 11 | SEO & chất lượng: sitemap, robots, ảnh Open Graph, kiểm tra a11y + Lighthouse mobile, Cloudflare Web Analytics | phi chức năng | - | 09, 10 | Đã xong (2026-12-12) | [plan](plans/11-seo-quality.md) |
 | 12 | Nhập nội dung thật + bản tiếng Anh: tên, công ty, mốc thời gian, CV PDF, link MXH, ảnh chụp sản phẩm, video nổi bật (người dùng cung cấp; có thể gửi dần từ sớm) | tất cả | - | 04 | Đang làm: đã có hồ sơ (tên, công ty, thành phố, email, follower), mốc kinh nghiệm BKAV → CMC, favicon "T." (2026-12-12); còn CV, MXH, 3 sản phẩm, video TikTok, mốc sản phẩm/kênh (`docs/content-checklist.md`) | |
+| 13 | Tăng cường bảo mật: header (COOP/CORP…), header cho API, chặn cross-origin, Turnstile hostname, làm sạch email, security.txt, CI quyền tối thiểu + Dependabot; việc dashboard ở deploy.md bước 5 | NFR bảo mật | - | 03 | Đã xong (2026-12-12), chờ người dùng làm bước 5 deploy.md | [plan](plans/13-security-hardening.md) |
+| 14 | Easter egg DevTools Console: banner, git log, `window.tien`, thử thách DSA + party mode phòng 3D, lệnh Unix giả, lời mời freelance | yêu cầu bổ sung | - | 07 | Đang làm | [plan](plans/14-devtools-console.md) |
 
 **Sau MVP:** F07 Blog Markdown (DSA/SQL), F08 thống kê Leetcode.
 
