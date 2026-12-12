@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-/** Matches `<script ...>body</script>` without a `src`; JSON-LD is data, not executable. */
+/** Matches `<script ...>body</script>` without a `src`; JSON data blocks (JSON-LD, console data) are not executable. */
 const INLINE_SCRIPT = /<script(?<attrs>(?:\s[^>]*)?)>(?<body>[\s\S]*?)<\/script>/g;
 
 /** CSP source expression (`'sha256-...'`) for one inline script body. */
@@ -14,7 +14,7 @@ export function collectInlineScriptHashes(html: string): string[] {
   for (const { groups } of html.matchAll(INLINE_SCRIPT)) {
     const attrs = groups?.attrs ?? '';
     const body = groups?.body ?? '';
-    if (/\ssrc\s*=/i.test(attrs) || /\stype\s*=\s*["']?application\/ld\+json/i.test(attrs))
+    if (/\ssrc\s*=/i.test(attrs) || /\stype\s*=\s*["']?application\/(?:ld\+)?json/i.test(attrs))
       continue;
     if (body.trim() === '') continue;
     hashes.add(hashScript(body));

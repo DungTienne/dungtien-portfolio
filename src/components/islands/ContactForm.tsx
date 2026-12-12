@@ -24,7 +24,12 @@ import {
   type ContactFields,
   type FieldErrors,
 } from '../../lib/contactSchema';
-import { CONTACT_BRIEF_KEY, CONTACT_PREFILL_EVENT, parseContactBrief } from '../../lib/pipeline';
+import {
+  CONTACT_BRIEF_KEY,
+  CONTACT_PREFILL_EVENT,
+  parseContactBrief,
+  parseContactNote,
+} from '../../lib/pipeline';
 import { BUTTON_BASE, BUTTON_SOLID } from '../ui/buttonClasses';
 import { loadTurnstile, type TurnstileApi } from './turnstileClient';
 import './ContactForm.css';
@@ -148,9 +153,10 @@ export default function ContactForm({ lang, siteKey, email, services, scales }: 
   // ---------- pre-fill from the service pipeline ----------
   useEffect(() => {
     const apply = (raw: string | null | undefined) => {
+      // A ready-made note (DevTools console) wins over a service/scale brief.
       const brief = parseContactBrief(raw);
-      if (!brief) return;
-      const message = buildBriefMessage(brief, services, scales, t);
+      const message =
+        parseContactNote(raw) ?? (brief ? buildBriefMessage(brief, services, scales, t) : null);
       if (message === null) return;
       // Keep anything the visitor already typed; only an empty message gets the template.
       setValues((prev) => ({

@@ -2,6 +2,9 @@ import { localizePath, type Lang, type UiKey } from '../i18n/utils';
 import { pickL10n, type L10n } from './contentUtils';
 import { formatFollowers } from './format';
 
+/** Fired on `window` when the DevTools console egg solves a challenge; the room throws a party. */
+export const ROOM_PARTY_EVENT = 'roomparty';
+
 /** What the card shows for one object in the room. */
 export interface RoomCard {
   kicker: string;

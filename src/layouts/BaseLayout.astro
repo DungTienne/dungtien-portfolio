@@ -5,7 +5,9 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import LangHint from '../components/LangHint.astro';
 import { getAlternatePath, useTranslations, type Lang } from '../i18n/utils';
-import { getProfile } from '../lib/content';
+import { ui } from '../i18n/ui';
+import { buildConsoleData, CONSOLE_DATA_ID, serializeConsoleData } from '../lib/consoleEgg';
+import { getExperience, getProfile, getSkills, getSocials } from '../lib/content';
 import { OG_HEIGHT, OG_WIDTH, ogImagePath } from '../lib/ogImage';
 import { serializeJsonLd, type JsonLd } from '../lib/seo';
 import { getSiteUrl } from '../lib/site';
@@ -36,7 +38,20 @@ const {
   jsonLd = [],
 } = Astro.props;
 const t = useTranslations(lang);
-const siteName = (await getProfile()).name;
+const profile = await getProfile();
+const siteName = profile.name;
+// Data for the DevTools console easter egg; a JSON script never executes, so it needs no CSP hash.
+const consoleData = serializeConsoleData(
+  buildConsoleData({
+    lang,
+    profile,
+    socials: await getSocials(),
+    experience: await getExperience(),
+    skills: await getSkills(),
+    translate: t,
+    strings: ui[lang],
+  }),
+);
 
 const siteUrl = getSiteUrl();
 const pathname = Astro.url.pathname;
@@ -126,5 +141,12 @@ const bodyPreload = preloadSubsets.map((subset) => ({ subset, weight: 400 }));
     </main>
     <Footer lang={lang} />
     <LangHint lang={lang} />
+    <script type="application/json" id={CONSOLE_DATA_ID} set:html={consoleData} />
+    <script>
+      // The console egg loads once the browser is idle, so it never competes with first paint.
+      import { whenIdle } from '../scripts/lazy';
+
+      void whenIdle().then(() => import('../scripts/consoleEgg'));
+    </script>
   </body>
 </html>

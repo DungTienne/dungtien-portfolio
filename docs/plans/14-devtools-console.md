@@ -1,6 +1,6 @@
 # Plan 14: Easter egg trong DevTools Console
 
-> Trạng thái: Đang làm
+> Trạng thái: Đã xong (2026-12-12)
 > Backlog: #14 · Người dùng yêu cầu (2026-12-12): mở DevTools Console thấy thông tin về mình theo kiểu vui, sáng tạo (cảm hứng từ ClickUp). Người dùng duyệt **cả 6 ý** Claude đề xuất.
 > Chế độ chạy: Tuần tự
 
@@ -44,10 +44,10 @@ Dev mở Console thấy site "kể lại" như một chương trình đang chạ
 - Chỉ dùng `console.log` / `console.info` / `console.table`. Lighthouse trừ điểm khi console có error.
 
 ## 4. Task (tuần tự)
-- [ ] T1 `consoleEgg.ts` (lib) + test.
-- [ ] T2 Key i18n `console.*` + dữ liệu JSON trong `BaseLayout` + script nạp lười.
-- [ ] T3 `src/scripts/consoleEgg.ts` (in banner, git log, lời mời; `window.tien`; getter).
-- [ ] T4 Party mode trong `room.ts`.
+- [x] T1 `consoleEgg.ts` (lib) + test.
+- [x] T2 Key i18n `console.*` + dữ liệu JSON trong `BaseLayout` + script nạp lười.
+- [x] T3 `src/scripts/consoleEgg.ts` (in banner, git log, lời mời; `window.tien`; getter).
+- [x] T4 Party mode trong `room.ts`.
 
 ## 5. Kiểm tra cuối
 - `npm run lint && npm run check && npm run test && npm run build`.
@@ -58,4 +58,9 @@ Dev mở Console thấy site "kể lại" như một chương trình đang chạ
   - Không có lỗi CSP hay error trong console.
 
 ## 6. Thay đổi so với lúc lập plan
-_(trống)_
+- `ContactBrief` bắt buộc có dịch vụ và quy mô, nên thêm `ContactNote { message }` (`pipeline.ts`, có test). Form nhận note để `tien.hire()` chỉ điền lời nhắn.
+- `csp.ts`: bỏ qua thêm `application/json` khi hash (script JSON không chạy).
+- Đề bài và gợi ý của thử thách để thành cặp vi/en trong `consoleEgg.ts` (dữ liệu, không phải chuỗi giao diện); các chuỗi còn lại nằm trong `ui.ts` (`console.*`).
+- 5 bài: Two Sum, Valid Parentheses, Binary Search, SQL COUNT, Remove Duplicates; xoay theo ngày.
+- Banner vẽ chữ "T." (bản đầu bị thành "T!", phiên chính đã sửa).
+- Mỗi trang thêm khoảng 4 KB JSON nội tuyến.

@@ -10,6 +10,7 @@ import {
   completedRun,
   initialRun,
   parseContactBrief,
+  parseContactNote,
   pickDefaultScale,
   runCommand,
   workflowName,
@@ -149,5 +150,21 @@ describe('parseContactBrief', () => {
     expect(parseContactBrief('{"service":"web"}')).toBeNull();
     expect(parseContactBrief('{"service":1,"scale":"m"}')).toBeNull();
     expect(parseContactBrief('{"service":"","scale":"m"}')).toBeNull();
+  });
+});
+
+describe('parseContactNote', () => {
+  it('reads a message', () => {
+    expect(parseContactNote('{"message":"Hi there"}')).toBe('Hi there');
+  });
+
+  it('treats missing, blank or malformed input as no note', () => {
+    expect(parseContactNote(null)).toBeNull();
+    expect(parseContactNote('')).toBeNull();
+    expect(parseContactNote('not json')).toBeNull();
+    expect(parseContactNote('"hi"')).toBeNull();
+    expect(parseContactNote('{"service":"web","scale":"m"}')).toBeNull();
+    expect(parseContactNote('{"message":"   "}')).toBeNull();
+    expect(parseContactNote('{"message":5}')).toBeNull();
   });
 });

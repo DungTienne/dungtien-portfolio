@@ -26,7 +26,7 @@
 | 11 | SEO & chất lượng: sitemap, robots, ảnh Open Graph, kiểm tra a11y + Lighthouse mobile, Cloudflare Web Analytics | phi chức năng | - | 09, 10 | Đã xong (2026-12-12) | [plan](plans/11-seo-quality.md) |
 | 12 | Nhập nội dung thật + bản tiếng Anh: tên, công ty, mốc thời gian, CV PDF, link MXH, ảnh chụp sản phẩm, video nổi bật (người dùng cung cấp; có thể gửi dần từ sớm) | tất cả | - | 04 | Đang làm: đã có hồ sơ (tên, công ty, thành phố, email, follower), mốc kinh nghiệm BKAV → CMC, favicon "T." (2026-12-12); còn CV, MXH, 3 sản phẩm, video TikTok, mốc sản phẩm/kênh (`docs/content-checklist.md`) | |
 | 13 | Tăng cường bảo mật: header (COOP/CORP…), header cho API, chặn cross-origin, Turnstile hostname, làm sạch email, security.txt, CI quyền tối thiểu + Dependabot; việc dashboard ở deploy.md bước 5 | NFR bảo mật | - | 03 | Đã xong (2026-12-12), chờ người dùng làm bước 5 deploy.md | [plan](plans/13-security-hardening.md) |
-| 14 | Easter egg DevTools Console: banner, git log, `window.tien`, thử thách DSA + party mode phòng 3D, lệnh Unix giả, lời mời freelance | yêu cầu bổ sung | - | 07 | Đang làm | [plan](plans/14-devtools-console.md) |
+| 14 | Easter egg DevTools Console: banner, git log, `window.tien`, thử thách DSA + party mode phòng 3D, lệnh Unix giả, lời mời freelance | yêu cầu bổ sung | - | 07 | Đã xong (2026-12-12) | [plan](plans/14-devtools-console.md) |
 
 **Sau MVP:** F07 Blog Markdown (DSA/SQL), F08 thống kê Leetcode.
 
@@ -36,6 +36,7 @@
 - Cân nhắc nâng `@astrojs/cloudflare` 15 (cf CLI) sau MVP – cần ADR.
 
 ## Nhật ký phiên
+- 2026-12-12 (bảo mật + console): 3 sub-agent Haiku research bảo mật, sau đó làm plan 13 (header, chặn cross-origin cho API, Turnstile hostname, làm sạch email, security.txt, CI + Dependabot) và plan 14 (easter egg console + party mode). Hai phần đã commit, **chưa push** (người dùng muốn xem trước). **Tiếp theo:** người dùng xem rồi cho push; làm `docs/deploy.md` bước 5; gửi nội dung còn thiếu (CV, MXH, sản phẩm, video).
 - 2026-12-12 (nội dung đợt 1): sửa hero desktop (phòng 3D căn giữa vùng phải chữ, tiêu đề giới hạn theo chiều cao, chip phòng xuống góc dưới phải; ghi trong ui-design). Điền hồ sơ + kinh nghiệm thật, bỏ mốc trường học (chưa có), favicon "T.". **Tiếp theo:** chờ người dùng gửi CV, MXH, sản phẩm, video TikTok, mốc thời gian sản phẩm/kênh.
 - 2026-12-12 (deploy xong): biến runtime vs build bị đặt nhầm chỗ → tách lại, thêm `keep_vars: true` (deploy không xóa biến Text trên dashboard), handler contact trim biến + log tên biến thiếu/lỗi Resend. Form liên hệ gửi thật thành công. **Tiếp theo:** phần 12 – chờ người dùng gửi nội dung theo `docs/content-checklist.md`; còn kiểm tra TikTok player với link thật.
 - 2026-12-12 (deploy): push repo lên GitHub `DungTienne/dungtien-portfolio` (máy đăng nhập `gh` 2 tài khoản, active là Neit2108; push bằng token DungTienne qua credential helper tạm). Người dùng nối Cloudflare Workers Builds; đã kiểm tra bản live: vi/en, 3 trang sản phẩm, 404 song ngữ, OG, robots/sitemap, CSP header, /api/contact trả 400 VALIDATION_ERROR, mobile không tràn ngang, console sạch. Sửa link sản phẩm thêm `/` cuối (tránh 307). **Tiếp theo:** người dùng gắn tên miền + tạo Turnstile/Resend + thêm `PUBLIC_TURNSTILE_SITE_KEY` và secrets (docs/deploy.md), gửi nội dung (content-checklist) → phần 12.

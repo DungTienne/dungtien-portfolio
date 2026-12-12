@@ -20,10 +20,11 @@ describe('collectInlineScriptHashes', () => {
     );
   });
 
-  it('skips external scripts, JSON-LD and empty scripts', () => {
+  it('skips external scripts, JSON data blocks and empty scripts', () => {
     const html = [
       '<script type="module" src="/a.js"></script>',
       '<script type="application/ld+json">{"a":1}</script>',
+      '<script type="application/json" id="console-data">{"a":1}</script>',
       '<script> </script>',
     ].join('');
     expect(collectInlineScriptHashes(html)).toEqual([]);

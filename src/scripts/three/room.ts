@@ -26,7 +26,12 @@ import {
   WebGLRenderer,
   type Material,
 } from 'three';
-import { collectTextureText, type RoomCard, type RoomData } from '../../lib/roomData';
+import {
+  ROOM_PARTY_EVENT,
+  collectTextureText,
+  type RoomCard,
+  type RoomData,
+} from '../../lib/roomData';
 import { cssValue } from './css';
 import { disposeScene } from './dispose';
 import {
@@ -87,6 +92,15 @@ const HOME = { desktop: new Vector3(0, 3.6, 0), mobile: new Vector3(-1.2, 3.5, 0
 const COPY_GAP = 32;
 /** Typing animation value that shows the whole code (used for reduced motion). */
 const FULL_CODE = 9999;
+
+// Party mode (DevTools console egg): the desk lamp flashes through these colours, one per beat.
+const LAMP_COLOR = 0xffb36b;
+const PARTY_COLORS = [0xff4fa3, 0x4fd2ff, 0xffd84f, 0x7dff6b, 0xb06bff];
+const PARTY_MS = 4000;
+/** With reduced motion: one colour change, held this long. */
+const PARTY_REDUCED_MS = 1500;
+const BEAT_SECONDS = 0.35;
+const PARTY_INTENSITY = { min: 25, max: 60 };
 
 function findEl<T extends Element>(root: ParentNode, selector: string): T {
   const el = root.querySelector<T>(selector);
@@ -150,7 +164,7 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
   scene.add(sun);
   // The desk lamp: only lit when the room is "dark".
-  const lamp = new PointLight(0xffb36b, 0, 9, 1.6);
+  const lamp = new PointLight(LAMP_COLOR, 0, 9, 1.6);
   lamp.position.set(3.0, 4.2, -4.7);
   scene.add(lamp);
 
@@ -362,11 +376,12 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
   add(new CylinderGeometry(0.18, 0.16, 0.35, 16), mat(SCENE.cream), -0.9, 2.93, -4.6, room);
 
   // ---- theme --------------------------------------------------------------------------------
+  const lampRestIntensity = () => (document.documentElement.classList.contains('dark') ? 22 : 0);
   const applyTheme = () => {
     const dark = document.documentElement.classList.contains('dark');
     hemi.intensity = dark ? 0.25 : 1.5;
     sun.intensity = dark ? 0.15 : 2.2;
-    lamp.intensity = dark ? 22 : 0;
+    lamp.intensity = lampRestIntensity();
     shadeMaterial.emissive.set(dark ? '#7a4a10' : '#000000');
     for (const { material, token } of themed) {
       material.color.set(cssValue(TOKENS[token].css, TOKENS[token].fallback));
@@ -636,7 +651,45 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
   let screenClock = 0;
   let phoneClock = 0;
 
+  // ---- party mode ---------------------------------------------------------------------------
+  let partyTimer = 0;
+  let partyStart = 0;
+  let partying = false;
+
+  const endParty = () => {
+    clearTimeout(partyTimer);
+    partyTimer = 0;
+    partying = false;
+    lamp.color.setHex(LAMP_COLOR);
+    lamp.intensity = lampRestIntensity();
+    requestRender();
+  };
+
+  const startParty = () => {
+    clearTimeout(partyTimer);
+    partying = true;
+    partyStart = performance.now();
+    if (reduce) {
+      lamp.color.setHex(PARTY_COLORS[0] ?? LAMP_COLOR);
+      lamp.intensity = PARTY_INTENSITY.max;
+    }
+    // The timer (not the frame loop) ends the party, so it also ends when the room is off screen.
+    partyTimer = window.setTimeout(endParty, reduce ? PARTY_REDUCED_MS : PARTY_MS);
+    requestRender();
+  };
+
+  /** One colour per beat, with a pulse that fades out inside each beat. */
+  const stepParty = () => {
+    if (!partying || reduce) return;
+    const beat = (performance.now() - partyStart) / 1000 / BEAT_SECONDS;
+    const color = PARTY_COLORS[Math.floor(beat) % PARTY_COLORS.length];
+    if (color !== undefined) lamp.color.setHex(color);
+    const { min, max } = PARTY_INTENSITY;
+    lamp.intensity = min + (max - min) * (1 - (beat % 1));
+  };
+
   const step = (dt: number) => {
+    stepParty();
     // Frame-rate independent version of the mockup's per-frame `x += (target - x) * rate`.
     const ease = (rate: number) => (reduce ? 1 : 1 - Math.pow(1 - rate, dt * 60));
     elapsed += dt;
@@ -712,6 +765,7 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
   resizeObserver.observe(container);
   document.addEventListener('visibilitychange', requestRender, { signal });
   window.addEventListener('themechange', applyTheme, { signal });
+  window.addEventListener(ROOM_PARTY_EVENT, startParty, { signal });
   reduceQuery.addEventListener(
     'change',
     () => {
@@ -753,6 +807,7 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
 
   return () => {
     abort.abort();
+    clearTimeout(partyTimer);
     cancelAnimationFrame(rafId);
     rafId = 0;
     visibility.disconnect();

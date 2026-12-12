@@ -233,3 +233,22 @@ export function parseContactBrief(raw: string | null | undefined): ContactBrief 
   if (typeof service !== 'string' || typeof scale !== 'string' || !service || !scale) return null;
   return { service, scale };
 }
+
+/** A ready-made message (the DevTools console `tien.hire()`), as stored/sent in place of a brief. */
+export interface ContactNote {
+  message: string;
+}
+
+/** Reads a stored note; anything malformed (or blank) is treated as "no note". */
+export function parseContactNote(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const message: unknown = Reflect.get(parsed, 'message');
+  return typeof message === 'string' && message.trim() ? message : null;
+}

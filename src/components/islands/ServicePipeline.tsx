@@ -14,6 +14,7 @@ import {
   runCommand,
   workflowName,
   type ContactBrief,
+  type ContactNote,
   type LogLine,
   type PipelineScale,
   type PipelineService,
@@ -25,7 +26,7 @@ import './ServicePipeline.css';
 declare global {
   interface WindowEventMap {
     /** Fired by "send this brief"; the contact form (part 10) listens and pre-fills itself. */
-    contactprefill: CustomEvent<ContactBrief>;
+    contactprefill: CustomEvent<ContactBrief | ContactNote>;
   }
 }
 
