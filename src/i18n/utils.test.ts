@@ -90,7 +90,7 @@ describe('ui dictionaries', () => {
 
   it('reports a missing key as a TypeScript error (checked by `astro check`)', () => {
     // @ts-expect-error 'nav.about' is missing, so this must not type-check
-    const incomplete: Record<UiKey, string> = { 'site.title': 'x' };
+    const incomplete: Record<UiKey, string> = { 'site.description': 'x' };
     expect(Object.keys(incomplete)).toHaveLength(1);
   });
 });

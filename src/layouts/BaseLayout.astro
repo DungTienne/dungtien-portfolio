@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import LangHint from '../components/LangHint.astro';
 import { getAlternatePath, useTranslations, type Lang } from '../i18n/utils';
+import { getProfile } from '../lib/content';
 import { OG_HEIGHT, OG_WIDTH, ogImagePath } from '../lib/ogImage';
 import { serializeJsonLd, type JsonLd } from '../lib/seo';
 import { getSiteUrl } from '../lib/site';
@@ -35,6 +36,7 @@ const {
   jsonLd = [],
 } = Astro.props;
 const t = useTranslations(lang);
+const siteName = (await getProfile()).name;
 
 const siteUrl = getSiteUrl();
 const pathname = Astro.url.pathname;
@@ -66,7 +68,7 @@ const bodyPreload = preloadSubsets.map((subset) => ({ subset, weight: 400 }));
     <link rel="alternate" hreflang="x-default" href={viUrl} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={t('site.title')} />
+    <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

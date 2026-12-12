@@ -9,7 +9,7 @@ import ProductsSection from '../home/ProductsSection.astro';
 import ServicesSection from '../home/ServicesSection.astro';
 import TikTokSection from '../home/TikTokSection.astro';
 import { useTranslations, type Lang } from '../../i18n/utils';
-import { getProfile } from '../../lib/content';
+import { getProfile, pickL10n } from '../../lib/content';
 import { ogImageAlt, ogImagePath } from '../../lib/ogImage';
 
 interface Props {
@@ -18,11 +18,11 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const { name } = await getProfile();
+const { name, role } = await getProfile();
 ---
 
 <BaseLayout
-  title={t('site.title')}
+  title={`${name} · ${pickL10n(role, lang)}`}
   description={t('site.description')}
   lang={lang}
   ogImage={ogImagePath(lang)}

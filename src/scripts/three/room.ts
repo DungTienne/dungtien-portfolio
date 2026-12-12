@@ -80,10 +80,10 @@ const FOCUS_ZOOM = { desktop: 2.2, mobile: 1.4 };
 const BASE_ZOOM = { desktop: 0.88, mobile: 0.6 };
 /** On-screen size of the whole room at zoom 1, in frustum units (measured from the render). */
 const ROOM_SPAN = { width: 17.5, height: 17.2 };
-// Desktop looks at the room's centre and shifts it on screen (see `targetShift`), so it sits in the
-// space beside the hero text at any aspect ratio; a fixed world offset left a gap on wide screens.
+// Desktop looks at the room's centre and shifts it on screen (see `targetShift`): the room's right
+// edge mirrors the hero text's left margin at any aspect ratio (a fixed world offset did not).
 const HOME = { desktop: new Vector3(0, 3.6, 0), mobile: new Vector3(-1.2, 3.5, 0) };
-/** Gap (px) between the hero text and the area the room is centred in. */
+/** Minimum gap (px) between the hero text and the room. */
 const COPY_GAP = 32;
 /** Typing animation value that shows the whole code (used for reduced motion). */
 const FULL_CODE = 9999;
@@ -406,11 +406,24 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
     return Math.max(0, right + COPY_GAP);
   };
 
+  /** The hero text's left margin (px), reused as the room's right margin so both sides match. */
+  const sideMargin = () => {
+    if (!copy) return 0;
+    return Math.max(0, copy.getBoundingClientRect().left - canvas.getBoundingClientRect().left);
+  };
+
+  /** On-screen width (px) of the whole room at a given zoom. */
+  const roomWidthPx = (zoom: number) =>
+    (ROOM_SPAN.width * canvas.clientHeight * zoom) / (2 * VIEW_HALF_HEIGHT);
+
   const targetShift = () => {
     const width = canvas.clientWidth;
     if (mobile || width === 0) return 0;
     if (focus) return -(card.offsetWidth + 24) / 2; // card sits 24px from the right edge
-    return freeLeft() / 2;
+    const half = roomWidthPx(zoomTarget) / 2;
+    // Right edge on the mirrored margin, but never over the text.
+    const centre = Math.max(width - sideMargin() - half, freeLeft() + half);
+    return centre - width / 2;
   };
 
   /** Frustum for the current size, zoom and shift (the shift is in px, so it divides by zoom). */
@@ -434,8 +447,8 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
     const height = canvas.clientHeight;
     if (width === 0 || height === 0) return;
     renderer.setSize(width, height, false);
-    shiftTarget = targetShift();
     if (!focus) zoomTarget = baseZoom();
+    shiftTarget = targetShift();
     applyFrustum();
   };
 
@@ -449,8 +462,8 @@ export function mountRoom(container: HTMLElement, data: RoomData): () => void {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (mobile || width === 0 || height === 0) return mobile ? BASE_ZOOM.mobile : BASE_ZOOM.desktop;
-    const fitWidth =
-      (0.9 * (width - freeLeft()) * 2 * VIEW_HALF_HEIGHT) / (ROOM_SPAN.width * height);
+    const free = width - freeLeft() - sideMargin();
+    const fitWidth = (free * 2 * VIEW_HALF_HEIGHT) / (ROOM_SPAN.width * height);
     return Math.min(BASE_ZOOM.desktop, fitWidth);
   };
   const camTarget = home().clone();

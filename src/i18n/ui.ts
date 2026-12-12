@@ -3,7 +3,6 @@ export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = 'vi';
 
 const vi = {
-  'site.title': 'Portfolio',
   'site.description': 'Portfolio của một Software Engineer, TikTok creator và freelancer.',
   'a11y.skipToContent': 'Bỏ qua tới nội dung',
   'nav.label': 'Điều hướng chính',
@@ -27,7 +26,7 @@ const vi = {
   'footer.copyright': '© {year} {name} · {host}',
   'footer.builtWith': '// làm bằng Astro + Three.js, host trên Cloudflare',
   'hero.eyebrow': '// software engineer · tiktok creator · freelancer',
-  'hero.titleBefore': 'Chào, đây là ',
+  'hero.titleBefore': 'Xin chào, đây là ',
   'hero.titleAccent': 'góc làm việc',
   'hero.titleAfter': ' của mình.',
   'hero.lead':
@@ -262,7 +261,6 @@ export type UiKey = keyof typeof vi;
 
 // `Record<UiKey, string>` makes a missing or extra key in `en` a TypeScript error.
 const en: Record<UiKey, string> = {
-  'site.title': 'Portfolio',
   'site.description': 'Portfolio of a Software Engineer, TikTok creator and freelancer.',
   'a11y.skipToContent': 'Skip to content',
   'nav.label': 'Main navigation',
