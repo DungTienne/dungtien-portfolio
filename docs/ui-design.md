@@ -121,3 +121,4 @@ Nguồn: `mockups/styles.css` (CSS variables, light + `.dark`). Code thật (`sr
 
 ## Ghi chú triển khai
 - Phần 05: các section tương tác (Debugger, Git graph) render sẵn trạng thái cuối trong HTML (không JS / reduced-motion vẫn đọc đủ), script chỉ bật chế độ cuộn. Git graph vẽ xong khi đỉnh đồ thị đi từ 90% → 25% viewport (khác mockup, để commit mới nhất được vẽ khi còn trên màn hình).
+- Hero desktop (sửa sau deploy, 2026-12-12, người dùng báo lệch trái + nút chồng nhau ở màn 1920×790): căn phòng 3D được dịch theo pixel để nằm giữa vùng bên phải chữ (không còn lệch cố định theo toạ độ 3D), zoom tự thu nhỏ để vừa vùng đó, khi mở thẻ thì vật thể nằm giữa vùng bên trái thẻ; cỡ tiêu đề hero giới hạn thêm theo chiều cao (`min(7vw, 10svh)`); hàng chip phòng chuyển xuống góc **dưới phải** trên desktop (mockup để dưới trái) để không chồng lên nút CTA ở màn thấp. Mobile giữ nguyên.
