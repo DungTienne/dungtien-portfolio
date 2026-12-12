@@ -138,12 +138,24 @@ export async function handleContact(
       return fail('INTERNAL_ERROR', 500, { reason: 'turnstile unavailable' });
     }
 
-    const { RESEND_API_KEY: apiKey, CONTACT_TO_EMAIL: to, CONTACT_FROM_EMAIL: from } = env;
+    // Dashboard values are pasted by hand: ignore stray spaces/newlines around them.
+    const apiKey = env.RESEND_API_KEY?.trim();
+    const to = env.CONTACT_TO_EMAIL?.trim();
+    const from = env.CONTACT_FROM_EMAIL?.trim();
     if (!apiKey || !to || !from) {
-      return fail('SEND_FAILED', 502, { reason: 'missing email configuration' });
+      const missing = Object.entries({
+        RESEND_API_KEY: apiKey,
+        CONTACT_TO_EMAIL: to,
+        CONTACT_FROM_EMAIL: from,
+      })
+        .filter(([, value]) => !value)
+        .map(([name]) => name);
+      return fail('SEND_FAILED', 502, {
+        reason: `missing email configuration: ${missing.join(', ')}`,
+      });
     }
     const { subject, text } = buildContactEmail(data);
-    let sendError: { name?: string } | null;
+    let sendError: { name?: string; message?: string } | null;
     try {
       ({ error: sendError } = await deps
         .createEmailClient(apiKey)
@@ -154,7 +166,9 @@ export async function handleContact(
       });
     }
     if (sendError) {
-      return fail('SEND_FAILED', 502, { reason: `resend ${sendError.name ?? 'error'}` });
+      // Resend's message names the problem (invalid key, unverified domain) and carries no visitor data.
+      const detail = sendError.message ? `: ${sendError.message.slice(0, 200)}` : '';
+      return fail('SEND_FAILED', 502, { reason: `resend ${sendError.name ?? 'error'}${detail}` });
     }
     return json({ ok: true }, 200);
   } catch (error) {

@@ -35,7 +35,7 @@ interface Mocks {
 
 function mocks(options?: {
   turnstile?: unknown;
-  sendResult?: { error: { name?: string } | null };
+  sendResult?: { error: { name?: string; message?: string } | null };
 }): Mocks {
   const fetchMock = vi.fn(
     async () => new Response(JSON.stringify(options?.turnstile ?? { success: true })),
@@ -203,6 +203,36 @@ describe('handleContact', () => {
       mocks().deps,
     );
     expect(noSecret.status).toBe(500);
+  });
+
+  it('trims stray whitespace around pasted dashboard values', async () => {
+    const m = mocks();
+    const padded: ContactEnv = {
+      ...env,
+      RESEND_API_KEY: ' resend-key\n',
+      CONTACT_TO_EMAIL: 'owner@example.com ',
+      CONTACT_FROM_EMAIL: '\tno-reply@example.com',
+    };
+    const response = await handleContact(post(body), padded, m.deps);
+    expect(response.status).toBe(200);
+    expect(m.createEmailClient).toHaveBeenCalledWith('resend-key');
+    expect(m.send.mock.calls[0]?.[0]).toMatchObject({
+      from: 'no-reply@example.com',
+      to: 'owner@example.com',
+    });
+  });
+
+  it('logs the Resend error message so the cause is visible in Workers Logs', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const m = mocks({
+      sendResult: { error: { name: 'validation_error', message: 'API key is invalid' } },
+    });
+    await handleContact(post(body), env, m.deps);
+    expect(log).toHaveBeenCalledWith(
+      '[contact] request failed',
+      expect.objectContaining({ reason: 'resend validation_error: API key is invalid' }),
+    );
+    log.mockRestore();
   });
 
   it('502: Resend returns an error', async () => {
