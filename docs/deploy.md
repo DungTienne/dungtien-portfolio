@@ -34,7 +34,7 @@
 ## Bước 4 · Dịch vụ cho form liên hệ (cần trước phần 10)
 - [ ] **Turnstile**: Cloudflare → Turnstile → Add widget, domain `dungtienne.id.vn` (+ `localhost` để test), chế độ Managed → lấy **Site key** và **Secret key**.
 - [ ] **Resend**: tạo tài khoản resend.com → **Domains → Add** `dungtienne.id.vn` → thêm các bản ghi DNS (SPF, DKIM) mà Resend đưa vào Cloudflare DNS → chờ Verified → tạo **API key** (quyền Sending).
-- [ ] Đặt biến cho Worker (Settings → Variables and Secrets, loại **Secret** cho 2 dòng đầu):
+- [ ] Đặt biến cho Worker. Có **hai chỗ khác nhau** trong Settings: **Variables and Secrets** (đầu trang, Worker đọc lúc chạy) và **Build → Variables and secrets** (chỉ dùng lúc build). 4 dòng đầu đặt ở chỗ thứ nhất (loại **Secret** cho 2 dòng đầu); `PUBLIC_*` và `NODE_VERSION` ở chỗ thứ hai. `wrangler.jsonc` có `keep_vars: true` nên biến Text trên dashboard không bị xóa khi deploy:
   | Tên | Loại | Giá trị |
   |---|---|---|
   | `RESEND_API_KEY` | Secret | API key của Resend |

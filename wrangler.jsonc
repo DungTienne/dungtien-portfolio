@@ -11,4 +11,6 @@
   "preview_urls": true,
   // Workers Logs, needed to debug /api/contact.
   "observability": { "enabled": true },
+  // Runtime text variables (CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL) live in the dashboard: keep them on deploy.
+  "keep_vars": true,
 }
