@@ -1,23 +1,32 @@
 [
   {
-    "id": "two-sum-60s",
-    "topic": "LEETCODE #1",
-    "title": { "vi": "Two Sum trong 60 giây", "en": "Two Sum in 60 seconds" },
-    "views": 12400,
-    "url": "#"
+    "id": "greedy",
+    "topic": "GREEDY",
+    "title": {
+      "vi": "Thuật toán tham lam",
+      "en": "Greedy algorithms"
+    },
+    "views": 10800,
+    "url": "https://www.tiktok.com/@intern.dsa/photo/7525685021458320648"
   },
   {
-    "id": "sql-join",
-    "topic": "SQL",
-    "title": { "vi": "SQL JOIN dễ hiểu nhất", "en": "SQL JOIN made simple" },
-    "views": 8100,
-    "url": "#"
+    "id": "recursion",
+    "topic": "RECURSION",
+    "title": {
+      "vi": "Đệ quy",
+      "en": "Recursion"
+    },
+    "views": 7037,
+    "url": "https://www.tiktok.com/@intern.dsa/photo/7524200809962179848"
   },
   {
-    "id": "bfs-vs-dfs",
-    "topic": "GRAPH",
-    "title": { "vi": "BFS hay DFS? Chọn cái nào", "en": "BFS or DFS? Which one to pick" },
-    "views": 5700,
-    "url": "#"
+    "id": "dynamic-programming",
+    "topic": "DP",
+    "title": {
+      "vi": "Quy hoạch động",
+      "en": "Dynamic programming"
+    },
+    "views": 4151,
+    "url": "https://www.tiktok.com/@intern.dsa/photo/7526056031005199634"
   }
 ]

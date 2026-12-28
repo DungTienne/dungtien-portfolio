@@ -9,6 +9,7 @@ import { useTranslations, type Lang } from '../../i18n/utils';
 import { getProfile, getSocials, getVideos, pickL10n } from '../../lib/content';
 import { formatFollowers } from '../../lib/format';
 import { isExternalUrl } from '../../lib/links';
+import { getTikTokVideoId } from '../../lib/tiktok';
 
 interface Props {
   lang: Lang;
@@ -20,6 +21,11 @@ const t = useTranslations(lang);
 const [profile, videos, socials] = await Promise.all([getProfile(), getVideos(), getSocials()]);
 const channel = socials.find((social) => social.type === 'tiktok');
 const channelExternal = channel ? isExternalUrl(channel.url) : false;
+// Photo posts cannot play in TikTok's embed, so the "watch here" hint needs every link to be a video.
+const hasVideos = videos.length > 0;
+const allPlayable = hasVideos && videos.every((video) => getTikTokVideoId(video.url) !== null);
+const hint = allPlayable ? t('tiktok.playHint') : t('tiktok.openHint');
+const lead = hasVideos ? `${t('tiktok.lead')} ${hint}` : t('tiktok.lead');
 ---
 
 <section
@@ -36,7 +42,7 @@ const channelExternal = channel ? isExternalUrl(channel.url) : false;
         eyebrow={t('tiktok.eyebrow')}
         title={t('tiktok.title')}
         titleId="tiktok-title"
-        lead={t('tiktok.lead')}
+        lead={lead}
       >
         <span data-maze-hint> {t('tiktok.mazeHint')}</span>
       </SectionHead>
@@ -49,23 +55,25 @@ const channelExternal = channel ? isExternalUrl(channel.url) : false;
       </p>
     </div>
 
-    <ul
-      aria-label={t('tiktok.videosLabel')}
-      class="pointer-events-auto mt-16 grid list-none grid-cols-[repeat(3,minmax(0,190px))] gap-6 p-0 max-[860px]:mt-12 max-[860px]:snap-x max-[860px]:snap-mandatory max-[860px]:grid-cols-[repeat(3,70%)] max-[860px]:overflow-x-auto"
-    >
-      {videos.map((video, index) => (
-        <li class="snap-start nth-2:-translate-y-9 max-[860px]:nth-2:translate-y-0">
-          <PhoneCard
-            topic={video.topic}
-            title={pickL10n(video.title, lang)}
-            views={video.views}
-            url={video.url}
-            index={index}
-            lang={lang}
-          />
-        </li>
-      ))}
-    </ul>
+    {hasVideos && (
+      <ul
+        aria-label={t('tiktok.videosLabel')}
+        class="pointer-events-auto mt-16 grid list-none grid-cols-[repeat(3,minmax(0,190px))] gap-6 p-0 max-[860px]:mt-12 max-[860px]:snap-x max-[860px]:snap-mandatory max-[860px]:grid-cols-[repeat(3,70%)] max-[860px]:overflow-x-auto"
+      >
+        {videos.map((video, index) => (
+          <li class="snap-start nth-2:-translate-y-9 max-[860px]:nth-2:translate-y-0">
+            <PhoneCard
+              topic={video.topic}
+              title={pickL10n(video.title, lang)}
+              views={video.views}
+              url={video.url}
+              index={index}
+              lang={lang}
+            />
+          </li>
+        ))}
+      </ul>
+    )}
 
     {channel && (
       <p class="pointer-events-auto mt-8">
@@ -82,5 +90,5 @@ const channelExternal = channel ? isExternalUrl(channel.url) : false;
     )}
   </div>
 
-  <TikTokPlayer lang={lang} />
+  {hasVideos && <TikTokPlayer lang={lang} />}
 </section>

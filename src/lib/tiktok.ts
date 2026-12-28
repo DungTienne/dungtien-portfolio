@@ -2,7 +2,7 @@ const TIKTOK_HOSTS = new Set(['tiktok.com', 'www.tiktok.com', 'm.tiktok.com']);
 
 /**
  * The numeric video id of a `https://www.tiktok.com/@user/video/<id>` URL (query and trailing
- * slash allowed), or null for anything else: placeholders, profile links, short links (vm.tiktok.com)
+ * slash allowed), or null for anything else: placeholders, profile links, photo posts (`/photo/<id>`, which the embed cannot show), short links (vm.tiktok.com)
  * and other sites. Only these ids can be shown in the in-page player.
  */
 export function getTikTokVideoId(url: string): string | null {

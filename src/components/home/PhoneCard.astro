@@ -37,7 +37,7 @@ const cover = (index % 3) + 1;
   data-tiktok-title={videoId ? title : undefined}
   class:list={['ph', `v${cover}`]}
 >
-  <span class="play" aria-hidden="true"></span>
+  <span class:list={['play', { open: !videoId }]} aria-hidden="true"></span>
   <span class="topic">{topic}</span>
   <span class="ttl">{title}</span>
   <span class="views">{t('tiktok.views', { views: formatViews(views, lang) })}</span>
@@ -124,5 +124,14 @@ const cover = (index % 3) + 1;
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
     border-left: 16px solid #1d1b16;
+  }
+
+  /* Photo posts open on TikTok instead of playing here. */
+  .play.open::after {
+    content: '↗';
+    margin: 0;
+    border: 0;
+    color: #1d1b16;
+    font: 700 26px / 1 var(--font-mono);
   }
 </style>

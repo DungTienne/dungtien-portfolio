@@ -44,26 +44,47 @@
     "from": 2,
     "kind": "merge",
     "message": {
-      "vi": "merge: side-projects → main",
-      "en": "merge: side-projects → main"
+      "vi": "merge: ra mắt GitGoods",
+      "en": "merge: launch GitGoods"
     },
     "when": {
-      "vi": "2026",
-      "en": "2026"
+      "vi": "12/2026",
+      "en": "Dec 2026"
     },
     "diff": [
       {
         "sign": "+",
         "text": {
-          "vi": "3 sản phẩm phát hành bản cài đặt / bản web",
-          "en": "3 products released as installers / web versions"
+          "vi": "gitgoods.id.vn: nơi đăng phần mềm, template và agent skill tự làm",
+          "en": "gitgoods.id.vn: a home for my own software, templates and agent skills"
         }
       },
       {
         "sign": "+",
         "text": {
-          "vi": "kinh nghiệm làm sản phẩm từ ý tưởng đến tay người dùng",
-          "en": "experience taking a product from idea to the user's hands"
+          "vi": "mỗi sản phẩm có phiên bản và changelog như một repo",
+          "en": "every product has versions and a changelog, like a repo"
+        }
+      }
+    ]
+  },
+  {
+    "id": "58d1b22",
+    "lane": 2,
+    "message": {
+      "vi": "feat: NomSub v1.2",
+      "en": "feat: NomSub v1.2"
+    },
+    "when": {
+      "vi": "12/2026",
+      "en": "Dec 2026"
+    },
+    "diff": [
+      {
+        "sign": "+",
+        "text": {
+          "vi": "dịch + lồng tiếng Việt cho video Douyin",
+          "en": "Vietnamese translation + dubbing for Douyin videos"
         }
       }
     ]
@@ -72,47 +93,23 @@
     "id": "c40a9e7",
     "lane": 2,
     "message": {
-      "vi": "feat: DocRedactor v1.0",
-      "en": "feat: DocRedactor v1.0"
+      "vi": "feat: Veil v0.1",
+      "en": "feat: Veil v0.1"
     },
     "when": {
-      "vi": "2026",
-      "en": "2026"
+      "vi": "12/2026",
+      "en": "Dec 2026"
     },
     "diff": [
       {
         "sign": "+",
         "text": {
-          "vi": "xử lý Word / Excel / PDF hoàn toàn offline",
-          "en": "processes Word / Excel / PDF fully offline"
+          "vi": "che dữ liệu cá nhân trong Word / Excel hoàn toàn offline",
+          "en": "redacts personal data in Word / Excel fully offline"
         }
       }
-    ]
-  },
-  {
-    "id": "1e0f6aa",
-    "lane": 1,
-    "ref": {
-      "type": "tag",
-      "label": "tag: 1k-followers"
-    },
-    "message": {
-      "vi": "chore: cán mốc 1.000 người theo dõi",
-      "en": "chore: reached 1,000 followers"
-    },
-    "when": {
-      "vi": "2026",
-      "en": "2026"
-    },
-    "diff": [
-      {
-        "sign": "+",
-        "text": {
-          "vi": "1.000+ người học giải thuật cùng mình",
-          "en": "1,000+ people learning algorithms with me"
-        }
-      }
-    ]
+    ],
+    "from": 0
   },
   {
     "id": "a5c3e10",
@@ -143,44 +140,26 @@
     ]
   },
   {
-    "id": "58d1b22",
-    "lane": 2,
+    "id": "1e0f6aa",
+    "lane": 1,
+    "ref": {
+      "type": "tag",
+      "label": "tag: 1k-followers"
+    },
     "message": {
-      "vi": "feat: DubFlow v1.0",
-      "en": "feat: DubFlow v1.0"
+      "vi": "chore: cán mốc 1.000 người theo dõi",
+      "en": "chore: reached 1,000 followers"
     },
     "when": {
-      "vi": "2025",
-      "en": "2025"
+      "vi": "12/2025",
+      "en": "Dec 2025"
     },
     "diff": [
       {
         "sign": "+",
         "text": {
-          "vi": "dịch + lồng tiếng tự động cho video Douyin",
-          "en": "automatic translation + dubbing for Douyin videos"
-        }
-      }
-    ]
-  },
-  {
-    "id": "9aa4e31",
-    "lane": 2,
-    "from": 0,
-    "message": {
-      "vi": "feat: landing page Bức Tường",
-      "en": "feat: Bức Tường landing page"
-    },
-    "when": {
-      "vi": "2025",
-      "en": "2025"
-    },
-    "diff": [
-      {
-        "sign": "+",
-        "text": {
-          "vi": "storytelling bằng cuộn trang và âm thanh",
-          "en": "storytelling through scrolling and sound"
+          "vi": "1.000+ người học giải thuật cùng mình",
+          "en": "1,000+ people learning algorithms with me"
         }
       }
     ]
@@ -194,25 +173,25 @@
       "en": "feat(tiktok): launch the \"Intern mới học giải thuật\" channel"
     },
     "when": {
-      "vi": "2025",
-      "en": "2025"
+      "vi": "06/2025",
+      "en": "Jun 2025"
     },
     "diff": [
       {
         "sign": "+",
         "text": {
-          "vi": "video DSA / Leetcode / SQL dưới 60 giây",
-          "en": "DSA / Leetcode / SQL videos under 60 seconds"
+          "vi": "giải thích DSA / Leetcode / SQL ngắn gọn",
+          "en": "short DSA / Leetcode / SQL explainers"
         }
       }
     ]
   },
   {
-    "id": "0000001",
+    "id": "3d7a6c5",
     "lane": 0,
     "message": {
-      "vi": "init: Thực tập sinh @ BKAV",
-      "en": "init: Intern @ BKAV"
+      "vi": "feat: Thực tập sinh @ BKAV",
+      "en": "feat: Intern @ BKAV"
     },
     "when": {
       "vi": "05/2025 – 12/2025",
@@ -231,6 +210,27 @@
         "text": {
           "vi": "quy trình làm phần mềm chuyên nghiệp",
           "en": "a professional software development workflow"
+        }
+      }
+    ]
+  },
+  {
+    "id": "0000001",
+    "lane": 0,
+    "message": {
+      "vi": "init: những dòng code đầu tiên",
+      "en": "init: first lines of code"
+    },
+    "when": {
+      "vi": "2022 – 2024",
+      "en": "2022 – 2024"
+    },
+    "diff": [
+      {
+        "sign": "+",
+        "text": {
+          "vi": "sinh viên IT đầy nhiệt huyết",
+          "en": "an enthusiastic IT student"
         }
       }
     ],

@@ -31,6 +31,8 @@ describe('getTikTokVideoId', () => {
     expect(getTikTokVideoId('https://www.tiktok.com/')).toBeNull();
     expect(getTikTokVideoId(`https://vm.tiktok.com/${ID}`)).toBeNull();
     expect(getTikTokVideoId('https://www.tiktok.com/@a/video/')).toBeNull();
+    // Photo posts do not play in TikTok's embed, so they stay plain links.
+    expect(getTikTokVideoId(`https://www.tiktok.com/@a/photo/${ID}`)).toBeNull();
   });
 
   it('returns null for other hosts, look-alikes and non-numeric ids', () => {

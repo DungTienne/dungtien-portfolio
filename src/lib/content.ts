@@ -1,5 +1,6 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n/utils';
+import { isPlaceholderUrl } from './links';
 import {
   assertProjectPairs,
   langFromId,
@@ -85,12 +86,14 @@ export async function getServiceScales(): Promise<ServiceScale[]> {
   return sortByOrder(entries).map((entry) => ({ ...entry.data, id: entry.id }));
 }
 
+/** Videos still waiting for a real link ("#") are left out, so sample data never reaches the site. */
 export async function getVideos(): Promise<Video[]> {
-  const entries = await getCollection('videos');
+  const entries = await getCollection('videos', ({ data }) => !isPlaceholderUrl(data.url));
   return sortByOrder(entries).map((entry) => ({ ...entry.data, id: entry.id }));
 }
 
+/** Like videos, networks without a real link yet are left out. */
 export async function getSocials(): Promise<Social[]> {
-  const entries = await getCollection('socials');
+  const entries = await getCollection('socials', ({ data }) => !isPlaceholderUrl(data.url));
   return sortByOrder(entries).map((entry) => ({ ...entry.data, id: entry.id }));
 }

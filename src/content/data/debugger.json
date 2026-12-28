@@ -67,8 +67,8 @@
       { "name": "followers", "value": "1000+" }
     ],
     "caption": {
-      "vi": "Buổi tối mình giải thích thuật toán trong 60 giây trên TikTok.",
-      "en": "In the evening I explain algorithms in 60 seconds on TikTok."
+      "vi": "Buổi tối mình giải thích thuật toán ngắn gọn trên TikTok.",
+      "en": "In the evening I explain algorithms in short posts on TikTok."
     },
     "highlight": { "vi": "giải thích thuật toán", "en": "explain algorithms" }
   },
@@ -76,18 +76,18 @@
     "id": "side-projects",
     "code": [
       { "text": "me.sideProjects.push(" },
-      { "text": "\"DocRedactor\"", "kind": "string" },
+      { "text": "\"Veil\"", "kind": "string" },
       { "text": ", " },
-      { "text": "\"DubFlow\"", "kind": "string" },
+      { "text": "\"NomSub\"", "kind": "string" },
       { "text": ", " },
-      { "text": "\"Bức Tường\"", "kind": "string" },
+      { "text": "\"GitGoods\"", "kind": "string" },
       { "text": ");" }
     ],
     "breakpoint": true,
     "vars": [
       {
         "name": "sideProjects",
-        "value": "Array(3) [\"DocRedactor\", \"DubFlow\", \"Bức Tường\"]"
+        "value": "Array(3) [\"Veil\", \"NomSub\", \"GitGoods\"]"
       }
     ],
     "caption": {

@@ -3,18 +3,37 @@
     "id": "tiktok",
     "type": "tiktok",
     "label": "TikTok",
-    "url": "https://www.tiktok.com/@intern-moi-hoc-giai-thuat",
-    "handle": "@intern-moi-hoc-giai-thuat"
+    "url": "https://www.tiktok.com/@intern.dsa",
+    "handle": "@intern.dsa"
   },
-  { "id": "github", "type": "github", "label": "GitHub", "url": "#", "handle": "github.com/…" },
+  {
+    "id": "github",
+    "type": "github",
+    "label": "GitHub",
+    "url": "https://github.com/DungTienne",
+    "handle": "github.com/DungTienne"
+  },
   {
     "id": "linkedin",
     "type": "linkedin",
     "label": "LinkedIn",
-    "url": "#",
-    "handle": "linkedin.com/in/…"
+    "url": "https://www.linkedin.com/in/ldtien",
+    "handle": "linkedin.com/in/ldtien"
   },
-  { "id": "zalo", "type": "zalo", "label": "Zalo", "url": "#", "handle": "09xx xxx xxx" },
+  {
+    "id": "zalo",
+    "type": "zalo",
+    "label": "Zalo",
+    "url": "https://zalo.me/0962004713",
+    "handle": "0962 004 713"
+  },
+  {
+    "id": "facebook",
+    "type": "facebook",
+    "label": "Facebook",
+    "url": "https://www.facebook.com/DungTien2108",
+    "handle": "DungTien2108"
+  },
   {
     "id": "email",
     "type": "email",

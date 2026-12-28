@@ -73,7 +73,7 @@ const projects = defineCollection({
       screenshots: z
         .array(z.object({ src: image(), alt: z.string().min(1), caption: z.string().min(1) }))
         .default([]),
-      // Name of a product-specific demo component; only DocRedactor has one so far.
+      // Name of a product-specific demo component; only Veil has one so far.
       demo: z.enum(['doc-redactor']).optional(),
       disclaimer: z.string().optional(),
     }),

@@ -96,10 +96,10 @@ Nguồn: `mockups/styles.css` (CSS variables, light + `.dark`). Code thật (`sr
 | `Segmented` | Radio dạng nhóm nút (Nhu cầu) | Form liên hệ |
 | `RoomScene`, `MazePathfinder` | Island Three.js. Mê cung: lưới 21×21 (mobile 15×15), DFS sinh mê cung + mở thêm vài tường, chọn BFS/DFS/A* (mặc định A*), ô đang xét/đã xét/đường đi tô màu, bi lăn theo đường, bấm ô trống để đặt đích (cờ), rảnh 4 giây tự chọn đích ngẫu nhiên, hiện số ô đã xét + độ dài đường | Hero, TikTok |
 | `BigSoftwareBox` | Hộp phần mềm CSS 3D 6 mặt, xoay chậm để lộ mặt sau (thông số) | M2 hero |
-| `ProductDemo` | Khối demo riêng từng sản phẩm (tùy chọn, component riêng theo slug). DocRedactor: tia quét che dữ liệu nhạy cảm | M2 |
+| `ProductDemo` | Khối demo riêng từng sản phẩm (tùy chọn, component riêng theo slug). Veil: tia quét che dữ liệu nhạy cảm | M2 |
 | `FeatureList` / `SpecTable` / `Changelog` | Danh sách đánh số; bảng thông số "mặt sau hộp"; phiên bản (bản mới nhất viền cam) | M2 |
 | `CustomCTA` | Khối mực đậm "Công ty bạn cần một bản riêng?" → liên hệ (nối sản phẩm với dịch vụ freelance) | M2 |
-| `Disclaimer` | Ô viền đứt hiển thị trường `disclaimer` (vd. Bức Tường) | M2 |
+| `Disclaimer` | Ô viền đứt hiển thị trường `disclaimer` (vd. NomSub) | M2 |
 | `BinarySearch404` | Mảng route thật của site, chạy binary search với đường dẫn sai → `return -1` | M3 |
 
 ## 5. Quyết định UX

@@ -13,7 +13,7 @@
         "vi": "Website chạy thật, mã nguồn, tài liệu",
         "en": "A live website, source code, documentation"
       },
-      "example": { "vi": "Landing page Bức Tường", "en": "Bức Tường landing page" }
+      "example": { "vi": "GitGoods", "en": "GitGoods" }
     },
     {
       "id": "tool",
@@ -28,7 +28,7 @@
         "vi": "Bản cài đặt, mã nguồn, hướng dẫn dùng",
         "en": "Installer, source code, user guide"
       },
-      "example": { "vi": "DocRedactor, DubFlow", "en": "DocRedactor, DubFlow" }
+      "example": { "vi": "Veil, NomSub", "en": "Veil, NomSub" }
     },
     {
       "id": "api",

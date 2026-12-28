@@ -49,6 +49,8 @@
 - Tên miền: `dungtienne.id.vn` (có thể đổi tên miền sau → không hard-code tên miền trong code).
 - Các link khác (GitHub, LinkedIn, email, Zalo, Facebook): _chờ cung cấp_.
 
+**Tên thật (2026-12-28, nguồn gitgoods.id.vn):** P1 = GitGoods, trang đăng sản phẩm của chủ site (người dùng yêu cầu thay landing page Bức Tường), P2 = NomSub (dùng thử 10 phút, sau đó nạp phút), P3 = Veil (Word/Excel, chưa hỗ trợ PDF; MIT).
+
 ## 5. Đối tượng dữ liệu chính
 - **Profile**: tên, chức danh, giới thiệu (vi/en), ảnh, MXH, link CV.
 - **Experience**: công ty, vị trí, thời gian, mô tả (vi/en), công nghệ.
@@ -76,5 +78,5 @@
 ## 8. Câu hỏi còn mở
 - [x] Tên hiển thị: tên đầy đủ (bổ sung giá trị khi nhập nội dung)
 - [x] P2, P3: phân phối bằng file cài đặt
-- [ ] P2, P3 có bản trả phí không: bổ sung khi nhập nội dung (mặc định: không hiển thị giá)
+- [x] P2 trả phí theo phút, P3 miễn phí (2026-12-28)
 - [ ] Link MXH, email, tên đầy đủ, ảnh, CV PDF: người dùng bổ sung sau (giai đoạn 5)
