@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { localizePath, useTranslations, type Lang } from '../../i18n/utils';
 import type { Project } from '../../lib/content';
 import { getProductActionKey } from '../../lib/links';
@@ -14,6 +15,7 @@ const t = useTranslations(lang);
 
 const { title, hook, summary, color, version, os, category, links, tech } = project.data;
 const actionKey = getProductActionKey(links);
+const [shot] = project.data.screenshots;
 const tags = tech.slice(0, 3);
 const titleId = `box-${project.slug}-title`;
 const hookId = `box-${project.slug}-hook`;
@@ -37,6 +39,18 @@ const moreId = `box-${project.slug}-more`;
     <div class="side" aria-hidden="true"></div>
     <div class="front">
       <div class="stripe" aria-hidden="true"></div>
+      {/* Decorative here: the same picture has a full description on the detail page. */}
+      {shot && (
+        <div class="shot">
+          <Image
+            src={shot.src}
+            alt=""
+            widths={[400, 800]}
+            sizes="(min-width: 860px) 320px, 80vw"
+            loading="lazy"
+          />
+        </div>
+      )}
       <h3 id={titleId}>{title}</h3>
       <p class="sub">{summary}</p>
       <p class="ver">
@@ -122,6 +136,21 @@ const moreId = `box-${project.slug}-more`;
     width: 40%;
     height: 8px;
     background: #f6f0e3;
+  }
+
+  /* First screenshot of the product, printed on the box above its name. */
+  .shot {
+    margin-top: 16px;
+    border: 1.5px solid #f6f0e3;
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
   }
 
   .front h3 {

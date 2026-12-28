@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { useTranslations, type Lang } from '../../i18n/utils';
 import type { Project } from '../../lib/content';
 
@@ -7,12 +8,14 @@ interface Props {
   summary: string;
   version?: string;
   os?: string;
+  /** Picture printed on the front. */
+  shot?: Project['data']['screenshots'][number];
   /** Printed on the back of the box, in content order. */
   specs: Project['data']['specs'];
   lang: Lang;
 }
 
-const { title, summary, version, os, specs, lang } = Astro.props;
+const { title, summary, version, os, shot, specs, lang } = Astro.props;
 const t = useTranslations(lang);
 const backSpecs = specs.slice(0, 4);
 ---
@@ -25,6 +28,11 @@ const backSpecs = specs.slice(0, 4);
   <div class="big">
     <div class="face front">
       <div class="stripe"></div>
+      {shot && (
+        <div class="shot">
+          <Image src={shot.src} alt="" widths={[320, 640]} sizes="256px" loading="eager" />
+        </div>
+      )}
       <p class="name">{title}</p>
       <p class="sum">{summary}</p>
       <p class="ver">
@@ -161,6 +169,21 @@ const backSpecs = specs.slice(0, 4);
     background: #f6f0e3;
   }
 
+  /* First screenshot of the product, printed on the box above its name. */
+  .shot {
+    margin-top: 20px;
+    border: 1.5px solid #f6f0e3;
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+  }
+
   .name {
     margin-top: auto;
     font: 800 calc(var(--w) * 0.125) / 1 var(--font-display);
@@ -177,7 +200,7 @@ const backSpecs = specs.slice(0, 4);
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 32px;
+    margin-top: 20px;
     font: 700 12px / 1 var(--font-mono);
   }
 

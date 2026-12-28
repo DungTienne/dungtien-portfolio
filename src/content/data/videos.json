@@ -7,7 +7,8 @@
       "en": "Greedy algorithms"
     },
     "views": 10800,
-    "url": "https://www.tiktok.com/@intern.dsa/photo/7525685021458320648"
+    "url": "https://www.tiktok.com/@intern.dsa/photo/7525685021458320648",
+    "cover": "./covers/greedy.jpg"
   },
   {
     "id": "recursion",
@@ -17,7 +18,8 @@
       "en": "Recursion"
     },
     "views": 7037,
-    "url": "https://www.tiktok.com/@intern.dsa/photo/7524200809962179848"
+    "url": "https://www.tiktok.com/@intern.dsa/photo/7524200809962179848",
+    "cover": "./covers/recursion.jpg"
   },
   {
     "id": "dynamic-programming",
@@ -27,6 +29,7 @@
       "en": "Dynamic programming"
     },
     "views": 4151,
-    "url": "https://www.tiktok.com/@intern.dsa/photo/7526056031005199634"
+    "url": "https://www.tiktok.com/@intern.dsa/photo/7526056031005199634",
+    "cover": "./covers/dynamic-programming.jpg"
   }
 ]

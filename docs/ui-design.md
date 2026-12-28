@@ -90,12 +90,12 @@ Nguồn: `mockups/styles.css` (CSS variables, light + `.dark`). Code thật (`sr
 | `DebuggerIntro` | Section sticky ~420vh: file `me.ts` 7 dòng, dòng đang chạy sáng lên theo tiến độ cuộn, bảng Variables (6 biến gần nhất; ẩn trên mobile), Toolbox = keycap kỹ năng "gõ" ở bước 6; câu giới thiệu lớn đổi theo bước; nút step over / lùi | Giới thiệu |
 | `Keycap` | Kỹ năng dạng phím bấm (trong Toolbox) | Giới thiệu |
 | `GitGraph` | Danh sách commit (button) + SVG 3 lane: main (mực), tiktok (cam), side-projects (xanh); đường vẽ từ dưới lên theo cuộn; bấm commit mở "diff" (+ học được, − đánh đổi) | Kinh nghiệm |
-| `SoftwareBox` | Hộp phần mềm 3D CSS (mặt trước màu sản phẩm + gáy), xoay theo chuột | Sản phẩm |
+| `SoftwareBox` | Hộp phần mềm 3D CSS (mặt trước màu sản phẩm, in ảnh chụp đầu tiên, + gáy), xoay theo chuột | Sản phẩm |
 | `ServicePipeline` | Trái: form cấu hình (4 loại dịch vụ dạng radio card + quy mô Nhỏ/Vừa/Lớn kèm gợi ý). Phải: khung workflow tối `deliver-<loại>.yml`: 5 job (trao-doi → bao-gia → build → demo → ban-giao) chuyển trạng thái chờ/đang chạy/✓, log in từng dòng, cuối hiện thời gian dự kiến, sản phẩm bàn giao, việc đã từng làm + nút "Gửi brief này" điền sẵn form liên hệ. Tự chạy lần đầu khi cuộn tới. Không hiện giá | Dịch vụ |
-| `PhoneCard` | Facade video TikTok 9:16, bấm mới tải player | TikTok |
+| `PhoneCard` | Facade bài TikTok 9:16 (2:3 khi có ảnh bìa `cover`), bấm mới tải player; bài ảnh mở trên TikTok | TikTok |
 | `Segmented` | Radio dạng nhóm nút (Nhu cầu) | Form liên hệ |
 | `RoomScene`, `MazePathfinder` | Island Three.js. Mê cung: lưới 21×21 (mobile 15×15), DFS sinh mê cung + mở thêm vài tường, chọn BFS/DFS/A* (mặc định A*), ô đang xét/đã xét/đường đi tô màu, bi lăn theo đường, bấm ô trống để đặt đích (cờ), rảnh 4 giây tự chọn đích ngẫu nhiên, hiện số ô đã xét + độ dài đường | Hero, TikTok |
-| `BigSoftwareBox` | Hộp phần mềm CSS 3D 6 mặt, xoay chậm để lộ mặt sau (thông số) | M2 hero |
+| `BigSoftwareBox` | Hộp phần mềm CSS 3D 6 mặt, mặt trước in ảnh chụp đầu tiên, xoay chậm để lộ mặt sau (thông số) | M2 hero |
 | `ProductDemo` | Khối demo riêng từng sản phẩm (tùy chọn, component riêng theo slug). Veil: tia quét che dữ liệu nhạy cảm | M2 |
 | `FeatureList` / `SpecTable` / `Changelog` | Danh sách đánh số; bảng thông số "mặt sau hộp"; phiên bản (bản mới nhất viền cam) | M2 |
 | `CustomCTA` | Khối mực đậm "Công ty bạn cần một bản riêng?" → liên hệ (nối sản phẩm với dịch vụ freelance) | M2 |
